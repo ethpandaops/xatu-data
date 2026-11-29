@@ -1,4 +1,4 @@
-generated_at: "2026-11-29T14:47:13Z"
+generated_at: "2026-11-29T23:32:11Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: bogota-devnet-2
