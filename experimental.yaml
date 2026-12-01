@@ -1,4 +1,4 @@
-generated_at: "2026-11-30T17:47:44Z"
+generated_at: "2026-12-01T08:08:21Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: bogota-devnet-2
@@ -40,8 +40,18 @@ networks:
     fork: pq
     xatu_branch: null
     database: pq-devnet-1
-    tables_total: 154
-    new_tables: []
+    tables_total: 164
+    new_tables:
+      - otel_pq_aggregate_processed
+      - otel_pq_aggregate_published
+      - otel_pq_aggregate_received
+      - otel_pq_aggregate_traffic
+      - otel_pq_context
+      - otel_pq_duty_completed
+      - otel_pq_duty_scheduled
+      - otel_pq_operation_admitted
+      - otel_pq_operation_completed
+      - otel_pq_validation_batch
 forks:
   - name: daisugi
     display_name: daisugi
@@ -121,6 +131,96 @@ forks:
       - name: pq-devnet-1
         repository: ethpandaops/pq-devnets
         dora: https://dora.pq-devnet-1.ethpandaops.io
-        new_table_count: 0
-    tables: []
+        new_table_count: 10
+    tables:
+      - name: otel_pq_aggregate_processed
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.aggregate_processed event: the outcome and timing of one processing attempt of an aggregate gossip message, with its decoded metadata.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_aggregate_published
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.aggregate_published event: one call of the gossip publish API for an aggregate, with its outcome and decoded metadata.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_aggregate_received
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.aggregate_received event: the first application delivery of an aggregate gossip message to a client, before validation is queued.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_aggregate_traffic
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.aggregate_traffic event: one second of aggregate gossip payload traffic on one topic, as ten ordered 100 ms buckets. event_date_time is the nominal window close.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_context
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.context event: the immutable chain identity, client, prover and instrumentation context of one emitting process, referenced by context_id. Clients send it at start and again after a failed export.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_duty_completed
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.duty_completed event: the terminal outcome of one duty revision. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_duty_scheduled
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.duty_scheduled event: one revision of a validator duty the client knows about. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_operation_admitted
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.operation_admitted event: a proof operation (one backend call) admitted to its executor.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_operation_completed
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.operation_completed event: the outcome and timing of one proof operation (one backend call).'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_validation_batch
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.validation_batch event: one real validation batch whose execution cannot be separated per member.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
     merged_tables: []

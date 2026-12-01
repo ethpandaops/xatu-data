@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T17:47:44Z",
+  "generated_at": "2026-12-01T08:08:21Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -51,8 +51,19 @@
       "fork": "pq",
       "xatu_branch": null,
       "database": "pq-devnet-1",
-      "tables_total": 154,
-      "new_tables": []
+      "tables_total": 164,
+      "new_tables": [
+        "otel_pq_aggregate_processed",
+        "otel_pq_aggregate_published",
+        "otel_pq_aggregate_received",
+        "otel_pq_aggregate_traffic",
+        "otel_pq_context",
+        "otel_pq_duty_completed",
+        "otel_pq_duty_scheduled",
+        "otel_pq_operation_admitted",
+        "otel_pq_operation_completed",
+        "otel_pq_validation_batch"
+      ]
     }
   ],
   "forks": [
@@ -356,10 +367,3266 @@
           "name": "pq-devnet-1",
           "repository": "ethpandaops/pq-devnets",
           "dora": "https://dora.pq-devnet-1.ethpandaops.io",
-          "new_table_count": 0
+          "new_table_count": 10
         }
       ],
-      "tables": [],
+      "tables": [
+        {
+          "name": "otel_pq_aggregate_processed",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.aggregate_processed event: the outcome and timing of one processing attempt of an aggregate gossip message, with its decoded metadata.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "message_topic",
+              "type": "LowCardinality(String)",
+              "description": "Full gossip topic of the message"
+            },
+            {
+              "name": "message_gossip_id",
+              "type": "String",
+              "description": "Gossip ID of the message, lowercase 0x hex from the networking stack"
+            },
+            {
+              "name": "attempt_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This processing attempt: process that owns the referenced ID"
+            },
+            {
+              "name": "attempt_id",
+              "type": "String",
+              "description": "This processing attempt: process-local ID"
+            },
+            {
+              "name": "receipt_attempt_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Attempt of the first receipt of the message: process that owns the referenced ID"
+            },
+            {
+              "name": "receipt_attempt_id",
+              "type": "String",
+              "description": "Attempt of the first receipt of the message: process-local ID"
+            },
+            {
+              "name": "metadata_status",
+              "type": "LowCardinality(String)",
+              "description": "Whether vote and sizes metadata exist: decoded (vote_* and sizes_* describe the message claims), malformed, not_decoded or not_exposed"
+            },
+            {
+              "name": "vote_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot of the original AttestationData of the decoded aggregate, NULL when not decoded (see metadata_status) or not_exposed"
+            },
+            {
+              "name": "vote_committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Single committee selected by the aggregate committee bits, NULL when not decoded or when vote_committee_index_missing is set"
+            },
+            {
+              "name": "vote_committee_index_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why vote_committee_index is unknown for a decoded aggregate: not_exposed or invalid_committee_bits (zero or several committees selected), empty otherwise"
+            },
+            {
+              "name": "vote_attestation_data_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "hash_tree_root of the complete original AttestationData, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "vote_signers",
+              "type": "Nullable(UInt64)",
+              "description": "Popcount of the aggregation bits, excluding the SSZ delimiter, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "vote_aggregation_bits_bit_length",
+              "type": "Nullable(UInt64)",
+              "description": "Logical length of the decoded aggregation bitlist, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "vote_aggregation_bits_ssz",
+              "type": "Nullable(String)",
+              "description": "Canonical SSZ bitlist bytes including the delimiter, lowercase 0x hex, NULL when not decoded or when vote_aggregation_bits_missing is set"
+            },
+            {
+              "name": "vote_aggregation_bits_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why vote_aggregation_bits_ssz is unknown for a decoded aggregate: limit_exceeded (more than 2048 data bits, the length is kept) or not_exposed, empty otherwise"
+            },
+            {
+              "name": "vote_committee_members",
+              "type": "Nullable(UInt64)",
+              "description": "Length of the ordered committee this attempt consulted, NULL when not decoded or when vote_committee_missing is set"
+            },
+            {
+              "name": "vote_committee_state_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Root of the exact state whose committee was consulted, NULL when not decoded, when vote_committee_missing is set, or not_exposed"
+            },
+            {
+              "name": "vote_committee_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why no committee assignment is known for a decoded aggregate: not_checked, missing_state or not_exposed, empty otherwise"
+            },
+            {
+              "name": "sizes_ssz_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the full uncompressed SSZ gossip object, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "sizes_compressed_payload_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the compressed gossip payload observed on this path, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "sizes_proof_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the inner aggregate proof, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "queued_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Validation queue admission: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "queued_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Validation queue admission: monotonic nanoseconds from a fixed origin within queued_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "queued_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Validation queue admission: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "queued_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why validation queue admission has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "started_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Validation start: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "started_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Validation start: monotonic nanoseconds from a fixed origin within started_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "started_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Validation start: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "started_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why validation start has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "finished_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Validation decision: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "finished_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Validation decision: monotonic nanoseconds from a fixed origin within finished_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "finished_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Validation decision: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "finished_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why validation decision has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "usable_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Insertion into the production proposal pool: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "usable_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Insertion into the production proposal pool: monotonic nanoseconds from a fixed origin within usable_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "usable_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Insertion into the production proposal pool: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "usable_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why insertion into the production proposal pool has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "validation_outcome",
+              "type": "LowCardinality(String)",
+              "description": "Validation verdict: accepted, rejected, ignored, deferred, error, dropped, expired or cancelled"
+            },
+            {
+              "name": "pool_outcome",
+              "type": "LowCardinality(String)",
+              "description": "Proposal pool result: inserted, already_available, not_inserted, not_applicable or error"
+            },
+            {
+              "name": "reason",
+              "type": "LowCardinality(String)",
+              "description": "Reason for the outcome: none, invalid, duplicate, already_covered, missing_state, no_inputs, deadline, reorg, shutdown, backend_error, queue_full, decode_error, early_gate, dependency_timeout, pool_error, duplicate_suppressed, accepted_zero_recipients or other"
+            },
+            {
+              "name": "batch_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Validation batch the attempt was validated in: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "batch_id",
+              "type": "String",
+              "description": "Validation batch the attempt was validated in: process-local ID, empty when omitted"
+            },
+            {
+              "name": "proof_verify_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Nested aggregate proof verification time in nanoseconds, NULL when omitted"
+            },
+            {
+              "name": "terminal_stage",
+              "type": "LowCardinality(String)",
+              "description": "Stage that ended the attempt: decode, precheck, queue, validation or pool"
+            },
+            {
+              "name": "proof_verify_scope",
+              "type": "LowCardinality(String)",
+              "description": "Scope of proof_verify_ns: backend or caller, empty when omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_aggregate_published",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.aggregate_published event: one call of the gossip publish API for an aggregate, with its outcome and decoded metadata.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "message_topic",
+              "type": "LowCardinality(String)",
+              "description": "Full gossip topic of the message"
+            },
+            {
+              "name": "message_gossip_id",
+              "type": "Nullable(String)",
+              "description": "Gossip ID of the message, lowercase 0x hex from the networking stack, NULL when the publication failed before the ID was created (not_created)"
+            },
+            {
+              "name": "publication_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This publication attempt: process that owns the referenced ID"
+            },
+            {
+              "name": "publication_id",
+              "type": "String",
+              "description": "This publication attempt: process-local ID"
+            },
+            {
+              "name": "requested_date_time",
+              "type": "DateTime64(9)",
+              "description": "Immediately before the publish call: UTC time, nanosecond precision"
+            },
+            {
+              "name": "requested_mono_ns",
+              "type": "UInt64",
+              "description": "Immediately before the publish call: monotonic nanoseconds from a fixed origin within requested_process_id"
+            },
+            {
+              "name": "requested_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Immediately before the publish call: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "returned_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Return of the publish call: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "returned_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Return of the publish call: monotonic nanoseconds from a fixed origin within returned_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "returned_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Return of the publish call: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "returned_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why return of the publish call has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "outcome",
+              "type": "LowCardinality(String)",
+              "description": "Publish result: accepted, failed or unknown"
+            },
+            {
+              "name": "reason",
+              "type": "LowCardinality(String)",
+              "description": "Reason for the outcome: none, invalid, duplicate, already_covered, missing_state, no_inputs, deadline, reorg, shutdown, backend_error, queue_full, decode_error, early_gate, dependency_timeout, pool_error, duplicate_suppressed, accepted_zero_recipients or other"
+            },
+            {
+              "name": "operation_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Proof operation that produced the aggregate: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "operation_id",
+              "type": "String",
+              "description": "Proof operation that produced the aggregate: process-local ID, empty when omitted"
+            },
+            {
+              "name": "duty_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Duty the publication serves: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "duty_id",
+              "type": "String",
+              "description": "Duty the publication serves: process-local ID, empty when omitted"
+            },
+            {
+              "name": "duty_revision",
+              "type": "Nullable(UInt64)",
+              "description": "Revision of the duty, NULL when omitted"
+            },
+            {
+              "name": "metadata_status",
+              "type": "LowCardinality(String)",
+              "description": "Whether vote and sizes metadata exist: decoded (vote_* and sizes_* describe the message claims), malformed, not_decoded or not_exposed"
+            },
+            {
+              "name": "vote_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot of the original AttestationData of the decoded aggregate, NULL when not decoded (see metadata_status) or not_exposed"
+            },
+            {
+              "name": "vote_committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Single committee selected by the aggregate committee bits, NULL when not decoded or when vote_committee_index_missing is set"
+            },
+            {
+              "name": "vote_committee_index_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why vote_committee_index is unknown for a decoded aggregate: not_exposed or invalid_committee_bits (zero or several committees selected), empty otherwise"
+            },
+            {
+              "name": "vote_attestation_data_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "hash_tree_root of the complete original AttestationData, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "vote_signers",
+              "type": "Nullable(UInt64)",
+              "description": "Popcount of the aggregation bits, excluding the SSZ delimiter, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "vote_aggregation_bits_bit_length",
+              "type": "Nullable(UInt64)",
+              "description": "Logical length of the decoded aggregation bitlist, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "vote_aggregation_bits_ssz",
+              "type": "Nullable(String)",
+              "description": "Canonical SSZ bitlist bytes including the delimiter, lowercase 0x hex, NULL when not decoded or when vote_aggregation_bits_missing is set"
+            },
+            {
+              "name": "vote_aggregation_bits_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why vote_aggregation_bits_ssz is unknown for a decoded aggregate: limit_exceeded (more than 2048 data bits, the length is kept) or not_exposed, empty otherwise"
+            },
+            {
+              "name": "vote_committee_members",
+              "type": "Nullable(UInt64)",
+              "description": "Length of the ordered committee this attempt consulted, NULL when not decoded or when vote_committee_missing is set"
+            },
+            {
+              "name": "vote_committee_state_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Root of the exact state whose committee was consulted, NULL when not decoded, when vote_committee_missing is set, or not_exposed"
+            },
+            {
+              "name": "vote_committee_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why no committee assignment is known for a decoded aggregate: not_checked, missing_state or not_exposed, empty otherwise"
+            },
+            {
+              "name": "sizes_ssz_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the full uncompressed SSZ gossip object, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "sizes_compressed_payload_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the compressed gossip payload observed on this path, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "sizes_proof_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the inner aggregate proof, NULL when not decoded or not_exposed"
+            },
+            {
+              "name": "handoff_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Earlier application enqueue: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "handoff_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Earlier application enqueue: monotonic nanoseconds from a fixed origin within handoff_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "handoff_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Earlier application enqueue: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "handoff_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why earlier application enqueue has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "recipient_count",
+              "type": "Nullable(UInt64)",
+              "description": "Recipient count reported by the library, not confirmed delivery, NULL when omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_aggregate_received",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.aggregate_received event: the first application delivery of an aggregate gossip message to a client, before validation is queued.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "message_topic",
+              "type": "LowCardinality(String)",
+              "description": "Full gossip topic of the message"
+            },
+            {
+              "name": "message_gossip_id",
+              "type": "String",
+              "description": "Gossip ID of the message, lowercase 0x hex from the networking stack"
+            },
+            {
+              "name": "attempt_process_id",
+              "type": "LowCardinality(String)",
+              "description": "First processing attempt of the message: process that owns the referenced ID"
+            },
+            {
+              "name": "attempt_id",
+              "type": "String",
+              "description": "First processing attempt of the message: process-local ID"
+            },
+            {
+              "name": "received_date_time",
+              "type": "DateTime64(9)",
+              "description": "First application delivery: UTC time, nanosecond precision"
+            },
+            {
+              "name": "received_mono_ns",
+              "type": "UInt64",
+              "description": "First application delivery: monotonic nanoseconds from a fixed origin within received_process_id"
+            },
+            {
+              "name": "received_process_id",
+              "type": "LowCardinality(String)",
+              "description": "First application delivery: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_aggregate_traffic",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.aggregate_traffic event: one second of aggregate gossip payload traffic on one topic, as ten ordered 100 ms buckets. event_date_time is the nominal window close.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "topic",
+              "type": "LowCardinality(String)",
+              "description": "Full gossip topic of the counted traffic"
+            },
+            {
+              "name": "window_start_date_time",
+              "type": "DateTime64(9)",
+              "description": "Nominal window start, mapped from a fixed UTC and monotonic anchor: UTC time, nanosecond precision"
+            },
+            {
+              "name": "window_start_mono_ns",
+              "type": "UInt64",
+              "description": "Nominal window start, mapped from a fixed UTC and monotonic anchor: monotonic nanoseconds from a fixed origin within window_start_process_id"
+            },
+            {
+              "name": "window_start_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Nominal window start, mapped from a fixed UTC and monotonic anchor: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "bucket_ns",
+              "type": "UInt64",
+              "description": "Bucket width in nanoseconds"
+            },
+            {
+              "name": "rx_scope_code_location",
+              "type": "LowCardinality(String)",
+              "description": "Code location that counts received payload copies"
+            },
+            {
+              "name": "rx_scope_payload_encoding",
+              "type": "LowCardinality(String)",
+              "description": "Encoding of counted received payload bytes: compressed, uncompressed or unavailable"
+            },
+            {
+              "name": "rx_scope_copy_basis",
+              "type": "LowCardinality(String)",
+              "description": "What counts as one received copy: all_received_copies or unavailable"
+            },
+            {
+              "name": "tx_scope_code_location",
+              "type": "LowCardinality(String)",
+              "description": "Code location that counts sent payload copies"
+            },
+            {
+              "name": "tx_scope_payload_encoding",
+              "type": "LowCardinality(String)",
+              "description": "Encoding of counted sent payload bytes: compressed, uncompressed or unavailable"
+            },
+            {
+              "name": "tx_scope_copy_basis",
+              "type": "LowCardinality(String)",
+              "description": "What counts as one sent copy: per_recipient or unavailable"
+            },
+            {
+              "name": "buckets_rx_payload_bytes",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Received payload bytes of each of the ten 100 ms buckets in order, NULL where buckets_rx_missing is set"
+            },
+            {
+              "name": "buckets_rx_message_copies",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Received payload copies of each bucket, NULL where buckets_rx_missing is set"
+            },
+            {
+              "name": "buckets_rx_missing",
+              "type": "Array(LowCardinality(String))",
+              "description": "Why each received bucket has no counts: not_exposed or not_observed, empty where it was observed (zero counts are measured zeros)"
+            },
+            {
+              "name": "buckets_tx_payload_bytes",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Sent payload bytes of each of the ten 100 ms buckets in order, NULL where buckets_tx_missing is set"
+            },
+            {
+              "name": "buckets_tx_message_copies",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Sent payload copies of each bucket, NULL where buckets_tx_missing is set"
+            },
+            {
+              "name": "buckets_tx_missing",
+              "type": "Array(LowCardinality(String))",
+              "description": "Why each sent bucket has no counts: not_exposed or not_observed, empty where it was observed (zero counts are measured zeros)"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_context",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.context event: the immutable chain identity, client, prover and instrumentation context of one emitting process, referenced by context_id. Clients send it at start and again after a failed export.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "network",
+              "type": "LowCardinality(String)",
+              "description": "Network name reported by the client"
+            },
+            {
+              "name": "genesis_root",
+              "type": "FixedString(66)",
+              "description": "Genesis validators root of the chain"
+            },
+            {
+              "name": "genesis_date_time",
+              "type": "DateTime64(9)",
+              "description": "Genesis time of the chain, nanosecond precision"
+            },
+            {
+              "name": "slot_ns",
+              "type": "UInt64",
+              "description": "Slot duration in nanoseconds"
+            },
+            {
+              "name": "client_commit",
+              "type": "LowCardinality(String)",
+              "description": "Client source revision"
+            },
+            {
+              "name": "prover_revision",
+              "type": "LowCardinality(String)",
+              "description": "Prover revision, empty when omitted, see unavailable"
+            },
+            {
+              "name": "proof_parameters",
+              "type": "Nullable(String)",
+              "description": "Free-form proof parameters as a JSON object, NULL when omitted, see unavailable"
+            },
+            {
+              "name": "hardware_ref",
+              "type": "String",
+              "description": "Reference to deployment hardware metadata"
+            },
+            {
+              "name": "metrics_node_ref",
+              "type": "LowCardinality(String)",
+              "description": "Reference that maps the node to existing metric selectors"
+            },
+            {
+              "name": "effective_prover_threads",
+              "type": "Nullable(UInt64)",
+              "description": "Effective prover threads, NULL when omitted, see unavailable"
+            },
+            {
+              "name": "schedule_ref",
+              "type": "String",
+              "description": "Reference to the duty schedule the client applies"
+            },
+            {
+              "name": "gossip_id_algorithm",
+              "type": "LowCardinality(String)",
+              "description": "Gossip ID algorithm of the networking stack"
+            },
+            {
+              "name": "instrumentation_revision",
+              "type": "String",
+              "description": "Instrumentation revision and its documented limitations"
+            },
+            {
+              "name": "hooks_receipt_code_location",
+              "type": "String",
+              "description": "Code location of the aggregate receipt hook"
+            },
+            {
+              "name": "hooks_receipt_decompression",
+              "type": "LowCardinality(String)",
+              "description": "Whether decompression happens before or after the receipt timestamp: before, after or unknown"
+            },
+            {
+              "name": "hooks_receipt_deduplication",
+              "type": "LowCardinality(String)",
+              "description": "Whether deduplication happens before or after the receipt timestamp: before, after or unknown"
+            },
+            {
+              "name": "hooks_validation_start",
+              "type": "String",
+              "description": "Code location of the validation start hook"
+            },
+            {
+              "name": "hooks_validation_finish",
+              "type": "String",
+              "description": "Code location of the validation finish hook"
+            },
+            {
+              "name": "hooks_usable",
+              "type": "String",
+              "description": "Code location of the proposal pool insertion hook"
+            },
+            {
+              "name": "hooks_publish",
+              "type": "String",
+              "description": "Code location of the publish hook"
+            },
+            {
+              "name": "hooks_backend_start",
+              "type": "String",
+              "description": "Code location of the proving backend start hook"
+            },
+            {
+              "name": "hooks_backend_finish",
+              "type": "String",
+              "description": "Code location of the proving backend finish hook"
+            },
+            {
+              "name": "hooks_backend_scope",
+              "type": "String",
+              "description": "What backend timing includes and excludes"
+            },
+            {
+              "name": "hooks_caller_scope",
+              "type": "String",
+              "description": "What caller timing includes and excludes"
+            },
+            {
+              "name": "hooks_proof_verify_scope",
+              "type": "String",
+              "description": "What proof verification timing includes and excludes"
+            },
+            {
+              "name": "hooks_validation_batching",
+              "type": "LowCardinality(String)",
+              "description": "How the process validates aggregates: individual, shared_batch, mixed, not_applicable or unknown"
+            },
+            {
+              "name": "hooks_validation_batch",
+              "type": "String",
+              "description": "Real validation batch hook, or why there is none"
+            },
+            {
+              "name": "unavailable",
+              "type": "Array(LowCardinality(String))",
+              "description": "Context fields the client cannot provide: effective_prover_threads, prover_revision or proof_parameters"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_duty_completed",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.duty_completed event: the terminal outcome of one duty revision. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "duty_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This duty: process that owns the referenced ID"
+            },
+            {
+              "name": "duty_id",
+              "type": "String",
+              "description": "This duty: process-local ID"
+            },
+            {
+              "name": "revision",
+              "type": "UInt64",
+              "description": "Revision of the duty"
+            },
+            {
+              "name": "kind",
+              "type": "LowCardinality(String)",
+              "description": "Duty kind: committee or proposal"
+            },
+            {
+              "name": "slot",
+              "type": "UInt64",
+              "description": "Slot of the duty as the emitting client numbers it from its own chain context, not from the sentry wallclock"
+            },
+            {
+              "name": "terminal_date_time",
+              "type": "DateTime64(9)",
+              "description": "End of the duty revision: UTC time, nanosecond precision"
+            },
+            {
+              "name": "terminal_mono_ns",
+              "type": "UInt64",
+              "description": "End of the duty revision: monotonic nanoseconds from a fixed origin within terminal_process_id"
+            },
+            {
+              "name": "terminal_process_id",
+              "type": "LowCardinality(String)",
+              "description": "End of the duty revision: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "outcome",
+              "type": "LowCardinality(String)",
+              "description": "Duty result: published, suppressed, no_inputs, empty, unavailable, failed, cancelled, superseded or missed_deadline"
+            },
+            {
+              "name": "reason",
+              "type": "LowCardinality(String)",
+              "description": "Reason for the outcome: none, invalid, duplicate, already_covered, missing_state, no_inputs, deadline, reorg, shutdown, backend_error, queue_full, decode_error, early_gate, dependency_timeout, pool_error, duplicate_suppressed, accepted_zero_recipients or other"
+            },
+            {
+              "name": "late",
+              "type": "Bool",
+              "description": "Whether the publication handoff was after the scheduled broadcast or proposal time, or the cutoff was missed"
+            },
+            {
+              "name": "collection_closed_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Close of committee collection: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "collection_closed_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Close of committee collection: monotonic nanoseconds from a fixed origin within collection_closed_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "collection_closed_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Close of committee collection: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "collection_closed_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why close of committee collection has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "available_signers",
+              "type": "Nullable(UInt64)",
+              "description": "Unique signers available for the selected vote data, NULL when omitted"
+            },
+            {
+              "name": "selected_signers",
+              "type": "Nullable(UInt64)",
+              "description": "Unique signers selected for the selected vote data, NULL when omitted"
+            },
+            {
+              "name": "selection_time_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Proposal selection: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "selection_time_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Proposal selection: monotonic nanoseconds from a fixed origin within selection_time_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "selection_time_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Proposal selection: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "selection_time_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why proposal selection has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "parent_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Parent root of the proposal selection, NULL when omitted"
+            },
+            {
+              "name": "selected_operations_process_id",
+              "type": "Array(LowCardinality(String))",
+              "description": "Operations whose results the proposal selected: process of each reference, in emitted order"
+            },
+            {
+              "name": "selected_operations_id",
+              "type": "Array(String)",
+              "description": "Operations whose results the proposal selected: process-local ID of each reference, parallel to selected_operations_process_id"
+            },
+            {
+              "name": "selected_operations_present",
+              "type": "Bool",
+              "description": "Whether the record carried selected_operations, an empty list that was present means no referenced result"
+            },
+            {
+              "name": "reused_messages_topic",
+              "type": "Array(LowCardinality(String))",
+              "description": "Full gossip topic of each reused message, in emitted order"
+            },
+            {
+              "name": "reused_messages_gossip_id",
+              "type": "Array(String)",
+              "description": "Gossip ID of each reused message, parallel to reused_messages_topic"
+            },
+            {
+              "name": "reused_messages_present",
+              "type": "Bool",
+              "description": "Whether the record carried reused_messages, an empty list that was present means no reused message"
+            },
+            {
+              "name": "publication_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Publication of the duty result: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "publication_id",
+              "type": "String",
+              "description": "Publication of the duty result: process-local ID, empty when omitted"
+            },
+            {
+              "name": "published_at_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Accepted publish invocation: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "published_at_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Accepted publish invocation: monotonic nanoseconds from a fixed origin within published_at_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "published_at_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Accepted publish invocation: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "published_at_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why accepted publish invocation has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "attestation_records",
+              "type": "Nullable(UInt64)",
+              "description": "Attestation records of the proposal, NULL when omitted"
+            },
+            {
+              "name": "claims_by_slot_slot",
+              "type": "Array(UInt64)",
+              "description": "Vote slot of each claim group, in emitted order"
+            },
+            {
+              "name": "claims_by_slot_claims",
+              "type": "Array(UInt64)",
+              "description": "Claims of each vote slot, parallel to claims_by_slot_slot"
+            },
+            {
+              "name": "claims_by_slot_present",
+              "type": "Bool",
+              "description": "Whether the record carried claims_by_slot"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_duty_scheduled",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.duty_scheduled event: one revision of a validator duty the client knows about. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "duty_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This duty: process that owns the referenced ID"
+            },
+            {
+              "name": "duty_id",
+              "type": "String",
+              "description": "This duty: process-local ID"
+            },
+            {
+              "name": "revision",
+              "type": "UInt64",
+              "description": "Revision of the duty, starting at zero"
+            },
+            {
+              "name": "kind",
+              "type": "LowCardinality(String)",
+              "description": "Duty kind: committee or proposal"
+            },
+            {
+              "name": "slot",
+              "type": "UInt64",
+              "description": "Slot of the duty as the emitting client numbers it from its own chain context, not from the sentry wallclock"
+            },
+            {
+              "name": "known_date_time",
+              "type": "DateTime64(9)",
+              "description": "When the client learned the duty revision: UTC time, nanosecond precision"
+            },
+            {
+              "name": "known_mono_ns",
+              "type": "UInt64",
+              "description": "When the client learned the duty revision: monotonic nanoseconds from a fixed origin within known_process_id"
+            },
+            {
+              "name": "known_process_id",
+              "type": "LowCardinality(String)",
+              "description": "When the client learned the duty revision: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "collection_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Scheduled collection time of a committee duty, nanosecond precision, NULL when omitted"
+            },
+            {
+              "name": "broadcast_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Scheduled broadcast time of a committee duty, nanosecond precision, NULL when omitted"
+            },
+            {
+              "name": "proposal_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Scheduled proposal time of a proposal duty, nanosecond precision, NULL when omitted"
+            },
+            {
+              "name": "aggregator_position",
+              "type": "Nullable(UInt64)",
+              "description": "Stagger position of the aggregator, NULL when omitted"
+            },
+            {
+              "name": "committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Committee index of a committee duty, NULL when omitted"
+            },
+            {
+              "name": "committee_members",
+              "type": "Nullable(UInt64)",
+              "description": "Committee size of a committee duty, NULL when omitted"
+            },
+            {
+              "name": "committees_per_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Committees per slot of a committee duty, NULL when omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_operation_admitted",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.operation_admitted event: a proof operation (one backend call) admitted to its executor.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "operation_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This proof operation: process that owns the referenced ID"
+            },
+            {
+              "name": "operation_id",
+              "type": "String",
+              "description": "This proof operation: process-local ID"
+            },
+            {
+              "name": "duty_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Duty that owns the operation: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "duty_id",
+              "type": "String",
+              "description": "Duty that owns the operation: process-local ID, empty when omitted"
+            },
+            {
+              "name": "duty_revision",
+              "type": "Nullable(UInt64)",
+              "description": "Revision of the owning duty, NULL when omitted"
+            },
+            {
+              "name": "workload_kind",
+              "type": "LowCardinality(String)",
+              "description": "Computation of the operation: committee or merge"
+            },
+            {
+              "name": "workload_purpose",
+              "type": "LowCardinality(String)",
+              "description": "Why the operation runs: committee_duty, proposal_preparation or reusable_preparation"
+            },
+            {
+              "name": "workload_committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Committee index of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_committees_per_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Committees per slot of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_committee_members",
+              "type": "Nullable(UInt64)",
+              "description": "Assigned committee members of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_signatures",
+              "type": "Nullable(UInt64)",
+              "description": "Actual signatures of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_proposal_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Proposal slot the workload prepares for, NULL when omitted"
+            },
+            {
+              "name": "workload_vote_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Vote slot of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_vote_slots",
+              "type": "Array(UInt64)",
+              "description": "Unique sorted vote slots of a merge workload"
+            },
+            {
+              "name": "workload_vote_slots_present",
+              "type": "Bool",
+              "description": "Whether the record carried workload vote_slots"
+            },
+            {
+              "name": "workload_input_proofs",
+              "type": "Nullable(UInt64)",
+              "description": "Input proofs of a merge workload, NULL when omitted"
+            },
+            {
+              "name": "workload_input_messages",
+              "type": "Nullable(UInt64)",
+              "description": "Distinct signing roots across the inputs of a merge workload, NULL when omitted"
+            },
+            {
+              "name": "workload_raw_signatures",
+              "type": "Nullable(UInt64)",
+              "description": "Raw signature inputs of a merge workload, NULL when omitted"
+            },
+            {
+              "name": "workload_sequence_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Local preparation sequence of a merge workload: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_sequence_id",
+              "type": "String",
+              "description": "Local preparation sequence of a merge workload: process-local ID, empty when omitted"
+            },
+            {
+              "name": "workload_attempt_index",
+              "type": "Nullable(UInt64)",
+              "description": "1-based index of the merge within its sequence, counting retries and failures, NULL when omitted"
+            },
+            {
+              "name": "workload_baseline_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Earlier result used as a merge input: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_baseline_id",
+              "type": "String",
+              "description": "Earlier result used as a merge input: process-local ID, empty when omitted"
+            },
+            {
+              "name": "workload_plan_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Packing or preparation plan the call belongs to: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_plan_id",
+              "type": "String",
+              "description": "Packing or preparation plan the call belongs to: process-local ID, empty when omitted"
+            },
+            {
+              "name": "workload_plan_call_index",
+              "type": "Nullable(UInt64)",
+              "description": "1-based index of the call within its plan, NULL when omitted"
+            },
+            {
+              "name": "workload_previous_retained_result_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Older local result used only for replacement comparison, not as an input: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_previous_retained_result_id",
+              "type": "String",
+              "description": "Older local result used only for replacement comparison, not as an input: process-local ID, empty when omitted"
+            },
+            {
+              "name": "queued_date_time",
+              "type": "DateTime64(9)",
+              "description": "Submission to the executor: UTC time, nanosecond precision"
+            },
+            {
+              "name": "queued_mono_ns",
+              "type": "UInt64",
+              "description": "Submission to the executor: monotonic nanoseconds from a fixed origin within queued_process_id"
+            },
+            {
+              "name": "queued_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Submission to the executor: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "submission_concurrency_sampled_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Submission snapshot capture time: UTC time, nanosecond precision, NULL when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_sampled_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Submission snapshot capture time: monotonic nanoseconds, NULL when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_sampled_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Submission snapshot capture time: process identity of the clock, empty when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_pool",
+              "type": "LowCardinality(String)",
+              "description": "Scheduling pool of the submission snapshot, empty when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_active_jobs_excluding_self",
+              "type": "Nullable(UInt64)",
+              "description": "Jobs occupying an execution slot of the pool just before admission, excluding this one, NULL when omitted"
+            },
+            {
+              "name": "submission_concurrency_queued_jobs_excluding_self",
+              "type": "Nullable(UInt64)",
+              "description": "Jobs waiting for an execution slot of the pool just before admission, excluding this one, NULL when omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_operation_completed",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.operation_completed event: the outcome and timing of one proof operation (one backend call).",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "operation_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This proof operation: process that owns the referenced ID"
+            },
+            {
+              "name": "operation_id",
+              "type": "String",
+              "description": "This proof operation: process-local ID"
+            },
+            {
+              "name": "duty_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Duty that owns the operation: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "duty_id",
+              "type": "String",
+              "description": "Duty that owns the operation: process-local ID, empty when omitted"
+            },
+            {
+              "name": "duty_revision",
+              "type": "Nullable(UInt64)",
+              "description": "Revision of the owning duty, NULL when omitted"
+            },
+            {
+              "name": "workload_kind",
+              "type": "LowCardinality(String)",
+              "description": "Computation of the operation: committee or merge"
+            },
+            {
+              "name": "workload_purpose",
+              "type": "LowCardinality(String)",
+              "description": "Why the operation runs: committee_duty, proposal_preparation or reusable_preparation"
+            },
+            {
+              "name": "workload_committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Committee index of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_committees_per_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Committees per slot of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_committee_members",
+              "type": "Nullable(UInt64)",
+              "description": "Assigned committee members of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_signatures",
+              "type": "Nullable(UInt64)",
+              "description": "Actual signatures of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_proposal_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Proposal slot the workload prepares for, NULL when omitted"
+            },
+            {
+              "name": "workload_vote_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Vote slot of a committee workload, NULL when omitted"
+            },
+            {
+              "name": "workload_vote_slots",
+              "type": "Array(UInt64)",
+              "description": "Unique sorted vote slots of a merge workload"
+            },
+            {
+              "name": "workload_vote_slots_present",
+              "type": "Bool",
+              "description": "Whether the record carried workload vote_slots"
+            },
+            {
+              "name": "workload_input_proofs",
+              "type": "Nullable(UInt64)",
+              "description": "Input proofs of a merge workload, NULL when omitted"
+            },
+            {
+              "name": "workload_input_messages",
+              "type": "Nullable(UInt64)",
+              "description": "Distinct signing roots across the inputs of a merge workload, NULL when omitted"
+            },
+            {
+              "name": "workload_raw_signatures",
+              "type": "Nullable(UInt64)",
+              "description": "Raw signature inputs of a merge workload, NULL when omitted"
+            },
+            {
+              "name": "workload_sequence_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Local preparation sequence of a merge workload: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_sequence_id",
+              "type": "String",
+              "description": "Local preparation sequence of a merge workload: process-local ID, empty when omitted"
+            },
+            {
+              "name": "workload_attempt_index",
+              "type": "Nullable(UInt64)",
+              "description": "1-based index of the merge within its sequence, counting retries and failures, NULL when omitted"
+            },
+            {
+              "name": "workload_baseline_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Earlier result used as a merge input: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_baseline_id",
+              "type": "String",
+              "description": "Earlier result used as a merge input: process-local ID, empty when omitted"
+            },
+            {
+              "name": "workload_plan_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Packing or preparation plan the call belongs to: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_plan_id",
+              "type": "String",
+              "description": "Packing or preparation plan the call belongs to: process-local ID, empty when omitted"
+            },
+            {
+              "name": "workload_plan_call_index",
+              "type": "Nullable(UInt64)",
+              "description": "1-based index of the call within its plan, NULL when omitted"
+            },
+            {
+              "name": "workload_previous_retained_result_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Older local result used only for replacement comparison, not as an input: process that owns the referenced ID, empty when omitted"
+            },
+            {
+              "name": "workload_previous_retained_result_id",
+              "type": "String",
+              "description": "Older local result used only for replacement comparison, not as an input: process-local ID, empty when omitted"
+            },
+            {
+              "name": "queued_date_time",
+              "type": "DateTime64(9)",
+              "description": "Submission to the executor: UTC time, nanosecond precision"
+            },
+            {
+              "name": "queued_mono_ns",
+              "type": "UInt64",
+              "description": "Submission to the executor: monotonic nanoseconds from a fixed origin within queued_process_id"
+            },
+            {
+              "name": "queued_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Submission to the executor: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "started_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Immediately before the backend call: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "started_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Immediately before the backend call: monotonic nanoseconds from a fixed origin within started_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "started_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Immediately before the backend call: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "started_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why immediately before the backend call has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "backend_finished_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Return of the backend call: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "backend_finished_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Return of the backend call: monotonic nanoseconds from a fixed origin within backend_finished_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "backend_finished_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Return of the backend call: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "backend_finished_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why return of the backend call has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "ready_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Result installed for its consumer: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "ready_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Result installed for its consumer: monotonic nanoseconds from a fixed origin within ready_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "ready_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Result installed for its consumer: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "ready_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why result installed for its consumer has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "terminal_date_time",
+              "type": "DateTime64(9)",
+              "description": "End of the operation: UTC time, nanosecond precision"
+            },
+            {
+              "name": "terminal_mono_ns",
+              "type": "UInt64",
+              "description": "End of the operation: monotonic nanoseconds from a fixed origin within terminal_process_id"
+            },
+            {
+              "name": "terminal_process_id",
+              "type": "LowCardinality(String)",
+              "description": "End of the operation: process identity of the clock, which can differ from process_id"
+            },
+            {
+              "name": "timing_scope",
+              "type": "LowCardinality(String)",
+              "description": "Clock scope of started and backend_finished: backend, rpc or caller"
+            },
+            {
+              "name": "rpc_started_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "External process RPC start: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "rpc_started_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "External process RPC start: monotonic nanoseconds from a fixed origin within rpc_started_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "rpc_started_process_id",
+              "type": "LowCardinality(String)",
+              "description": "External process RPC start: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "rpc_started_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why external process RPC start has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "rpc_finished_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "External process RPC end: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "rpc_finished_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "External process RPC end: monotonic nanoseconds from a fixed origin within rpc_finished_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "rpc_finished_process_id",
+              "type": "LowCardinality(String)",
+              "description": "External process RPC end: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "rpc_finished_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why external process RPC end has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "outcome",
+              "type": "LowCardinality(String)",
+              "description": "Operation result: success, failed, expired, cancelled or discarded_late"
+            },
+            {
+              "name": "reason",
+              "type": "LowCardinality(String)",
+              "description": "Reason for the outcome: none, invalid, duplicate, already_covered, missing_state, no_inputs, deadline, reorg, shutdown, backend_error, queue_full, decode_error, early_gate, dependency_timeout, pool_error, duplicate_suppressed, accepted_zero_recipients or other"
+            },
+            {
+              "name": "output_proof_bytes",
+              "type": "Nullable(UInt64)",
+              "description": "Bytes of the output proof, NULL when omitted"
+            },
+            {
+              "name": "claims_input_sum",
+              "type": "Nullable(UInt64)",
+              "description": "Sum of input claims, counting overlap repeatedly, NULL when omitted"
+            },
+            {
+              "name": "claims_input_unique",
+              "type": "Nullable(UInt64)",
+              "description": "Unique union of input claims, NULL when omitted"
+            },
+            {
+              "name": "claims_baseline_unique",
+              "type": "Nullable(UInt64)",
+              "description": "Unique claims of the input baseline, NULL when omitted"
+            },
+            {
+              "name": "claims_output_unique",
+              "type": "Nullable(UInt64)",
+              "description": "Unique output claims, NULL when omitted"
+            },
+            {
+              "name": "claims_added_unique",
+              "type": "Nullable(UInt64)",
+              "description": "Output claims not in the baseline, NULL when omitted"
+            },
+            {
+              "name": "claims_present",
+              "type": "Bool",
+              "description": "Whether the record carried a claims object, its counts are optional"
+            },
+            {
+              "name": "credited_parent_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Parent root of the credited comparison, NULL when omitted"
+            },
+            {
+              "name": "credited_state_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "State root of the credited comparison, NULL when omitted"
+            },
+            {
+              "name": "credited_definition",
+              "type": "String",
+              "description": "Definition of the credited value, empty when omitted"
+            },
+            {
+              "name": "credited_unit",
+              "type": "LowCardinality(String)",
+              "description": "Unit of the credited value, empty when omitted"
+            },
+            {
+              "name": "credited_baseline",
+              "type": "Nullable(UInt64)",
+              "description": "Credited value of the baseline, NULL when omitted"
+            },
+            {
+              "name": "credited_output",
+              "type": "Nullable(UInt64)",
+              "description": "Credited value of the output, NULL when omitted"
+            },
+            {
+              "name": "concurrency_active_jobs_including_self",
+              "type": "Nullable(UInt64)",
+              "description": "Jobs occupying an execution slot at execution start, including this one, NULL when omitted"
+            },
+            {
+              "name": "concurrency_queued_jobs_excluding_self",
+              "type": "Nullable(UInt64)",
+              "description": "Jobs waiting for an execution slot at execution start, excluding this one, NULL when omitted"
+            },
+            {
+              "name": "concurrency_pool",
+              "type": "LowCardinality(String)",
+              "description": "Scheduling pool of the execution start snapshot, empty when omitted"
+            },
+            {
+              "name": "caller_started_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Async submission by the caller: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "caller_started_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Async submission by the caller: monotonic nanoseconds from a fixed origin within caller_started_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "caller_started_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Async submission by the caller: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "caller_started_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why async submission by the caller has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "caller_finished_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Async resolution seen by the caller: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "caller_finished_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Async resolution seen by the caller: monotonic nanoseconds from a fixed origin within caller_finished_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "caller_finished_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Async resolution seen by the caller: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "caller_finished_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why async resolution seen by the caller has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "worker_started_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Native worker entry: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "worker_started_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Native worker entry: monotonic nanoseconds from a fixed origin within worker_started_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "worker_started_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Native worker entry: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "worker_started_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why native worker entry has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "ready_kind",
+              "type": "LowCardinality(String)",
+              "description": "What the ready point installed: committee, intermediate, proposal or reusable, empty when omitted"
+            },
+            {
+              "name": "plan_ready_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Final installation of the plan result: UTC time, nanosecond precision, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "plan_ready_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Final installation of the plan result: monotonic nanoseconds from a fixed origin within plan_ready_process_id, NULL when the point is missing or omitted"
+            },
+            {
+              "name": "plan_ready_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Final installation of the plan result: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "plan_ready_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why final installation of the plan result has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured or the field was omitted"
+            },
+            {
+              "name": "submission_concurrency_sampled_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Submission snapshot capture time: UTC time, nanosecond precision, NULL when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_sampled_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Submission snapshot capture time: monotonic nanoseconds, NULL when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_sampled_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Submission snapshot capture time: process identity of the clock, empty when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_pool",
+              "type": "LowCardinality(String)",
+              "description": "Scheduling pool of the submission snapshot, empty when no snapshot was recorded"
+            },
+            {
+              "name": "submission_concurrency_active_jobs_excluding_self",
+              "type": "Nullable(UInt64)",
+              "description": "Jobs occupying an execution slot of the pool just before admission, excluding this one, NULL when omitted"
+            },
+            {
+              "name": "submission_concurrency_queued_jobs_excluding_self",
+              "type": "Nullable(UInt64)",
+              "description": "Jobs waiting for an execution slot of the pool just before admission, excluding this one, NULL when omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        },
+        {
+          "name": "otel_pq_validation_batch",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.validation_batch event: one real validation batch whose execution cannot be separated per member.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.3"
+            },
+            {
+              "name": "batch_process_id",
+              "type": "LowCardinality(String)",
+              "description": "This validation batch: process that owns the referenced ID"
+            },
+            {
+              "name": "batch_id",
+              "type": "String",
+              "description": "This validation batch: process-local ID"
+            },
+            {
+              "name": "queued_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Batch queue admission: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "queued_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Batch queue admission: monotonic nanoseconds from a fixed origin within queued_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "queued_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Batch queue admission: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "queued_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why batch queue admission has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "started_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Batch validation start: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "started_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Batch validation start: monotonic nanoseconds from a fixed origin within started_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "started_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Batch validation start: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "started_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why batch validation start has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "finished_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Batch validation end: UTC time, nanosecond precision, NULL when the point is missing"
+            },
+            {
+              "name": "finished_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Batch validation end: monotonic nanoseconds from a fixed origin within finished_process_id, NULL when the point is missing"
+            },
+            {
+              "name": "finished_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Batch validation end: process identity of the clock, which can differ from process_id, empty when no time was captured"
+            },
+            {
+              "name": "finished_missing",
+              "type": "LowCardinality(String)",
+              "description": "Why batch validation end has no time: not_reached (execution never reached it), not_exposed (not observable by this client) or not_applicable (no such boundary on this path), empty when the time was captured"
+            },
+            {
+              "name": "members_process_id",
+              "type": "Array(LowCardinality(String))",
+              "description": "Processing attempts validated in the batch: process of each reference, in emitted order"
+            },
+            {
+              "name": "members_id",
+              "type": "Array(String)",
+              "description": "Processing attempts validated in the batch: process-local ID of each reference, parallel to members_process_id"
+            },
+            {
+              "name": "member_count",
+              "type": "UInt64",
+              "description": "Number of members"
+            },
+            {
+              "name": "outcome",
+              "type": "LowCardinality(String)",
+              "description": "Batch result: completed, failed or cancelled"
+            },
+            {
+              "name": "proof_verify_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Nested aggregate proof verification time of the batch in nanoseconds, NULL when omitted"
+            },
+            {
+              "name": "proof_verify_scope",
+              "type": "LowCardinality(String)",
+              "description": "Scope of proof_verify_ns: backend or caller, empty when omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            }
+          ]
+        }
+      ],
       "merged_tables": []
     }
   ]
