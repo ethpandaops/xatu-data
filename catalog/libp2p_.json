@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T08:13:55Z",
+  "generated_at": "2026-12-02T15:18:57Z",
   "dataset": {
     "name": "Consensus Layer P2P",
     "description": "Events from the consensus layer p2p network. This data is usually useful for 'timing' events, such as when a block was seen by a sentry. Because of this it usually has the same data but from many different instances.",
@@ -25,7 +25,7 @@
       "networks": {
         "mainnet": {
           "from": "2024-05-01",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2024-05-01",
@@ -33,7 +33,7 @@
         },
         "sepolia": {
           "from": "2024-05-01",
-          "to": "2026-11-29"
+          "to": "2026-11-30"
         }
       },
       "tags": [
@@ -258,6 +258,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Name of the network associated with the client"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -273,7 +278,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2024-04-26",
@@ -281,7 +286,7 @@
         },
         "sepolia": {
           "from": "2024-04-26",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -461,6 +466,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Name of the network associated with the client"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -679,6 +689,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Name of the network associated with the client"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -695,7 +710,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-12-03",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2025-10-01",
@@ -703,11 +718,11 @@
         },
         "hoodi": {
           "from": "2025-10-28",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-10-14",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -907,6 +922,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Name of the network associated with the client"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ],
       "fork_display_name": "Fusaka"
@@ -923,7 +943,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-07-11",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2025-07-11",
@@ -931,7 +951,7 @@
         },
         "sepolia": {
           "from": "2025-07-11",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -1141,6 +1161,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Name of the network associated with the client"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -1157,7 +1182,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -1377,6 +1402,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ],
       "fork_display_name": "Glamsterdam"
@@ -1394,7 +1424,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -1589,6 +1619,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ],
       "fork_display_name": "Glamsterdam"
@@ -1606,7 +1641,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -1806,6 +1841,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ],
       "fork_display_name": "Glamsterdam"
@@ -1823,7 +1863,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2018,6 +2058,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ],
       "fork_display_name": "Glamsterdam"
@@ -2034,15 +2079,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2242,6 +2287,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -2257,15 +2307,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2465,6 +2515,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -2480,15 +2535,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2588,6 +2643,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -2603,15 +2663,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2711,6 +2771,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -2726,15 +2791,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2834,6 +2899,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -2849,15 +2919,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-05-01",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2024-05-01",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -2972,6 +3042,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -2987,7 +3062,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-06-01",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-06-01",
@@ -3110,6 +3185,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -3125,15 +3205,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -3248,6 +3328,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -3263,15 +3348,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -3386,6 +3471,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -3401,15 +3491,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -3544,6 +3634,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -3559,15 +3654,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -3702,6 +3797,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -3717,15 +3817,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -3860,6 +3960,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -3875,15 +3980,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4058,6 +4163,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -4073,15 +4183,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4221,6 +4331,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -4236,15 +4351,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4364,6 +4479,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -4379,15 +4499,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4507,6 +4627,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -4522,15 +4647,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4660,6 +4785,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -4675,15 +4805,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-07-02",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-06-23",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-06-23",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4823,6 +4953,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -4838,15 +4973,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -4991,6 +5126,11 @@
           "name": "supports_sending_partial",
           "type": "Nullable(Bool)",
           "description": "Whether the peer can send gossipsub partial messages on the topic. Null when the tracer cannot see the partial messages subscription options"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -5006,15 +5146,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -5149,6 +5289,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -5165,15 +5310,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-12-03",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "hoodi": {
           "from": "2025-12-03",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-12-03",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -5338,6 +5483,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ],
       "fork_display_name": "Fusaka"
@@ -5599,6 +5749,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": ""
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -5614,7 +5769,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-08-21",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2025-09-29",
@@ -5622,11 +5777,11 @@
         },
         "hoodi": {
           "from": "2025-08-21",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "sepolia": {
           "from": "2025-08-21",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         }
       },
       "tags": [
@@ -5826,6 +5981,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     }

@@ -39,7 +39,8 @@ CREATE TABLE default.beacon_synthetic_payload_status_resolved
     `meta_consensus_version_minor` LowCardinality(String) COMMENT 'Consensus client minor version',
     `meta_consensus_version_patch` LowCardinality(String) COMMENT 'Consensus client patch version',
     `meta_consensus_implementation` LowCardinality(String) COMMENT 'Consensus client implementation',
-    `meta_labels` Map(String, String) COMMENT 'Labels associated with the event' CODEC(ZSTD(1))
+    `meta_labels` Map(String, String) COMMENT 'Labels associated with the event' CODEC(ZSTD(1)),
+    `meta_client_clock_drift` Nullable(Int64) COMMENT 'Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it' CODEC(ZSTD(1))
 )
 ENGINE = Distributed('{cluster}', 'default', 'beacon_synthetic_payload_status_resolved_local', cityHash64(slot_start_date_time, meta_network_name, meta_client_name, block_root, status))
 COMMENT 'Fork-choice payload status transitions (EIP-7732 ePBS) synthesized from TYSM-instrumented beacon node internals. Multi-witness (per-node).'

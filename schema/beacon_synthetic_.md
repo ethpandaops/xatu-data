@@ -24,7 +24,7 @@ Builder pending payment settle/drop decisions at epoch boundary (EIP-7732 ePBS) 
 ### Availability
 Data is partitioned **daily** on **epoch_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-11-29`
+- **sepolia**: `2026-10-06` to `2026-12-01`
 
 ### Examples
 
@@ -36,7 +36,7 @@ Data is partitioned **daily** on **epoch_start_date_time** for the following net
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/beacon_synthetic_builder_pending_payment_settlement/2026/11/24.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/beacon_synthetic_builder_pending_payment_settlement/2026/11/25.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -114,6 +114,7 @@ echo """
 | **meta_consensus_version_patch** | `LowCardinality(String)` | *Consensus client patch version* |
 | **meta_consensus_implementation** | `LowCardinality(String)` | *Consensus client implementation* |
 | **meta_labels** | `Map(String, String)` | *Labels associated with the event* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 ## beacon_synthetic_payload_attestation_processed
 
@@ -125,7 +126,7 @@ PTC votes after full gossip validation completed (EIP-7732 ePBS) synthesized fro
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-11-29`
+- **sepolia**: `2026-10-06` to `2026-12-01`
 
 ### Examples
 
@@ -137,7 +138,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/beacon_synthetic_payload_attestation_processed/2026/11/24.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/beacon_synthetic_payload_attestation_processed/2026/11/25.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -219,6 +220,7 @@ echo """
 | **meta_consensus_version_patch** | `LowCardinality(String)` | *Consensus client patch version* |
 | **meta_consensus_implementation** | `LowCardinality(String)` | *Consensus client implementation* |
 | **meta_labels** | `Map(String, String)` | *Labels associated with the event* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 ## beacon_synthetic_payload_status_resolved
 
@@ -230,7 +232,7 @@ Fork-choice payload status transitions (EIP-7732 ePBS) synthesized from TYSM-ins
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-11-29`
+- **sepolia**: `2026-10-06` to `2026-12-01`
 
 ### Examples
 
@@ -242,7 +244,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/beacon_synthetic_payload_status_resolved/2026/11/24.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/beacon_synthetic_payload_status_resolved/2026/11/25.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -328,5 +330,6 @@ echo """
 | **meta_consensus_version_patch** | `LowCardinality(String)` | *Consensus client patch version* |
 | **meta_consensus_implementation** | `LowCardinality(String)` | *Consensus client implementation* |
 | **meta_labels** | `Map(String, String)` | *Labels associated with the event* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 <!-- schema_end -->

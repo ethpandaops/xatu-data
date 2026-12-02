@@ -1,4 +1,4 @@
-generated_at: "2026-12-01T08:08:21Z"
+generated_at: "2026-12-02T15:14:25Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: bogota-devnet-2
@@ -40,8 +40,17 @@ networks:
     fork: pq
     xatu_branch: null
     database: pq-devnet-1
-    tables_total: 164
+    tables_total: 173
     new_tables:
+      - otel_cl_context
+      - otel_cl_object_processed
+      - otel_cl_object_published
+      - otel_cl_object_received
+      - otel_cl_object_stage
+      - otel_cl_traffic_context
+      - otel_metrics_gauge
+      - otel_metrics_histogram
+      - otel_metrics_sum
       - otel_pq_aggregate_processed
       - otel_pq_aggregate_published
       - otel_pq_aggregate_received
@@ -131,8 +140,89 @@ forks:
       - name: pq-devnet-1
         repository: ethpandaops/pq-devnets
         dora: https://dora.pq-devnet-1.ethpandaops.io
-        new_table_count: 10
+        new_table_count: 19
     tables:
+      - name: otel_cl_context
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.context event: the immutable chain, client, clock and hook coverage of one emitting process for consensus object timing, referenced by context_id from the other otel_cl_object_* tables.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_object_processed
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.object_processed event: one processing attempt of a received beacon block or execution payload envelope, linked to its receipt, with a readiness snapshot at its close.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_object_published
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.object_published event: one local handoff of a signed beacon block or execution payload envelope to the dissemination implementation and its networking result, including failures.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_object_received
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.object_received event: the first complete application delivery of a beacon block or execution payload envelope, before application validation.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_object_stage
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.object_stage event: one native import, data availability or execution layer result of a beacon block or execution payload envelope, independent of processing attempts.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_traffic_context
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.traffic_context event: the immutable chain, client and gossip traffic hook coverage of one emitting process for gossip traffic accounting.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_metrics_gauge
+        networks:
+          - pq-devnet-1
+        description: Each row is one data point of an allowlisted OTLP Gauge metric received by a sentry over OTLP metrics.
+        sorting_key: meta_network_name, metric_name, event_date_time, node_id, service_name, process_id, scope_name, attributes, start_date_time
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_metrics_histogram
+        networks:
+          - pq-devnet-1
+        description: Each row is one data point of an allowlisted OTLP explicit-bucket Histogram metric received by a sentry over OTLP metrics.
+        sorting_key: meta_network_name, metric_name, event_date_time, node_id, service_name, process_id, scope_name, attributes, start_date_time
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_metrics_sum
+        networks:
+          - pq-devnet-1
+        description: Each row is one data point of an allowlisted OTLP Sum metric received by a sentry over OTLP metrics.
+        sorting_key: meta_network_name, metric_name, event_date_time, node_id, service_name, process_id, scope_name, attributes, start_date_time
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
       - name: otel_pq_aggregate_processed
         networks:
           - pq-devnet-1

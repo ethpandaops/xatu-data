@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T08:13:55Z",
+  "generated_at": "2026-12-02T15:18:57Z",
   "dataset": {
     "name": "MEV Relay",
     "description": "Events derived from MEV relays. Data is scraped from multiple MEV Relays by multiple instances.",
@@ -25,7 +25,7 @@
       "networks": {
         "mainnet": {
           "from": "2024-09-13",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2024-09-13",
@@ -239,6 +239,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -254,7 +259,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2024-09-16",
@@ -443,6 +448,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     },
@@ -458,7 +468,7 @@
       "networks": {
         "mainnet": {
           "from": "2024-12-11",
-          "to": "2026-11-29"
+          "to": "2026-12-01"
         },
         "holesky": {
           "from": "2024-12-11",
@@ -622,6 +632,11 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "meta_client_clock_drift",
+          "type": "Nullable(Int64)",
+          "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
         }
       ]
     }

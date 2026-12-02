@@ -21,7 +21,7 @@ Contains MEV relay block bids data.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2024-09-13` to `2026-11-29`
+- **mainnet**: `2024-09-13` to `2026-12-01`
 - **holesky**: `2024-09-13` to `2025-10-26`
 - **sepolia**: `2024-09-13` to `2026-10-12`
 
@@ -35,7 +35,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_bid_trace/2026/11/29.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_bid_trace/2026/12/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -121,6 +121,7 @@ echo """
 | **meta_client_geo_autonomous_system_number** | `Nullable(UInt32)` | *Autonomous system number of the client that generated the event* |
 | **meta_client_geo_autonomous_system_organization** | `Nullable(String)` | *Autonomous system organization of the client that generated the event* |
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 ## mev_relay_proposer_payload_delivered
 
@@ -129,7 +130,7 @@ Contains MEV relay proposer payload delivered data.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-11-29`
+- **mainnet**: `2020-12-01` to `2026-12-01`
 - **holesky**: `2024-09-16` to `2025-08-17`
 - **sepolia**: `2024-09-16` to `2026-10-12`
 
@@ -143,7 +144,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_proposer_payload_delivered/2026/11/29.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_proposer_payload_delivered/2026/12/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -223,6 +224,7 @@ echo """
 | **meta_client_geo_autonomous_system_number** | `Nullable(UInt32)` | *Autonomous system number of the client that generated the event* |
 | **meta_client_geo_autonomous_system_organization** | `Nullable(String)` | *Autonomous system organization of the client that generated the event* |
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 ## mev_relay_validator_registration
 
@@ -231,7 +233,7 @@ Contains MEV relay validator registrations data.
 ### Availability
 Data is partitioned **daily** on **event_date_time** for the following networks:
 
-- **mainnet**: `2024-12-11` to `2026-11-29`
+- **mainnet**: `2024-12-11` to `2026-12-01`
 - **holesky**: `2024-12-11` to `2025-04-27`
 - **sepolia**: `2024-12-11` to `2026-11-01`
 
@@ -245,7 +247,7 @@ Data is partitioned **daily** on **event_date_time** for the following networks:
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_validator_registration/2026/11/29.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_validator_registration/2026/12/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -320,5 +322,6 @@ echo """
 | **meta_client_geo_autonomous_system_number** | `Nullable(UInt32)` | *Autonomous system number of the client that generated the event* |
 | **meta_client_geo_autonomous_system_organization** | `Nullable(String)` | *Autonomous system organization of the client that generated the event* |
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 <!-- schema_end -->

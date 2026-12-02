@@ -34,7 +34,8 @@ CREATE TABLE default.canonical_beacon_block_access_list_local
     `meta_consensus_version_minor` LowCardinality(String) CODEC(ZSTD(1)),
     `meta_consensus_version_patch` LowCardinality(String) CODEC(ZSTD(1)),
     `meta_consensus_implementation` LowCardinality(String) CODEC(ZSTD(1)),
-    `meta_labels` Map(String, String) CODEC(ZSTD(1))
+    `meta_labels` Map(String, String) CODEC(ZSTD(1)),
+    `meta_client_clock_drift` Nullable(Int64) COMMENT 'Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it' CODEC(ZSTD(1))
 )
 ENGINE = ReplicatedReplacingMergeTree('/clickhouse/tables/{uuid}/{shard}', '{replica}', updated_date_time)
 PARTITION BY toStartOfMonth(slot_start_date_time)

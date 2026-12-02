@@ -31,7 +31,8 @@ CREATE TABLE default.beacon_api_eth_v1_events_head_v2
     `meta_consensus_version_major` LowCardinality(String) COMMENT 'Ethereum consensus client major version that generated the event',
     `meta_consensus_version_minor` LowCardinality(String) COMMENT 'Ethereum consensus client minor version that generated the event',
     `meta_consensus_version_patch` LowCardinality(String) COMMENT 'Ethereum consensus client patch version that generated the event',
-    `meta_consensus_implementation` LowCardinality(String) COMMENT 'Ethereum consensus client implementation that generated the event'
+    `meta_consensus_implementation` LowCardinality(String) COMMENT 'Ethereum consensus client implementation that generated the event',
+    `meta_client_clock_drift` Nullable(Int64) COMMENT 'Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it' CODEC(ZSTD(1))
 )
 ENGINE = Distributed('{cluster}', 'default', 'beacon_api_eth_v1_events_head_v2_local', cityHash64(slot_start_date_time, meta_network_name, meta_client_name, block, current_epoch_dependent_root))
 COMMENT 'Xatu Sentry subscribes to a beacon node\\'s Beacon API event-stream and captures head_v2 events. Each row represents a `head_v2` event from the Beacon API `/eth/v1/events?topics=head_v2` (gloas), indicating the chain\\'s canonical head has been updated. The event fires again for the same head when its payload_status transitions from empty to full, so a head can occupy two rows per client. Sentry adds client metadata and propagation timing. Partition: monthly by `slot_start_date_time`.'

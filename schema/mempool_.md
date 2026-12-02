@@ -19,9 +19,9 @@ Each row represents a transaction that was seen in the mempool by a sentry clien
 ### Availability
 Data is partitioned **daily** on **event_date_time** for the following networks:
 
-- **mainnet**: `2023-03-03` to `2026-11-29`
+- **mainnet**: `2023-03-03` to `2026-12-01`
 - **holesky**: `2024-01-08` to `2025-10-26`
-- **sepolia**: `2024-01-08` to `2026-11-29`
+- **sepolia**: `2024-01-08` to `2026-12-01`
 
 ### Examples
 
@@ -33,7 +33,7 @@ Data is partitioned **daily** on **event_date_time** for the following networks:
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mempool_transaction/2026/11/29.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mempool_transaction/2026/12/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -114,5 +114,6 @@ echo """
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
 | **meta_execution_fork_id_hash** | `LowCardinality(String)` | *The hash of the fork ID of the current Ethereum network* |
 | **meta_execution_fork_id_next** | `LowCardinality(String)` | *The fork ID of the next planned Ethereum network upgrade* |
+| **meta_client_clock_drift** | `Nullable(Int64)` | *Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it* |
 
 <!-- schema_end -->

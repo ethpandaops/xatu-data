@@ -45,7 +45,8 @@ CREATE TABLE default.libp2p_identify_local
     `meta_client_geo_latitude` Nullable(Float64) CODEC(ZSTD(1)),
     `meta_client_geo_autonomous_system_number` Nullable(UInt32) CODEC(ZSTD(1)),
     `meta_client_geo_autonomous_system_organization` Nullable(String) CODEC(ZSTD(1)),
-    `meta_network_name` LowCardinality(String)
+    `meta_network_name` LowCardinality(String),
+    `meta_client_clock_drift` Nullable(Int64) COMMENT 'Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it' CODEC(ZSTD(1))
 )
 ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tables/{shard}/default/libp2p_identify_local', '{replica}', updated_date_time)
 PARTITION BY (meta_network_name, toYYYYMM(event_date_time))
