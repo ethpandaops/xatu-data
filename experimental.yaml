@@ -1,4 +1,4 @@
-generated_at: "2026-12-02T15:14:25Z"
+generated_at: "2026-12-03T19:12:24Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: bogota-devnet-2
@@ -40,10 +40,11 @@ networks:
     fork: pq
     xatu_branch: null
     database: pq-devnet-1
-    tables_total: 173
+    tables_total: 175
     new_tables:
       - otel_cl_context
       - otel_cl_object_processed
+      - otel_cl_object_publication
       - otel_cl_object_published
       - otel_cl_object_received
       - otel_cl_object_stage
@@ -52,6 +53,7 @@ networks:
       - otel_metrics_histogram
       - otel_metrics_sum
       - otel_pq_aggregate_processed
+      - otel_pq_aggregate_publication
       - otel_pq_aggregate_published
       - otel_pq_aggregate_received
       - otel_pq_aggregate_traffic
@@ -140,7 +142,7 @@ forks:
       - name: pq-devnet-1
         repository: ethpandaops/pq-devnets
         dora: https://dora.pq-devnet-1.ethpandaops.io
-        new_table_count: 19
+        new_table_count: 21
     tables:
       - name: otel_cl_context
         networks:
@@ -155,6 +157,15 @@ forks:
         networks:
           - pq-devnet-1
         description: 'Each row is an eth.cl.object_processed event: one processing attempt of a received beacon block or execution payload envelope, linked to its receipt, with a readiness snapshot at its close.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_object_publication
+        networks:
+          - pq-devnet-1
+        description: 'Each row is an eth.cl.object_publication event (wire 0.5): one local handoff of a signed beacon block or execution payload envelope to the dissemination implementation, with its local or network result and summary close.'
         sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
         partitioning:
           type: datetime
@@ -227,6 +238,15 @@ forks:
         networks:
           - pq-devnet-1
         description: 'Each row is a pq.aggregate_processed event: the outcome and timing of one processing attempt of an aggregate gossip message, with its decoded metadata.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_pq_aggregate_publication
+        networks:
+          - pq-devnet-1
+        description: 'Each row is a pq.aggregate_publication event (wire 0.5): one eligible publication attempt of an aggregate, with its invocation, local or network result, summary close and decoded metadata.'
         sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq
         partitioning:
           type: datetime
