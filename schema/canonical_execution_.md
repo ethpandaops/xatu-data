@@ -36,9 +36,9 @@ Contains canonical execution block data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12259000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -131,9 +131,9 @@ Contains canonical execution transaction data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12259000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -231,9 +231,9 @@ Contains canonical execution traces data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12233000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -333,9 +333,9 @@ Contains canonical execution logs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12246000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -426,9 +426,9 @@ Contains canonical execution contract data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12239000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -524,9 +524,9 @@ Contains canonical execution four byte count data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12259000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -612,9 +612,9 @@ Contains canonical execution address appearance data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4659000`
-- **sepolia**: `0` to `12235000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -699,9 +699,9 @@ Contains canonical execution balance diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12242000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -791,9 +791,9 @@ Contains canonical execution balance read data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4652000`
-- **sepolia**: `0` to `12239000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -879,9 +879,9 @@ Contains canonical execution erc20 transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12256000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -970,9 +970,9 @@ Contains canonical execution erc721 transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12259000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -1061,9 +1061,9 @@ Contains canonical execution native transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12237000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -1151,9 +1151,9 @@ Contains canonical execution nonce diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12242000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -1243,9 +1243,9 @@ Contains canonical execution nonce read data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4657000`
-- **sepolia**: `0` to `12239000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -1331,9 +1331,9 @@ Contains canonical execution storage diffs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26545000`
+- **mainnet**: `0` to `26552000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12240000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
@@ -1425,7 +1425,7 @@ Contains canonical execution storage reads data.
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
 - **holesky**: `0` to `4652000`
-- **sepolia**: `0` to `12249000`
+- **sepolia**: `0` to `12266000`
 
 ### Examples
 
