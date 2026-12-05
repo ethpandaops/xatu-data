@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T14:11:26Z",
+  "generated_at": "2026-12-05T00:24:09Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -39,7 +39,7 @@
       "fork": "pq",
       "xatu_branch": null,
       "database": "pq-devnet-1",
-      "tables_total": 175,
+      "tables_total": 176,
       "new_tables": [
         "otel_cl_context",
         "otel_cl_object_processed",
@@ -54,6 +54,7 @@
         "otel_pq_aggregate_processed",
         "otel_pq_aggregate_publication",
         "otel_pq_aggregate_published",
+        "otel_pq_aggregate_receive_incomplete",
         "otel_pq_aggregate_received",
         "otel_pq_aggregate_traffic",
         "otel_pq_context",
@@ -139,7 +140,7 @@
           "name": "pq-devnet-1",
           "repository": "ethpandaops/pq-devnets",
           "dora": "https://dora.pq-devnet-1.ethpandaops.io",
-          "new_table_count": 21
+          "new_table_count": 22
         }
       ],
       "tables": [
@@ -149,7 +150,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is an eth.cl.context event: the immutable chain, client, clock and hook coverage of one emitting process for consensus object timing, referenced by context_id from the other otel_cl_object_* tables.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -585,6 +586,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -594,7 +600,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is an eth.cl.object_processed event: one processing attempt of a received beacon block or execution payload envelope, linked to its receipt, with a readiness snapshot at its close.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -1025,6 +1031,11 @@
               "name": "readiness_gap_execution",
               "type": "LowCardinality(Nullable(String))",
               "description": "Execution known gap at processing close: not_reached, not_exposed or not_applicable, NULL when the record makes no claim or before wire 0.5"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -1034,7 +1045,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is an eth.cl.object_publication event (wire 0.5): one local handoff of a signed beacon block or execution payload envelope to the dissemination implementation, with its local or network result and summary close.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -1335,6 +1346,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -1639,7 +1655,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is an eth.cl.object_received event: the first complete application delivery of a beacon block or execution payload envelope, before application validation.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -1830,6 +1846,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -1839,7 +1860,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is an eth.cl.object_stage event: one native import, data availability or execution layer result of a beacon block or execution payload envelope, independent of processing attempts.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -2095,6 +2116,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -2104,7 +2130,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is an eth.cl.traffic_context event: the immutable chain, client and gossip traffic hook coverage of one emitting process for gossip traffic accounting.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -2420,6 +2446,56 @@
               "name": "rpc_io_tx_status",
               "type": "Array(LowCardinality(String))",
               "description": "TX coverage status for each declared Req/Resp method in the same order"
+            },
+            {
+              "name": "waggle_io_category",
+              "type": "Nullable(String)",
+              "description": "Waggle aggregate category, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_protocol",
+              "type": "Nullable(String)",
+              "description": "Selected Waggle protocol, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_network_library_revision",
+              "type": "Nullable(String)",
+              "description": "Waggle library revision, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_rx_status",
+              "type": "Nullable(String)",
+              "description": "Waggle RX coverage status, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_rx_hook",
+              "type": "Nullable(String)",
+              "description": "Waggle RX hook boundary or reason unavailable, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_rx_dispatch_before_hook",
+              "type": "Nullable(String)",
+              "description": "Waggle RX dispatch or buffering before the hook, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_tx_status",
+              "type": "Nullable(String)",
+              "description": "Waggle TX coverage status, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_tx_hook",
+              "type": "Nullable(String)",
+              "description": "Waggle TX hook boundary or reason unavailable, NULL when undeclared"
+            },
+            {
+              "name": "waggle_io_tx_dispatch_before_hook",
+              "type": "Nullable(String)",
+              "description": "Waggle TX dispatch or buffering before the hook, NULL when undeclared"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -2999,7 +3075,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.aggregate_processed event: the outcome and timing of one processing attempt of an aggregate gossip message, with its decoded metadata.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -3465,6 +3541,36 @@
               "name": "closed_cause",
               "type": "LowCardinality(Nullable(String))",
               "description": "Why the wire 0.5 summary closed: resolved, expired (observation expiry) or interrupted, NULL before wire 0.5"
+            },
+            {
+              "name": "message_transport",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native aggregate transport, NULL on legacy records"
+            },
+            {
+              "name": "message_gossip_message_id",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native GossipSub message ID in lowercase whole-byte hex"
+            },
+            {
+              "name": "message_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_aggregator_index",
+              "type": "Nullable(UInt64)",
+              "description": "Aggregator index in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_woof_header_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "SSZ tree root of the unsigned WOOF AggregateHeader"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -3474,7 +3580,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.aggregate_publication event (wire 0.5): one eligible publication attempt of an aggregate, with its invocation, local or network result, summary close and decoded metadata.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -3845,6 +3951,91 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "message_transport",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native aggregate transport, NULL on legacy records"
+            },
+            {
+              "name": "message_gossip_message_id",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native GossipSub message ID in lowercase whole-byte hex"
+            },
+            {
+              "name": "message_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_aggregator_index",
+              "type": "Nullable(UInt64)",
+              "description": "Aggregator index in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_woof_header_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "SSZ tree root of the unsigned WOOF AggregateHeader"
+            },
+            {
+              "name": "message_missing",
+              "type": "Nullable(String)",
+              "description": "Why the native publication identity is unavailable, not_created on wire 0.6"
+            },
+            {
+              "name": "origin_dispatch_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "First accepted origin peer-queue handoff, source UTC at nanosecond precision"
+            },
+            {
+              "name": "origin_dispatch_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "First accepted origin peer-queue handoff, source monotonic nanoseconds"
+            },
+            {
+              "name": "origin_dispatch_process_id",
+              "type": "Nullable(String)",
+              "description": "First accepted origin peer-queue handoff, clock process identity"
+            },
+            {
+              "name": "origin_dispatch_missing",
+              "type": "Nullable(String)",
+              "description": "First accepted origin peer-queue handoff, explicit missing marker when supplied"
+            },
+            {
+              "name": "handoff_admission_outcome",
+              "type": "Nullable(String)",
+              "description": "Actual whole-object handoff queue disposition, NULL when omitted"
+            },
+            {
+              "name": "handoff_admission_reason",
+              "type": "Nullable(String)",
+              "description": "Reason the whole-object handoff queue refused the object"
+            },
+            {
+              "name": "handoff_admission_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Observed handoff admission disposition, source UTC at nanosecond precision"
+            },
+            {
+              "name": "handoff_admission_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Observed handoff admission disposition, source monotonic nanoseconds"
+            },
+            {
+              "name": "handoff_admission_process_id",
+              "type": "Nullable(String)",
+              "description": "Observed handoff admission disposition, clock process identity"
+            },
+            {
+              "name": "handoff_admission_missing",
+              "type": "Nullable(String)",
+              "description": "Observed handoff admission disposition, explicit missing marker when supplied"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -4199,12 +4390,312 @@
           ]
         },
         {
+          "name": "otel_pq_aggregate_receive_incomplete",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is a pq.aggregate_receive_incomplete event at native tracker closure before complete application delivery.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_pq_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.6"
+            },
+            {
+              "name": "message_topic",
+              "type": "LowCardinality(String)",
+              "description": "Full gossip topic of the message"
+            },
+            {
+              "name": "message_transport",
+              "type": "LowCardinality(String)",
+              "description": "Native aggregate transport"
+            },
+            {
+              "name": "message_gossip_message_id",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native GossipSub message ID in lowercase whole-byte hex"
+            },
+            {
+              "name": "message_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_aggregator_index",
+              "type": "Nullable(UInt64)",
+              "description": "Aggregator index in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_woof_header_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "SSZ tree root of the unsigned WOOF AggregateHeader"
+            },
+            {
+              "name": "tracking_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Process that owns the native receive tracker"
+            },
+            {
+              "name": "tracking_id",
+              "type": "String",
+              "description": "Process-local native receive tracker ID"
+            },
+            {
+              "name": "terminal_date_time",
+              "type": "DateTime64(9)",
+              "description": "Native tracker closure UTC at nanosecond precision"
+            },
+            {
+              "name": "terminal_mono_ns",
+              "type": "UInt64",
+              "description": "Native tracker closure monotonic nanoseconds"
+            },
+            {
+              "name": "terminal_process_id",
+              "type": "LowCardinality(String)",
+              "description": "Clock process identity for the native tracker closure"
+            },
+            {
+              "name": "outcome",
+              "type": "LowCardinality(String)",
+              "description": "Native terminal disposition, failed, expired or cancelled"
+            },
+            {
+              "name": "reason",
+              "type": "LowCardinality(String)",
+              "description": "Native terminal reason, assembly_error, invalid, evicted, timeout, cancelled or other"
+            },
+            {
+              "name": "reconstruction_ready_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "First retained reconstructable Waggle input, source UTC at nanosecond precision"
+            },
+            {
+              "name": "reconstruction_ready_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "First retained reconstructable Waggle input, source monotonic nanoseconds"
+            },
+            {
+              "name": "reconstruction_ready_process_id",
+              "type": "Nullable(String)",
+              "description": "First retained reconstructable Waggle input, clock process identity"
+            },
+            {
+              "name": "reconstruction_ready_missing",
+              "type": "Nullable(String)",
+              "description": "First retained reconstructable Waggle input, explicit missing marker when supplied"
+            },
+            {
+              "name": "waggle_progress_format",
+              "type": "Nullable(String)",
+              "description": "Sample format, NULL when the progress attachment is omitted"
+            },
+            {
+              "name": "waggle_progress_header_ready_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Validated header retained, source UTC at nanosecond precision"
+            },
+            {
+              "name": "waggle_progress_header_ready_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Validated header retained, source monotonic nanoseconds"
+            },
+            {
+              "name": "waggle_progress_header_ready_process_id",
+              "type": "Nullable(String)",
+              "description": "Validated header retained, clock process identity"
+            },
+            {
+              "name": "waggle_progress_header_ready_missing",
+              "type": "Nullable(String)",
+              "description": "Validated header retained, explicit missing marker when supplied"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "First retained valid indexed piece, source UTC at nanosecond precision"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "First retained valid indexed piece, source monotonic nanoseconds"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_process_id",
+              "type": "Nullable(String)",
+              "description": "First retained valid indexed piece, clock process identity"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_missing",
+              "type": "Nullable(String)",
+              "description": "First retained valid indexed piece, explicit missing marker when supplied"
+            },
+            {
+              "name": "waggle_progress_piece_offsets_us",
+              "type": "Array(UInt32)",
+              "description": "Indexed offsets from first valid piece in microseconds, UInt32 max means unretained, empty when attachment omitted"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_client_clock_drift",
+              "type": "Nullable(Int64)",
+              "description": "Signed NTP clock offset in milliseconds that the collector reported, NULL when unavailable"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
+            }
+          ]
+        },
+        {
           "name": "otel_pq_aggregate_received",
           "networks": [
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.aggregate_received event: the first application delivery of an aggregate gossip message to a client, before validation is queued.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -4390,6 +4881,116 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "message_transport",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native aggregate transport, NULL on legacy records"
+            },
+            {
+              "name": "message_gossip_message_id",
+              "type": "Nullable(String)",
+              "description": "Wire 0.6 native GossipSub message ID in lowercase whole-byte hex"
+            },
+            {
+              "name": "message_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_aggregator_index",
+              "type": "Nullable(UInt64)",
+              "description": "Aggregator index in the native WOOF aggregate ID"
+            },
+            {
+              "name": "message_woof_header_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "SSZ tree root of the unsigned WOOF AggregateHeader"
+            },
+            {
+              "name": "tracking_process_id",
+              "type": "Nullable(String)",
+              "description": "Process that owns the native receive tracker"
+            },
+            {
+              "name": "tracking_id",
+              "type": "Nullable(String)",
+              "description": "Process-local native receive tracker ID"
+            },
+            {
+              "name": "reconstruction_ready_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "First retained reconstructable Waggle input, source UTC at nanosecond precision"
+            },
+            {
+              "name": "reconstruction_ready_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "First retained reconstructable Waggle input, source monotonic nanoseconds"
+            },
+            {
+              "name": "reconstruction_ready_process_id",
+              "type": "Nullable(String)",
+              "description": "First retained reconstructable Waggle input, clock process identity"
+            },
+            {
+              "name": "reconstruction_ready_missing",
+              "type": "Nullable(String)",
+              "description": "First retained reconstructable Waggle input, explicit missing marker when supplied"
+            },
+            {
+              "name": "waggle_progress_format",
+              "type": "Nullable(String)",
+              "description": "Sample format, NULL when the progress attachment is omitted"
+            },
+            {
+              "name": "waggle_progress_header_ready_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "Validated header retained, source UTC at nanosecond precision"
+            },
+            {
+              "name": "waggle_progress_header_ready_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Validated header retained, source monotonic nanoseconds"
+            },
+            {
+              "name": "waggle_progress_header_ready_process_id",
+              "type": "Nullable(String)",
+              "description": "Validated header retained, clock process identity"
+            },
+            {
+              "name": "waggle_progress_header_ready_missing",
+              "type": "Nullable(String)",
+              "description": "Validated header retained, explicit missing marker when supplied"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_date_time",
+              "type": "Nullable(DateTime64(9))",
+              "description": "First retained valid indexed piece, source UTC at nanosecond precision"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_mono_ns",
+              "type": "Nullable(UInt64)",
+              "description": "First retained valid indexed piece, source monotonic nanoseconds"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_process_id",
+              "type": "Nullable(String)",
+              "description": "First retained valid indexed piece, clock process identity"
+            },
+            {
+              "name": "waggle_progress_first_valid_piece_missing",
+              "type": "Nullable(String)",
+              "description": "First retained valid indexed piece, explicit missing marker when supplied"
+            },
+            {
+              "name": "waggle_progress_piece_offsets_us",
+              "type": "Array(UInt32)",
+              "description": "Indexed offsets from first valid piece in microseconds, UInt32 max means unretained, empty when attachment omitted"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -4399,7 +5000,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.aggregate_traffic event: one second of aggregate gossip payload traffic on one topic, as ten ordered 100 ms buckets. event_date_time is the nominal window close.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -4635,6 +5236,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -4644,7 +5250,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.context event: the immutable chain identity, client, prover and instrumentation context of one emitting process, referenced by context_id. Clients send it at start and again after a failed export.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -4935,6 +5541,156 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_identity_rule",
+              "type": "Nullable(String)",
+              "description": "gossipsub native identity rule, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_receipt_code_location",
+              "type": "Nullable(String)",
+              "description": "gossipsub complete receipt hook, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_receipt_decompression",
+              "type": "Nullable(String)",
+              "description": "gossipsub decompression ordering relative to receipt, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_receipt_deduplication",
+              "type": "Nullable(String)",
+              "description": "gossipsub deduplication ordering relative to receipt, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_incomplete_receive_coverage",
+              "type": "Nullable(String)",
+              "description": "gossipsub terminal receive coverage declaration, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_incomplete_receive_code_location",
+              "type": "Nullable(String)",
+              "description": "gossipsub native terminal receive hook, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_publish_code_location",
+              "type": "Nullable(String)",
+              "description": "gossipsub native publication hook declaration, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_publish_acceptance",
+              "type": "Nullable(String)",
+              "description": "gossipsub meaning of native publication acceptance, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_gossipsub_publish_origin_dispatch",
+              "type": "Nullable(String)",
+              "description": "gossipsub origin peer dispatch hook declaration, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_identity_rule",
+              "type": "Nullable(String)",
+              "description": "waggle native identity rule, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_receipt_code_location",
+              "type": "Nullable(String)",
+              "description": "waggle complete receipt hook, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_receipt_decompression",
+              "type": "Nullable(String)",
+              "description": "waggle decompression ordering relative to receipt, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_receipt_deduplication",
+              "type": "Nullable(String)",
+              "description": "waggle deduplication ordering relative to receipt, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_incomplete_receive_coverage",
+              "type": "Nullable(String)",
+              "description": "waggle terminal receive coverage declaration, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_incomplete_receive_code_location",
+              "type": "Nullable(String)",
+              "description": "waggle native terminal receive hook, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_publish_code_location",
+              "type": "Nullable(String)",
+              "description": "waggle native publication hook declaration, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_publish_acceptance",
+              "type": "Nullable(String)",
+              "description": "waggle meaning of native publication acceptance, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_publish_origin_dispatch",
+              "type": "Nullable(String)",
+              "description": "waggle origin peer dispatch hook declaration, NULL when transport undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_reconstruction_coverage",
+              "type": "Nullable(String)",
+              "description": "Readiness coverage declaration"
+            },
+            {
+              "name": "aggregate_transports_waggle_reconstruction_code_location",
+              "type": "Nullable(String)",
+              "description": "Native readiness hook"
+            },
+            {
+              "name": "aggregate_transports_waggle_reconstruction_condition",
+              "type": "Nullable(String)",
+              "description": "Native reconstructability condition"
+            },
+            {
+              "name": "aggregate_transports_waggle_piece_progress_coverage",
+              "type": "Nullable(String)",
+              "description": "Progress attachment coverage declaration"
+            },
+            {
+              "name": "aggregate_transports_waggle_piece_progress_code_location",
+              "type": "Nullable(String)",
+              "description": "Indexed piece retention hook"
+            },
+            {
+              "name": "aggregate_transports_waggle_piece_progress_sampling_policy",
+              "type": "Nullable(String)",
+              "description": "Progress selection policy"
+            },
+            {
+              "name": "aggregate_transports_waggle_piece_progress_format",
+              "type": "Nullable(String)",
+              "description": "Declared indexed progress format, NULL when undeclared or unobserved"
+            },
+            {
+              "name": "aggregate_transports_waggle_dissemination_policy_push_phase_ms_missing",
+              "type": "Nullable(String)",
+              "description": "Why effective push phase is unavailable"
+            },
+            {
+              "name": "aggregate_transports_waggle_dissemination_policy_request_delay_ms_missing",
+              "type": "Nullable(String)",
+              "description": "Why effective request delay is unavailable"
+            },
+            {
+              "name": "aggregate_transports_waggle_dissemination_policy_push_phase_ms",
+              "type": "Nullable(UInt32)",
+              "description": "Effective push phase in milliseconds, zero when disabled, NULL when unavailable or undeclared"
+            },
+            {
+              "name": "aggregate_transports_waggle_dissemination_policy_request_delay_ms",
+              "type": "Nullable(UInt32)",
+              "description": "Effective request delay in milliseconds, zero when immediate, NULL when unavailable or undeclared"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -4944,7 +5700,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.duty_completed event: the terminal outcome of one duty revision. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -5290,6 +6046,36 @@
               "name": "deadline_date_time",
               "type": "Nullable(DateTime64(9))",
               "description": "Actual cutoff causing wire 0.4 missed_deadline abandonment. NULL otherwise"
+            },
+            {
+              "name": "reused_messages_transport",
+              "type": "Array(String)",
+              "description": "Native transport for each reused message, parallel to reused_messages_topic"
+            },
+            {
+              "name": "reused_messages_gossip_message_id",
+              "type": "Array(String)",
+              "description": "Wire 0.6 GossipSub IDs, parallel to reused_messages_topic with empty entries for Waggle"
+            },
+            {
+              "name": "reused_messages_slot",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Native WOOF slots, parallel to reused_messages_topic with NULL entries for GossipSub"
+            },
+            {
+              "name": "reused_messages_aggregator_index",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Native WOOF aggregator indices, parallel to reused_messages_topic with NULL entries for GossipSub"
+            },
+            {
+              "name": "reused_messages_woof_header_root",
+              "type": "Array(String)",
+              "description": "Native WOOF header roots, parallel to reused_messages_topic with empty entries for GossipSub"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -5299,7 +6085,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.duty_scheduled event: one revision of a validator duty the client knows about. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -5530,6 +6316,11 @@
               "name": "scheduled_publish_date_time",
               "type": "Nullable(DateTime64(9))",
               "description": "Wire 0.4 nominal publication target. NULL for historical 0.3 records"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -5539,7 +6330,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.operation_admitted event: a proof operation (one backend call) admitted to its executor.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -5875,6 +6666,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -5884,7 +6680,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.operation_completed event: the outcome and timing of one proof operation (one backend call).",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -6515,6 +7311,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         },
@@ -6524,7 +7325,7 @@
             "pq-devnet-1"
           ],
           "description": "Each row is a pq.validation_batch event: one real validation batch whose execution cannot be separated per member.",
-          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
           "partitioning": {
             "type": "datetime",
             "column": "event_date_time",
@@ -6775,6 +7576,11 @@
               "name": "meta_client_clock_drift",
               "type": "Nullable(Int64)",
               "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of a wire 0.6 source record, empty for legacy records"
             }
           ]
         }
