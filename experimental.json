@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T14:55:52Z",
+  "generated_at": "2026-12-06T23:47:42Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -35,7 +35,7 @@
     {
       "name": "pq-devnet-1",
       "repository": "ethpandaops/pq-devnets",
-      "dora": null,
+      "dora": "https://dora.pq-devnet-1.ethpandaops.io",
       "fork": "pq",
       "xatu_branch": null,
       "database": "pq-devnet-1",
@@ -140,7 +140,7 @@
         {
           "name": "pq-devnet-1",
           "repository": "ethpandaops/pq-devnets",
-          "dora": null,
+          "dora": "https://dora.pq-devnet-1.ethpandaops.io",
           "new_table_count": 23
         }
       ],
