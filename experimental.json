@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T23:39:28Z",
+  "generated_at": "2026-12-06T14:55:52Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -35,11 +35,11 @@
     {
       "name": "pq-devnet-1",
       "repository": "ethpandaops/pq-devnets",
-      "dora": "https://dora.pq-devnet-1.ethpandaops.io",
+      "dora": null,
       "fork": "pq",
       "xatu_branch": null,
       "database": "pq-devnet-1",
-      "tables_total": 176,
+      "tables_total": 177,
       "new_tables": [
         "otel_cl_context",
         "otel_cl_object_processed",
@@ -48,6 +48,7 @@
         "otel_cl_object_received",
         "otel_cl_object_stage",
         "otel_cl_traffic_context",
+        "otel_cl_traffic_object_bytes",
         "otel_metrics_gauge",
         "otel_metrics_histogram",
         "otel_metrics_sum",
@@ -139,8 +140,8 @@
         {
           "name": "pq-devnet-1",
           "repository": "ethpandaops/pq-devnets",
-          "dora": "https://dora.pq-devnet-1.ethpandaops.io",
-          "new_table_count": 22
+          "dora": null,
+          "new_table_count": 23
         }
       ],
       "tables": [
@@ -2496,6 +2497,441 @@
               "name": "record_digest",
               "type": "String",
               "description": "Digest of a wire 0.6 source record, empty for legacy records"
+            },
+            {
+              "name": "protocol_io_present",
+              "type": "Bool",
+              "description": "Protocol I/O capabilities are present"
+            },
+            {
+              "name": "protocol_gossipsub_negotiated_ids",
+              "type": "Array(String)",
+              "description": "Selected GossipSub protocol IDs"
+            },
+            {
+              "name": "protocol_waggle_negotiated_ids",
+              "type": "Array(String)",
+              "description": "Selected Waggle protocol IDs"
+            },
+            {
+              "name": "protocol_direction_protocol",
+              "type": "Array(LowCardinality(String))",
+              "description": "Protocol direction protocol"
+            },
+            {
+              "name": "protocol_direction_direction",
+              "type": "Array(LowCardinality(String))",
+              "description": "Protocol direction direction"
+            },
+            {
+              "name": "protocol_direction_total_status",
+              "type": "Array(Nullable(String))",
+              "description": "Directional total coverage status"
+            },
+            {
+              "name": "protocol_direction_total_hook",
+              "type": "Array(Nullable(String))",
+              "description": "Directional total source hook"
+            },
+            {
+              "name": "protocol_direction_total_dispatch_before_hook",
+              "type": "Array(Nullable(String))",
+              "description": "Directional total dispatch before source hook"
+            },
+            {
+              "name": "protocol_direction_partition_status",
+              "type": "Array(Nullable(String))",
+              "description": "Directional partition coverage status"
+            },
+            {
+              "name": "protocol_direction_partition_hook",
+              "type": "Array(Nullable(String))",
+              "description": "Directional partition source hook"
+            },
+            {
+              "name": "protocol_direction_partition_dispatch_before_hook",
+              "type": "Array(Nullable(String))",
+              "description": "Directional partition dispatch before source hook"
+            },
+            {
+              "name": "protocol_direction_id_topic_resolution_max_entries",
+              "type": "Array(Nullable(UInt32))",
+              "description": "Topic resolver entry bound"
+            },
+            {
+              "name": "protocol_direction_id_topic_resolution_max_age_ns",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Topic resolver age bound in nanoseconds"
+            },
+            {
+              "name": "protocol_direction_id_topic_resolution_evidence",
+              "type": "Array(Nullable(String))",
+              "description": "Local topic resolver evidence rule"
+            },
+            {
+              "name": "protocol_direction_objects_hook_hook",
+              "type": "Array(Nullable(String))",
+              "description": "Native object accounting source hook"
+            },
+            {
+              "name": "protocol_direction_objects_hook_dispatch_before_hook",
+              "type": "Array(Nullable(String))",
+              "description": "Native object accounting dispatch before the source hook"
+            },
+            {
+              "name": "protocol_direction_objects_followup_ns",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Native object accounting follow-up in nanoseconds"
+            },
+            {
+              "name": "protocol_direction_objects_max_window_ns",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Native object accounting maximum window length in nanoseconds"
+            },
+            {
+              "name": "protocol_direction_objects_max_rows_per_window",
+              "type": "Array(Nullable(UInt32))",
+              "description": "Native object accounting maximum rows per window"
+            },
+            {
+              "name": "protocol_direction_objects_max_pending_windows",
+              "type": "Array(Nullable(UInt32))",
+              "description": "Native object accounting maximum pending windows"
+            },
+            {
+              "name": "protocol_category_protocol",
+              "type": "Array(LowCardinality(String))",
+              "description": "Topic category protocol family"
+            },
+            {
+              "name": "protocol_category_direction",
+              "type": "Array(LowCardinality(String))",
+              "description": "Topic category direction"
+            },
+            {
+              "name": "protocol_category_category",
+              "type": "Array(LowCardinality(String))",
+              "description": "Registered topic category"
+            },
+            {
+              "name": "protocol_category_status",
+              "type": "Array(LowCardinality(String))",
+              "description": "Directional topic category coverage status"
+            },
+            {
+              "name": "protocol_object_protocol",
+              "type": "Array(LowCardinality(String))",
+              "description": "Native object kind protocol family"
+            },
+            {
+              "name": "protocol_object_direction",
+              "type": "Array(LowCardinality(String))",
+              "description": "Native object kind direction"
+            },
+            {
+              "name": "protocol_object_kind",
+              "type": "Array(LowCardinality(String))",
+              "description": "Registered native object kind"
+            },
+            {
+              "name": "protocol_object_owned_frames",
+              "type": "Array(Nullable(String))",
+              "description": "Owned frame coverage status"
+            },
+            {
+              "name": "protocol_object_reference_control",
+              "type": "Array(Nullable(String))",
+              "description": "Standalone reference control coverage status"
+            },
+            {
+              "name": "protocol_object_id_rule",
+              "type": "Array(Nullable(String))",
+              "description": "Native identity rule"
+            },
+            {
+              "name": "protocol_object_id_scope",
+              "type": "Array(Nullable(String))",
+              "description": "Native identity scope"
+            }
+          ]
+        },
+        {
+          "name": "otel_cl_traffic_object_bytes",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is one eth.cl.traffic_object_bytes batch or seal. All row arrays have the same order and are empty for seals.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_cl_traffic_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.6"
+            },
+            {
+              "name": "protocol",
+              "type": "LowCardinality(String)",
+              "description": "Selected dissemination protocol family"
+            },
+            {
+              "name": "direction",
+              "type": "LowCardinality(String)",
+              "description": "Source I/O direction"
+            },
+            {
+              "name": "window_start_unix_ns",
+              "type": "UInt64",
+              "description": "Inclusive accounting window UTC start in source nanoseconds"
+            },
+            {
+              "name": "window_end_unix_ns",
+              "type": "UInt64",
+              "description": "Exclusive accounting window UTC end in source nanoseconds"
+            },
+            {
+              "name": "clock_uncertain_since_unix_ns",
+              "type": "Nullable(UInt64)",
+              "description": "Earliest uncertain source UTC in nanoseconds, zero leaves the lower bound open"
+            },
+            {
+              "name": "batch_index",
+              "type": "Nullable(UInt32)",
+              "description": "Zero-based batch index, NULL for a seal"
+            },
+            {
+              "name": "seal_batch_count",
+              "type": "Nullable(UInt32)",
+              "description": "Expected number of batches including zero, NULL for a batch"
+            },
+            {
+              "name": "seal_status",
+              "type": "LowCardinality(Nullable(String))",
+              "description": "Coverage status, NULL for a batch"
+            },
+            {
+              "name": "seal_unresolved_bytes",
+              "type": "Nullable(Int64)",
+              "description": "Bytes with unresolved ownership, NULL for a batch"
+            },
+            {
+              "name": "seal_capture_lost_bytes",
+              "type": "Nullable(Int64)",
+              "description": "Capture loss bytes, NULL for a batch or unknown loss"
+            },
+            {
+              "name": "row_kind",
+              "type": "Array(LowCardinality(String))",
+              "description": "Native object kind"
+            },
+            {
+              "name": "row_topic",
+              "type": "Array(LowCardinality(String))",
+              "description": "Full topic including fork scope"
+            },
+            {
+              "name": "row_native_id",
+              "type": "Array(String)",
+              "description": "Native object ID in lowercase whole-byte hex"
+            },
+            {
+              "name": "row_data_bytes",
+              "type": "Array(Nullable(Int64))",
+              "description": "Encoded object payload bytes"
+            },
+            {
+              "name": "row_control_bytes",
+              "type": "Array(Nullable(Int64))",
+              "description": "Object-owned control bytes"
+            },
+            {
+              "name": "row_framing_bytes",
+              "type": "Array(Nullable(Int64))",
+              "description": "Object-owned framing bytes"
+            },
+            {
+              "name": "row_reference_bytes",
+              "type": "Array(Nullable(Int64))",
+              "description": "Standalone reference control bytes"
+            },
+            {
+              "name": "row_alias_rule",
+              "type": "Array(Nullable(String))",
+              "description": "Verified alias commitment rule"
+            },
+            {
+              "name": "row_alias_commitment",
+              "type": "Array(Nullable(String))",
+              "description": "Verified alias commitment or verified DA block root"
+            },
+            {
+              "name": "row_alias_slot",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Verified alias origin slot"
+            },
+            {
+              "name": "row_alias_column_index",
+              "type": "Array(Nullable(UInt64))",
+              "description": "Verified alias DA column index"
+            },
+            {
+              "name": "row_alias_provenance",
+              "type": "Array(Nullable(String))",
+              "description": "Verified alias provenance"
+            },
+            {
+              "name": "row_alias_evidence",
+              "type": "Array(Nullable(String))",
+              "description": "Verified alias evidence kind"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_client_clock_drift",
+              "type": "Nullable(Int64)",
+              "description": "Signed NTP clock offset in milliseconds that the collector reported, NULL when unavailable"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of the wire 0.6 source record to retain conflicting payloads"
             }
           ]
         },

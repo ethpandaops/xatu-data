@@ -1,4 +1,4 @@
-generated_at: "2026-12-05T23:39:28Z"
+generated_at: "2026-12-06T14:55:52Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: bogota-devnet-2
@@ -27,11 +27,11 @@ networks:
     new_tables: []
   - name: pq-devnet-1
     repository: ethpandaops/pq-devnets
-    dora: https://dora.pq-devnet-1.ethpandaops.io
+    dora: null
     fork: pq
     xatu_branch: null
     database: pq-devnet-1
-    tables_total: 176
+    tables_total: 177
     new_tables:
       - otel_cl_context
       - otel_cl_object_processed
@@ -40,6 +40,7 @@ networks:
       - otel_cl_object_received
       - otel_cl_object_stage
       - otel_cl_traffic_context
+      - otel_cl_traffic_object_bytes
       - otel_metrics_gauge
       - otel_metrics_histogram
       - otel_metrics_sum
@@ -113,8 +114,8 @@ forks:
     networks:
       - name: pq-devnet-1
         repository: ethpandaops/pq-devnets
-        dora: https://dora.pq-devnet-1.ethpandaops.io
-        new_table_count: 22
+        dora: null
+        new_table_count: 23
     tables:
       - name: otel_cl_context
         networks:
@@ -174,6 +175,15 @@ forks:
         networks:
           - pq-devnet-1
         description: 'Each row is an eth.cl.traffic_context event: the immutable chain, client and gossip traffic hook coverage of one emitting process for gossip traffic accounting.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
+      - name: otel_cl_traffic_object_bytes
+        networks:
+          - pq-devnet-1
+        description: Each row is one eth.cl.traffic_object_bytes batch or seal. All row arrays have the same order and are empty for seals.
         sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest
         partitioning:
           type: datetime
