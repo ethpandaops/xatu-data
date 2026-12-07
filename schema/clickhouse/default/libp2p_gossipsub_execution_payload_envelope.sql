@@ -37,7 +37,10 @@ CREATE TABLE default.libp2p_gossipsub_execution_payload_envelope
     `meta_client_geo_autonomous_system_organization` Nullable(String) COMMENT 'AS organization of the client' CODEC(ZSTD(1)),
     `meta_network_id` Int32 COMMENT 'Ethereum network ID' CODEC(DoubleDelta, ZSTD(1)),
     `meta_network_name` LowCardinality(String) COMMENT 'Ethereum network name',
-    `meta_client_clock_drift` Nullable(Int64) COMMENT 'Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it' CODEC(ZSTD(1))
+    `meta_client_clock_drift` Nullable(Int64) COMMENT 'Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it' CODEC(ZSTD(1)),
+    `message_size_compressed` Nullable(UInt32) COMMENT 'Snappy-compressed size of the message in bytes, NULL when unknown' CODEC(ZSTD(1)),
+    `message_size_uncompressed` Nullable(UInt32) COMMENT 'Decompressed size of the message in bytes, NULL when unknown' CODEC(ZSTD(1)),
+    `message_size_source` Nullable(String) COMMENT 'Which size message_size holds: snappy_cache (compressed) or decompressed_fallback (decompressed), NULL when unknown' CODEC(ZSTD(1))
 )
 ENGINE = Distributed('{cluster}', 'default', 'libp2p_gossipsub_execution_payload_envelope_local', cityHash64(slot_start_date_time, meta_network_name, meta_client_name, peer_id_unique_key, message_id))
 COMMENT 'Execution payload envelope gossip propagation from libp2p.'

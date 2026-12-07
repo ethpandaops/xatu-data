@@ -21,7 +21,7 @@ Contains MEV relay block bids data.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2024-09-13` to `2026-12-05`
+- **mainnet**: `2024-09-13` to `2026-12-06`
 - **holesky**: `2024-09-13` to `2025-10-26`
 - **sepolia**: `2024-09-13` to `2026-10-12`
 
@@ -35,7 +35,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_bid_trace/2026/12/5.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_bid_trace/2026/12/6.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -130,7 +130,7 @@ Contains MEV relay proposer payload delivered data.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-05`
+- **mainnet**: `2020-12-01` to `2026-12-06`
 - **holesky**: `2024-09-16` to `2025-08-17`
 - **sepolia**: `2024-09-16` to `2026-10-12`
 
@@ -144,7 +144,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_proposer_payload_delivered/2026/12/5.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_proposer_payload_delivered/2026/12/6.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -233,7 +233,7 @@ Contains MEV relay validator registrations data.
 ### Availability
 Data is partitioned **daily** on **event_date_time** for the following networks:
 
-- **mainnet**: `2024-12-11` to `2026-12-05`
+- **mainnet**: `2024-12-11` to `2026-12-06`
 - **holesky**: `2024-12-11` to `2025-04-27`
 - **sepolia**: `2024-12-11` to `2026-11-01`
 
@@ -247,7 +247,7 @@ Data is partitioned **daily** on **event_date_time** for the following networks:
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_validator_registration/2026/12/5.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/mev_relay_validator_registration/2026/12/6.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T23:52:26Z",
+  "generated_at": "2026-12-07T18:00:18Z",
   "dataset": {
     "name": "Consensus Layer P2P",
     "description": "Events from the consensus layer p2p network. This data is usually useful for 'timing' events, such as when a block was seen by a sentry. Because of this it usually has the same data but from many different instances.",
@@ -278,7 +278,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "holesky": {
           "from": "2024-04-26",
@@ -286,7 +286,7 @@
         },
         "sepolia": {
           "from": "2024-04-26",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -471,6 +471,21 @@
           "name": "meta_client_clock_drift",
           "type": "Nullable(Int64)",
           "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+        },
+        {
+          "name": "message_size_compressed",
+          "type": "Nullable(UInt32)",
+          "description": "Snappy-compressed size of the message in bytes, NULL when unknown"
+        },
+        {
+          "name": "message_size_uncompressed",
+          "type": "Nullable(UInt32)",
+          "description": "Decompressed size of the message in bytes, NULL when unknown"
+        },
+        {
+          "name": "message_size_source",
+          "type": "Nullable(String)",
+          "description": "Which size message_size holds: snappy_cache (compressed) or decompressed_fallback (decompressed), NULL when unknown"
         }
       ]
     },
@@ -710,7 +725,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-12-03",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "holesky": {
           "from": "2025-10-01",
@@ -718,11 +733,11 @@
         },
         "hoodi": {
           "from": "2025-10-28",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-10-14",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -943,7 +958,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-07-11",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "holesky": {
           "from": "2025-07-11",
@@ -951,7 +966,7 @@
         },
         "sepolia": {
           "from": "2025-07-11",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -1166,6 +1181,26 @@
           "name": "meta_client_clock_drift",
           "type": "Nullable(Int64)",
           "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+        },
+        {
+          "name": "attestation_data_index",
+          "type": "Nullable(UInt64)",
+          "description": "Original Gloas/PQ AttestationData.index before committee projection (0 or 1 for valid payload votes), NULL for pre-Gloas or unavailable data"
+        },
+        {
+          "name": "message_size_compressed",
+          "type": "Nullable(UInt32)",
+          "description": "Snappy-compressed size of the message in bytes, NULL when unknown"
+        },
+        {
+          "name": "message_size_uncompressed",
+          "type": "Nullable(UInt32)",
+          "description": "Decompressed size of the message in bytes, NULL when unknown"
+        },
+        {
+          "name": "message_size_source",
+          "type": "Nullable(String)",
+          "description": "Which size message_size holds: snappy_cache (compressed) or decompressed_fallback (decompressed), NULL when unknown"
         }
       ]
     },
@@ -1182,7 +1217,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -1424,7 +1459,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -1624,6 +1659,21 @@
           "name": "meta_client_clock_drift",
           "type": "Nullable(Int64)",
           "description": "Signed NTP clock offset in milliseconds that the client added to its local clock for the event timestamps (corrected = local + offset), NULL when the client did not report it"
+        },
+        {
+          "name": "message_size_compressed",
+          "type": "Nullable(UInt32)",
+          "description": "Snappy-compressed size of the message in bytes, NULL when unknown"
+        },
+        {
+          "name": "message_size_uncompressed",
+          "type": "Nullable(UInt32)",
+          "description": "Decompressed size of the message in bytes, NULL when unknown"
+        },
+        {
+          "name": "message_size_source",
+          "type": "Nullable(String)",
+          "description": "Which size message_size holds: snappy_cache (compressed) or decompressed_fallback (decompressed), NULL when unknown"
         }
       ],
       "fork_display_name": "Glamsterdam"
@@ -1641,7 +1691,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -1863,7 +1913,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -2079,15 +2129,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -2307,15 +2357,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -2535,15 +2585,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -2663,15 +2713,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -2791,15 +2841,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -2919,15 +2969,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-05-01",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2024-05-01",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -3062,7 +3112,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-06-01",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-06-01",
@@ -3205,15 +3255,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -3348,15 +3398,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -3491,15 +3541,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -3654,15 +3704,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -3817,15 +3867,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -3980,15 +4030,15 @@
       "networks": {
         "mainnet": {
           "from": "2024-04-24",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-03-17",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2024-04-22",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -4183,15 +4233,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -4351,15 +4401,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -4499,15 +4549,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -4647,15 +4697,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -4805,15 +4855,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-07-02",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-06-23",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-06-23",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -4973,15 +5023,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -5146,15 +5196,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-30",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-05-29",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -5310,15 +5360,15 @@
       "networks": {
         "mainnet": {
           "from": "2025-12-03",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "hoodi": {
           "from": "2025-12-03",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-12-03",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
@@ -5769,7 +5819,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-08-21",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "holesky": {
           "from": "2025-09-29",
@@ -5777,11 +5827,11 @@
         },
         "hoodi": {
           "from": "2025-08-21",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         },
         "sepolia": {
           "from": "2025-08-21",
-          "to": "2026-12-05"
+          "to": "2026-12-06"
         }
       },
       "tags": [
