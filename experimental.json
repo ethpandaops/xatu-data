@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T05:56:52Z",
+  "generated_at": "2026-12-08T17:29:13Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -35,10 +35,45 @@
     {
       "name": "pq-devnet-1",
       "repository": "ethpandaops/pq-devnets",
-      "dora": "https://dora.pq-devnet-1.ethpandaops.io",
+      "dora": null,
       "fork": "pq",
       "xatu_branch": null,
       "database": "pq-devnet-1",
+      "tables_total": 178,
+      "new_tables": [
+        "otel_cl_attestation_subscription",
+        "otel_cl_context",
+        "otel_cl_object_processed",
+        "otel_cl_object_publication",
+        "otel_cl_object_published",
+        "otel_cl_object_received",
+        "otel_cl_object_stage",
+        "otel_cl_traffic_context",
+        "otel_cl_traffic_object_bytes",
+        "otel_metrics_gauge",
+        "otel_metrics_histogram",
+        "otel_metrics_sum",
+        "otel_pq_aggregate_processed",
+        "otel_pq_aggregate_publication",
+        "otel_pq_aggregate_published",
+        "otel_pq_aggregate_receive_incomplete",
+        "otel_pq_aggregate_received",
+        "otel_pq_aggregate_traffic",
+        "otel_pq_context",
+        "otel_pq_duty_completed",
+        "otel_pq_duty_scheduled",
+        "otel_pq_operation_admitted",
+        "otel_pq_operation_completed",
+        "otel_pq_validation_batch"
+      ]
+    },
+    {
+      "name": "pq-devnet-2",
+      "repository": "ethpandaops/pq-devnets",
+      "dora": "https://dora.pq-devnet-2.ethpandaops.io",
+      "fork": "pq",
+      "xatu_branch": null,
+      "database": "pq-devnet-2",
       "tables_total": 178,
       "new_tables": [
         "otel_cl_attestation_subscription",
@@ -141,7 +176,13 @@
         {
           "name": "pq-devnet-1",
           "repository": "ethpandaops/pq-devnets",
-          "dora": "https://dora.pq-devnet-1.ethpandaops.io",
+          "dora": null,
+          "new_table_count": 24
+        },
+        {
+          "name": "pq-devnet-2",
+          "repository": "ethpandaops/pq-devnets",
+          "dora": "https://dora.pq-devnet-2.ethpandaops.io",
           "new_table_count": 24
         }
       ],
@@ -149,7 +190,8 @@
         {
           "name": "otel_cl_attestation_subscription",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is one eth.cl.attestation_subscription snapshot or change: the effective attestation subnet set of a process.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -344,7 +386,8 @@
         {
           "name": "otel_cl_context",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.context event: the immutable chain, client, clock and hook coverage of one emitting process for consensus object timing, referenced by context_id from the other otel_cl_object_* tables.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -954,7 +997,8 @@
         {
           "name": "otel_cl_object_processed",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.object_processed event: one processing attempt of a received beacon block or execution payload envelope, linked to its receipt, with a readiness snapshot at its close.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -1399,7 +1443,8 @@
         {
           "name": "otel_cl_object_publication",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.object_publication event (wire 0.5): one local handoff of a signed beacon block or execution payload envelope to the dissemination implementation, with its local or network result and summary close.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -1754,7 +1799,8 @@
         {
           "name": "otel_cl_object_published",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.object_published event: one local handoff of a signed beacon block or execution payload envelope to the dissemination implementation and its networking result, including failures.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
@@ -2049,7 +2095,8 @@
         {
           "name": "otel_cl_object_received",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.object_received event: the first complete application delivery of a beacon block or execution payload envelope, before application validation.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -2304,7 +2351,8 @@
         {
           "name": "otel_cl_object_stage",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.object_stage event: one native import, data availability or execution layer result of a beacon block or execution payload envelope, independent of processing attempts.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -2574,7 +2622,8 @@
         {
           "name": "otel_cl_traffic_context",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is an eth.cl.traffic_context event: the immutable chain, client and gossip traffic hook coverage of one emitting process for gossip traffic accounting.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -3104,7 +3153,8 @@
         {
           "name": "otel_cl_traffic_object_bytes",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is one eth.cl.traffic_object_bytes batch or seal. All row arrays have the same order and are empty for seals.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -3384,7 +3434,8 @@
         {
           "name": "otel_metrics_gauge",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is one data point of an allowlisted OTLP Gauge metric received by a sentry over OTLP metrics.",
           "sorting_key": "meta_network_name, metric_name, event_date_time, node_id, service_name, process_id, scope_name, attributes, start_date_time",
@@ -3559,7 +3610,8 @@
         {
           "name": "otel_metrics_histogram",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is one data point of an allowlisted OTLP explicit-bucket Histogram metric received by a sentry over OTLP metrics.",
           "sorting_key": "meta_network_name, metric_name, event_date_time, node_id, service_name, process_id, scope_name, attributes, start_date_time",
@@ -3764,7 +3816,8 @@
         {
           "name": "otel_metrics_sum",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is one data point of an allowlisted OTLP Sum metric received by a sentry over OTLP metrics.",
           "sorting_key": "meta_network_name, metric_name, event_date_time, node_id, service_name, process_id, scope_name, attributes, start_date_time",
@@ -3954,7 +4007,8 @@
         {
           "name": "otel_pq_aggregate_processed",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.aggregate_processed event: the outcome and timing of one processing attempt of an aggregate gossip message, with its decoded metadata.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -4459,7 +4513,8 @@
         {
           "name": "otel_pq_aggregate_publication",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.aggregate_publication event (wire 0.5): one eligible publication attempt of an aggregate, with its invocation, local or network result, summary close and decoded metadata.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -4924,7 +4979,8 @@
         {
           "name": "otel_pq_aggregate_published",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.aggregate_published event: one call of the gossip publish API for an aggregate, with its outcome and decoded metadata.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq",
@@ -5274,7 +5330,8 @@
         {
           "name": "otel_pq_aggregate_receive_incomplete",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.aggregate_receive_incomplete event at native tracker closure before complete application delivery.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -5574,7 +5631,8 @@
         {
           "name": "otel_pq_aggregate_received",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.aggregate_received event: the first application delivery of an aggregate gossip message to a client, before validation is queued.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -5879,7 +5937,8 @@
         {
           "name": "otel_pq_aggregate_traffic",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.aggregate_traffic event: one second of aggregate gossip payload traffic on one topic, as ten ordered 100 ms buckets. event_date_time is the nominal window close.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -6129,7 +6188,8 @@
         {
           "name": "otel_pq_context",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.context event: the immutable chain identity, client, prover and instrumentation context of one emitting process, referenced by context_id. Clients send it at start and again after a failed export.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -6579,7 +6639,8 @@
         {
           "name": "otel_pq_duty_completed",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.duty_completed event: the terminal outcome of one duty revision. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -6964,7 +7025,8 @@
         {
           "name": "otel_pq_duty_scheduled",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.duty_scheduled event: one revision of a validator duty the client knows about. Slots come from the emitting client chain context, not from the sentry wallclock, so the table has no slot_start_date_time or epoch columns.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -7209,7 +7271,8 @@
         {
           "name": "otel_pq_operation_admitted",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.operation_admitted event: a proof operation (one backend call) admitted to its executor.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -7559,7 +7622,8 @@
         {
           "name": "otel_pq_operation_completed",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.operation_completed event: the outcome and timing of one proof operation (one backend call).",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
@@ -8204,7 +8268,8 @@
         {
           "name": "otel_pq_validation_batch",
           "networks": [
-            "pq-devnet-1"
+            "pq-devnet-1",
+            "pq-devnet-2"
           ],
           "description": "Each row is a pq.validation_batch event: one real validation batch whose execution cannot be separated per member.",
           "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",

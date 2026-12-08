@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:00:33Z",
+  "generated_at": "2026-12-08T17:33:41Z",
   "dataset": {
     "name": "MEV Relay",
     "description": "Events derived from MEV relays. Data is scraped from multiple MEV Relays by multiple instances.",

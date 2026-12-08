@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:00:33Z",
+  "generated_at": "2026-12-08T17:33:41Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -477,6 +477,8 @@
         "fct_validator_balance_daily",
         "fct_validator_balance_hourly",
         "fct_validator_balance_weekly",
+        "fct_validator_consolidation_by_entity_daily",
+        "fct_validator_consolidation_daily",
         "fct_validator_count_by_credential_type_daily",
         "fct_validator_count_by_credential_type_weekly",
         "fct_validator_count_by_entity_by_status_daily",

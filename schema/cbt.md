@@ -298,6 +298,8 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_balance_daily`](#fct_validator_balance_daily)
 - [`fct_validator_balance_hourly`](#fct_validator_balance_hourly)
 - [`fct_validator_balance_weekly`](#fct_validator_balance_weekly)
+- [`fct_validator_consolidation_by_entity_daily`](#fct_validator_consolidation_by_entity_daily)
+- [`fct_validator_consolidation_daily`](#fct_validator_consolidation_daily)
 - [`fct_validator_count_by_credential_type_daily`](#fct_validator_count_by_credential_type_daily)
 - [`fct_validator_count_by_credential_type_weekly`](#fct_validator_count_by_credential_type_weekly)
 - [`fct_validator_count_by_entity_by_status_daily`](#fct_validator_count_by_entity_by_status_daily)
@@ -18363,6 +18365,128 @@ echo """
 | **effective_balance** | `Nullable(UInt64)` | *Effective balance at end of week in Gwei* |
 | **status** | `LowCardinality(String)` | *Validator status at end of week* |
 | **slashed** | `Bool` | *Whether the validator was slashed (as of end of week)* |
+
+## fct_validator_consolidation_by_entity_daily
+
+Stake each entity moved onto 0x02 credentials each day, by the entity of the validator it left: consolidations from 0x01 sources, merges of 0x02 sources, and switches
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_consolidation_by_entity_daily`
+- **sepolia**: `sepolia.fct_validator_consolidation_by_entity_daily`
+- **holesky**: `holesky.fct_validator_consolidation_by_entity_daily`
+- **hoodi**: `hoodi.fct_validator_consolidation_by_entity_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_consolidation_by_entity_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_consolidation_by_entity_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **entity** | `String` | *Entity of the validator the stake left, from dim_node as it is today, or unknown* |
+| **consolidated_count** | `UInt32` | *Consolidations the queue processed during the day whose source had 0x01 credentials* |
+| **consolidated_effective_balance** | `UInt64` | *Effective balance those sources moved onto 0x02 targets, in Gwei, excluding slashed sources* |
+| **merged_count** | `UInt32` | *Consolidations the queue processed during the day whose source already had 0x02 credentials* |
+| **merged_effective_balance** | `UInt64` | *Effective balance those sources merged into other 0x02 validators, in Gwei, excluding slashed sources* |
+| **switched_count** | `UInt32` | *Validators that switched to 0x02 credentials in a block of the day* |
+| **switched_effective_balance** | `UInt64` | *Effective balance of those validators in the epoch they switched, in Gwei* |
+
+## fct_validator_consolidation_daily
+
+Daily EIP-7251 consolidations: what joined and left the pending consolidation queue, and how long the consolidation churn made them wait
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_consolidation_daily`
+- **sepolia**: `sepolia.fct_validator_consolidation_daily`
+- **holesky**: `holesky.fct_validator_consolidation_daily`
+- **hoodi**: `hoodi.fct_validator_consolidation_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_consolidation_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_consolidation_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **epoch** | `UInt32` | *Last epoch snapshot of the day that was read: the day\'s last epoch, or the latest one for today* |
+| **queued_count** | `UInt32` | *Consolidations that joined the pending consolidation queue during the day* |
+| **queued_effective_balance** | `UInt64` | *Effective balance of the queued consolidations\' sources when they joined the queue, in Gwei: the consolidation churn they consumed* |
+| **processed_count** | `UInt32` | *Consolidations that left the queue during the day (balance moved, or nothing for a slashed source)* |
+| **processed_effective_balance** | `UInt64` | *Effective balance of the processed consolidations\' sources just before processing, in Gwei, excluding slashed sources* |
+| **churn_wait_epochs_p50** | `Nullable(UInt32)` | *Median epochs from joining the queue to the source\'s exit epoch, over consolidations queued during the day. Their balance moves 256 epochs after that. NULL when none were queued* |
+| **churn_wait_epochs_max** | `Nullable(UInt32)` | *Longest wait, in epochs, from joining the queue to the source\'s exit epoch, over consolidations queued during the day. NULL when none were queued* |
 
 ## fct_validator_count_by_credential_type_daily
 

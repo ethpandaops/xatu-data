@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:00:33Z",
+  "generated_at": "2026-12-08T17:33:41Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -25794,6 +25794,158 @@
           "name": "slashed",
           "type": "Bool",
           "description": "Whether the validator was slashed (as of end of week)"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_consolidation_by_entity_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Stake each entity moved onto 0x02 credentials each day, by the entity of the validator it left: consolidations from 0x01 sources, merges of 0x02 sources, and switches",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "entity",
+          "type": "String",
+          "description": "Entity of the validator the stake left, from dim_node as it is today, or unknown"
+        },
+        {
+          "name": "consolidated_count",
+          "type": "UInt32",
+          "description": "Consolidations the queue processed during the day whose source had 0x01 credentials"
+        },
+        {
+          "name": "consolidated_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance those sources moved onto 0x02 targets, in Gwei, excluding slashed sources"
+        },
+        {
+          "name": "merged_count",
+          "type": "UInt32",
+          "description": "Consolidations the queue processed during the day whose source already had 0x02 credentials"
+        },
+        {
+          "name": "merged_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance those sources merged into other 0x02 validators, in Gwei, excluding slashed sources"
+        },
+        {
+          "name": "switched_count",
+          "type": "UInt32",
+          "description": "Validators that switched to 0x02 credentials in a block of the day"
+        },
+        {
+          "name": "switched_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance of those validators in the epoch they switched, in Gwei"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_consolidation_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily EIP-7251 consolidations: what joined and left the pending consolidation queue, and how long the consolidation churn made them wait",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Last epoch snapshot of the day that was read: the day\\'s last epoch, or the latest one for today"
+        },
+        {
+          "name": "queued_count",
+          "type": "UInt32",
+          "description": "Consolidations that joined the pending consolidation queue during the day"
+        },
+        {
+          "name": "queued_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance of the queued consolidations\\' sources when they joined the queue, in Gwei: the consolidation churn they consumed"
+        },
+        {
+          "name": "processed_count",
+          "type": "UInt32",
+          "description": "Consolidations that left the queue during the day (balance moved, or nothing for a slashed source)"
+        },
+        {
+          "name": "processed_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance of the processed consolidations\\' sources just before processing, in Gwei, excluding slashed sources"
+        },
+        {
+          "name": "churn_wait_epochs_p50",
+          "type": "Nullable(UInt32)",
+          "description": "Median epochs from joining the queue to the source\\'s exit epoch, over consolidations queued during the day. Their balance moves 256 epochs after that. NULL when none were queued"
+        },
+        {
+          "name": "churn_wait_epochs_max",
+          "type": "Nullable(UInt32)",
+          "description": "Longest wait, in epochs, from joining the queue to the source\\'s exit epoch, over consolidations queued during the day. NULL when none were queued"
         }
       ]
     },
