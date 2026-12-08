@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T17:55:23Z",
+  "generated_at": "2026-12-08T05:56:52Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -39,8 +39,9 @@
       "fork": "pq",
       "xatu_branch": null,
       "database": "pq-devnet-1",
-      "tables_total": 177,
+      "tables_total": 178,
       "new_tables": [
+        "otel_cl_attestation_subscription",
         "otel_cl_context",
         "otel_cl_object_processed",
         "otel_cl_object_publication",
@@ -141,10 +142,205 @@
           "name": "pq-devnet-1",
           "repository": "ethpandaops/pq-devnets",
           "dora": "https://dora.pq-devnet-1.ethpandaops.io",
-          "new_table_count": 23
+          "new_table_count": 24
         }
       ],
       "tables": [
+        {
+          "name": "otel_cl_attestation_subscription",
+          "networks": [
+            "pq-devnet-1"
+          ],
+          "description": "Each row is one eth.cl.attestation_subscription snapshot or change: the effective attestation subnet set of a process.",
+          "sorting_key": "meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest",
+          "partitioning": {
+            "type": "datetime",
+            "column": "event_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "Timestamp when the record was last updated"
+            },
+            {
+              "name": "event_date_time",
+              "type": "DateTime64(9)",
+              "description": "Source event time: the OTLP LogRecord timestamp set by the emitting client, nanosecond precision"
+            },
+            {
+              "name": "node_id",
+              "type": "LowCardinality(String)",
+              "description": "Operator-assigned logical node identity (resource attribute eth.node.id), shared by an associated beacon node and validator client"
+            },
+            {
+              "name": "service_name",
+              "type": "LowCardinality(String)",
+              "description": "Emitting service (resource attribute service.name), for example lighthouse-bn"
+            },
+            {
+              "name": "process_id",
+              "type": "LowCardinality(String)",
+              "description": "UUID the emitting process generated at start (resource attribute service.instance.id), not an OS PID"
+            },
+            {
+              "name": "event_seq",
+              "type": "UInt64",
+              "description": "Sequence number of the event within process_id (eth.telemetry.event_seq), (process_id, event_seq) identifies an event across export retries"
+            },
+            {
+              "name": "context_id",
+              "type": "LowCardinality(String)",
+              "description": "Immutable context within process_id (eth.telemetry.context_id), resolve it with otel_cl_context on (process_id, context_id)"
+            },
+            {
+              "name": "mode",
+              "type": "LowCardinality(String)",
+              "description": "production for live gossip and actual duties, experiment or replay for records from separate tooling (eth.telemetry.mode)"
+            },
+            {
+              "name": "schema_version",
+              "type": "LowCardinality(String)",
+              "description": "Telemetry schema version of the record (eth.telemetry.schema_version), for example eth.telemetry/0.6"
+            },
+            {
+              "name": "fork_digest",
+              "type": "FixedString(10)",
+              "description": "Fork digest of the tracked attestation topics"
+            },
+            {
+              "name": "subscription_seq",
+              "type": "UInt64",
+              "description": "Capture sequence within the process, context and fork digest, starting at zero"
+            },
+            {
+              "name": "operation",
+              "type": "LowCardinality(String)",
+              "description": "snapshot, subscribe or unsubscribe"
+            },
+            {
+              "name": "subnets",
+              "type": "Array(UInt32)",
+              "description": "Effective subnet set for a snapshot or the single changed subnet"
+            },
+            {
+              "name": "observed_date_time",
+              "type": "DateTime64(9)",
+              "description": "Wall time of the effective membership observation"
+            },
+            {
+              "name": "observed_mono_ns",
+              "type": "UInt64",
+              "description": "Monotonic nanoseconds of the membership observation"
+            },
+            {
+              "name": "meta_client_name",
+              "type": "LowCardinality(String)",
+              "description": "Name of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_os",
+              "type": "LowCardinality(String)",
+              "description": "Operating system of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_ip",
+              "type": "Nullable(IPv6)",
+              "description": "IP address of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_city",
+              "type": "LowCardinality(String)",
+              "description": "City of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country",
+              "type": "LowCardinality(String)",
+              "description": "Country of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_country_code",
+              "type": "LowCardinality(String)",
+              "description": "Country code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_continent_code",
+              "type": "LowCardinality(String)",
+              "description": "Continent code of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_longitude",
+              "type": "Nullable(Float64)",
+              "description": "Longitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_latitude",
+              "type": "Nullable(Float64)",
+              "description": "Latitude of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_number",
+              "type": "Nullable(UInt32)",
+              "description": "Autonomous system number of the sentry that received the event"
+            },
+            {
+              "name": "meta_client_geo_autonomous_system_organization",
+              "type": "Nullable(String)",
+              "description": "Autonomous system organization of the sentry that received the event"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name of the beacon node the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version",
+              "type": "LowCardinality(String)",
+              "description": "Version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_major",
+              "type": "LowCardinality(String)",
+              "description": "Major version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_minor",
+              "type": "LowCardinality(String)",
+              "description": "Minor version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_version_patch",
+              "type": "LowCardinality(String)",
+              "description": "Patch version of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_consensus_implementation",
+              "type": "LowCardinality(String)",
+              "description": "Implementation of the consensus client the sentry is attached to"
+            },
+            {
+              "name": "meta_client_clock_drift",
+              "type": "Nullable(Int64)",
+              "description": "Signed NTP clock offset in milliseconds that the collector reported, NULL when unavailable"
+            },
+            {
+              "name": "record_digest",
+              "type": "String",
+              "description": "Digest of the wire 0.6 source record to retain conflicting payloads"
+            }
+          ]
+        },
         {
           "name": "otel_cl_context",
           "networks": [
@@ -592,6 +788,166 @@
               "name": "record_digest",
               "type": "String",
               "description": "Digest of a wire 0.6 source record, empty for legacy records"
+            },
+            {
+              "name": "vote_kind",
+              "type": "LowCardinality(String)",
+              "description": "Vote kind covered by this context, empty for block and envelope contexts"
+            },
+            {
+              "name": "vote_receipt_identity",
+              "type": "LowCardinality(String)",
+              "description": "Vote receipt key selected by the producer, gossip_id, signed_vote_root or not_exposed"
+            },
+            {
+              "name": "vote_receive_sources",
+              "type": "Array(LowCardinality(String))",
+              "description": "Network sources covered by the vote receipt hook"
+            },
+            {
+              "name": "vote_publication_roles",
+              "type": "Array(LowCardinality(String))",
+              "description": "Vote publication roles covered by the source"
+            },
+            {
+              "name": "vote_receipt_after_decompression",
+              "type": "LowCardinality(String)",
+              "description": "Whether the vote receipt follows decompression"
+            },
+            {
+              "name": "vote_receipt_after_deduplication",
+              "type": "LowCardinality(String)",
+              "description": "Whether the vote receipt follows deduplication"
+            },
+            {
+              "name": "vote_receipt_after_validation_queue",
+              "type": "LowCardinality(String)",
+              "description": "Whether the vote receipt follows the validation queue"
+            },
+            {
+              "name": "vote_handoff_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote handoff hook"
+            },
+            {
+              "name": "vote_handoff_description",
+              "type": "String",
+              "description": "Source boundary of the vote handoff hook"
+            },
+            {
+              "name": "vote_network_result_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote network result hook"
+            },
+            {
+              "name": "vote_network_result_description",
+              "type": "String",
+              "description": "Source boundary of the vote network result hook"
+            },
+            {
+              "name": "vote_receipt_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote receipt hook"
+            },
+            {
+              "name": "vote_receipt_description",
+              "type": "String",
+              "description": "Source boundary of the vote receipt hook"
+            },
+            {
+              "name": "vote_decode_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote decode hook"
+            },
+            {
+              "name": "vote_decode_description",
+              "type": "String",
+              "description": "Source boundary of the vote decode hook"
+            },
+            {
+              "name": "vote_validation_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote validation hook"
+            },
+            {
+              "name": "vote_validation_description",
+              "type": "String",
+              "description": "Source boundary of the vote validation hook"
+            },
+            {
+              "name": "vote_import_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote import hook"
+            },
+            {
+              "name": "vote_import_description",
+              "type": "String",
+              "description": "Source boundary of the vote import hook"
+            },
+            {
+              "name": "vote_payload_available_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote payload available hook"
+            },
+            {
+              "name": "vote_payload_available_description",
+              "type": "String",
+              "description": "Source boundary of the vote payload available hook"
+            },
+            {
+              "name": "vote_execution_validation_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of the vote execution validation hook"
+            },
+            {
+              "name": "vote_execution_validation_description",
+              "type": "String",
+              "description": "Source boundary of the vote execution validation hook"
+            },
+            {
+              "name": "ptc_sampling_slots_per_epoch",
+              "type": "Nullable(UInt32)",
+              "description": "Epoch length of the explicit PTC policy, NULL when undeclared"
+            },
+            {
+              "name": "ptc_sampling_slot_positions",
+              "type": "Array(UInt32)",
+              "description": "Sorted zero-based positions of the explicit PTC policy, empty when undeclared"
+            },
+            {
+              "name": "attestation_sampling_slots_per_epoch",
+              "type": "Nullable(UInt32)",
+              "description": "Epoch length of the explicit attestation policy, NULL when undeclared"
+            },
+            {
+              "name": "attestation_sampling_slot_positions",
+              "type": "Array(UInt32)",
+              "description": "Sorted zero-based positions of the explicit attestation policy, empty when undeclared"
+            },
+            {
+              "name": "attestation_rotating_sampling_slots_per_epoch",
+              "type": "Nullable(UInt32)",
+              "description": "Epoch length of the legacy rotating attestation policy"
+            },
+            {
+              "name": "attestation_rotating_sampling_slots_sampled",
+              "type": "Nullable(UInt32)",
+              "description": "Samples per epoch of the legacy rotating attestation policy"
+            },
+            {
+              "name": "attestation_rotating_sampling_seed",
+              "type": "Nullable(FixedString(66))",
+              "description": "Seed of the legacy rotating attestation policy"
+            },
+            {
+              "name": "attestation_subscriptions_status",
+              "type": "LowCardinality(String)",
+              "description": "Coverage status of effective attestation subnet subscription history"
+            },
+            {
+              "name": "attestation_subscriptions_description",
+              "type": "String",
+              "description": "Source boundary of effective attestation subnet subscription history"
             }
           ]
         },
@@ -1106,7 +1462,7 @@
             {
               "name": "object_kind",
               "type": "LowCardinality(String)",
-              "description": "Object kind: beacon_block or execution_payload_envelope"
+              "description": "Object kind: beacon_block, execution_payload_envelope, payload_attestation_message or single_attestation"
             },
             {
               "name": "object_missing",
@@ -1121,7 +1477,7 @@
             {
               "name": "object_beacon_block_root",
               "type": "Nullable(FixedString(66))",
-              "description": "Beacon block root of the decoded object (the unsigned beacon block message root), NULL when not exposed or object_missing is set"
+              "description": "Beacon block root of the decoded object (the unsigned beacon block message root), or the block root a vote is for, NULL when not exposed or object_missing is set"
             },
             {
               "name": "object_proposer_index",
@@ -1352,6 +1708,46 @@
               "name": "record_digest",
               "type": "String",
               "description": "Digest of a wire 0.6 source record, empty for legacy records"
+            },
+            {
+              "name": "object_fork_digest",
+              "type": "Nullable(FixedString(10))",
+              "description": "Fork digest of the vote encoding, NULL when unavailable or inapplicable"
+            },
+            {
+              "name": "object_signed_vote_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Root of the complete fork-native signed vote, NULL when unavailable or inapplicable"
+            },
+            {
+              "name": "object_validator_index",
+              "type": "Nullable(UInt64)",
+              "description": "Validator index of the individual PTC vote"
+            },
+            {
+              "name": "object_payload_present",
+              "type": "Nullable(Bool)",
+              "description": "Payload present flag of the individual PTC vote"
+            },
+            {
+              "name": "object_blob_data_available",
+              "type": "Nullable(Bool)",
+              "description": "Blob data available flag of the individual PTC vote"
+            },
+            {
+              "name": "object_committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Outer committee index of the single attestation"
+            },
+            {
+              "name": "object_attester_index",
+              "type": "Nullable(UInt64)",
+              "description": "Outer attester index of the single attestation"
+            },
+            {
+              "name": "attestation_subnet",
+              "type": "Nullable(UInt32)",
+              "description": "Observed native subnet of the single attestation, NULL when unavailable or inapplicable"
             }
           ]
         },
@@ -1716,7 +2112,7 @@
             {
               "name": "object_kind",
               "type": "LowCardinality(String)",
-              "description": "Object kind: beacon_block or execution_payload_envelope"
+              "description": "Object kind: beacon_block, execution_payload_envelope, payload_attestation_message or single_attestation"
             },
             {
               "name": "message_topic",
@@ -1852,6 +2248,56 @@
               "name": "record_digest",
               "type": "String",
               "description": "Digest of a wire 0.6 source record, empty for legacy records"
+            },
+            {
+              "name": "object_slot",
+              "type": "Nullable(UInt64)",
+              "description": "Slot of the decoded signed vote, NULL for block and envelope receipts"
+            },
+            {
+              "name": "object_beacon_block_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Beacon block root claimed by the decoded vote"
+            },
+            {
+              "name": "object_fork_digest",
+              "type": "Nullable(FixedString(10))",
+              "description": "Fork digest of the vote encoding, NULL when unavailable or inapplicable"
+            },
+            {
+              "name": "object_signed_vote_root",
+              "type": "Nullable(FixedString(66))",
+              "description": "Root of the complete fork-native signed vote, NULL when unavailable or inapplicable"
+            },
+            {
+              "name": "object_validator_index",
+              "type": "Nullable(UInt64)",
+              "description": "Validator index of the individual PTC vote"
+            },
+            {
+              "name": "object_payload_present",
+              "type": "Nullable(Bool)",
+              "description": "Payload present flag of the individual PTC vote"
+            },
+            {
+              "name": "object_blob_data_available",
+              "type": "Nullable(Bool)",
+              "description": "Blob data available flag of the individual PTC vote"
+            },
+            {
+              "name": "object_committee_index",
+              "type": "Nullable(UInt64)",
+              "description": "Outer committee index of the single attestation"
+            },
+            {
+              "name": "object_attester_index",
+              "type": "Nullable(UInt64)",
+              "description": "Outer attester index of the single attestation"
+            },
+            {
+              "name": "attestation_subnet",
+              "type": "Nullable(UInt32)",
+              "description": "Observed native subnet of the single attestation, NULL when unavailable or inapplicable"
             }
           ]
         },

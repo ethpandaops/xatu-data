@@ -1,4 +1,4 @@
-generated_at: "2026-12-07T17:55:23Z"
+generated_at: "2026-12-08T05:56:52Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: bogota-devnet-2
@@ -31,8 +31,9 @@ networks:
     fork: pq
     xatu_branch: null
     database: pq-devnet-1
-    tables_total: 177
+    tables_total: 178
     new_tables:
+      - otel_cl_attestation_subscription
       - otel_cl_context
       - otel_cl_object_processed
       - otel_cl_object_publication
@@ -115,8 +116,17 @@ forks:
       - name: pq-devnet-1
         repository: ethpandaops/pq-devnets
         dora: https://dora.pq-devnet-1.ethpandaops.io
-        new_table_count: 23
+        new_table_count: 24
     tables:
+      - name: otel_cl_attestation_subscription
+        networks:
+          - pq-devnet-1
+        description: 'Each row is one eth.cl.attestation_subscription snapshot or change: the effective attestation subnet set of a process.'
+        sorting_key: meta_network_name, event_date_time, node_id, service_name, process_id, event_seq, record_digest
+        partitioning:
+          type: datetime
+          column: event_date_time
+          interval: monthly
       - name: otel_cl_context
         networks:
           - pq-devnet-1
