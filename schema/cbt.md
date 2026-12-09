@@ -32,6 +32,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`dim_validator_pubkey`](#dim_validator_pubkey)
 - [`dim_validator_status`](#dim_validator_status)
 - [`dim_xatu_node`](#dim_xatu_node)
+- [`fct_address_eth_balance`](#fct_address_eth_balance)
 - [`fct_attestation_correctness`](#fct_attestation_correctness)
 - [`fct_attestation_correctness_by_validator`](#fct_attestation_correctness_by_validator)
 - [`fct_attestation_correctness_by_validator_canonical`](#fct_attestation_correctness_by_validator_canonical)
@@ -316,6 +317,8 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_stake_by_entity_group_daily`](#fct_validator_stake_by_entity_group_daily)
 - [`helper_contract_storage_next_touch_latest_state`](#helper_contract_storage_next_touch_latest_state)
 - [`helper_storage_slot_next_touch_latest_state`](#helper_storage_slot_next_touch_latest_state)
+- [`int_address_eth_balance_last_diff`](#int_address_eth_balance_last_diff)
+- [`int_address_eth_withdrawal_by_slot`](#int_address_eth_withdrawal_by_slot)
 - [`int_attestation_attested`](#int_attestation_attested)
 - [`int_attestation_attested_canonical`](#int_attestation_attested_canonical)
 - [`int_attestation_attested_head`](#int_attestation_attested_head)
@@ -1248,6 +1251,63 @@ echo """
 | **meta_consensus_implementation** | `LowCardinality(String)` | *Consensus client of the Xatu node at its latest observation* |
 | **first_seen_date_time** | `DateTime` | *Start of the first hour this name reported a block* |
 | **last_seen_date_time** | `DateTime` | *Start of the latest hour this name reported a block* |
+
+## fct_address_eth_balance
+
+Current ETH balance of every address holding at least 10 ETH, recomputed hourly. Addresses that fell below 10 ETH keep a row with their new balance. Misses genesis allocations and pre-merge block rewards for addresses that have not transacted since
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_eth_balance`
+- **sepolia**: `sepolia.fct_address_eth_balance`
+- **holesky**: `holesky.fct_address_eth_balance`
+- **hoodi**: `hoodi.fct_address_eth_balance`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_eth_balance FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_eth_balance_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **as_of_block_number** | `UInt32` | *Block the balance is as of* |
+| **address** | `String` | *Address, lowercase 0x-prefixed* |
+| **last_diff_block_number** | `UInt32` | *Block of the last transaction that changed the balance, 0 if none* |
+| **balance** | `UInt256` | *Balance in wei, including withdrawals* |
 
 ## fct_attestation_correctness
 
@@ -19488,6 +19548,122 @@ echo """
 | **slot_key** | `String` | *The storage slot key* |
 | **block_number** | `UInt32` | *The block number of the latest touch for this slot* |
 | **next_touch_block** | `Nullable(UInt32)` | *The next block where this slot was touched (NULL if no subsequent touch yet)* |
+
+## int_address_eth_balance_last_diff
+
+ETH balance of every address after the last transaction that changed it. Excludes withdrawals, genesis allocations, pre-merge block rewards and the DAO fork
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_address_eth_balance_last_diff`
+- **sepolia**: `sepolia.int_address_eth_balance_last_diff`
+- **holesky**: `holesky.int_address_eth_balance_last_diff`
+- **hoodi**: `hoodi.int_address_eth_balance_last_diff`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_address_eth_balance_last_diff FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_address_eth_balance_last_diff_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **address** | `String` | *Address, lowercase 0x-prefixed* |
+| **block_number** | `UInt32` | *Block of the last transaction that changed the balance* |
+| **block_date_time** | `DateTime` | *Timestamp of that block* |
+| **transaction_index** | `UInt32` | *Position of that transaction in the block* |
+| **balance** | `UInt256` | *Balance in wei after that transaction* |
+
+## int_address_eth_withdrawal_by_slot
+
+ETH credited to each address by beacon withdrawals, per slot
+
+### Availability
+Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_address_eth_withdrawal_by_slot`
+- **sepolia**: `sepolia.int_address_eth_withdrawal_by_slot`
+- **holesky**: `holesky.int_address_eth_withdrawal_by_slot`
+- **hoodi**: `hoodi.int_address_eth_withdrawal_by_slot`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_address_eth_withdrawal_by_slot FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_address_eth_withdrawal_by_slot_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot** | `UInt32` | *Slot whose block applied the withdrawals* |
+| **slot_start_date_time** | `DateTime` | *Start of the slot, the timestamp of the execution block that credited the withdrawals* |
+| **address** | `String` | *Withdrawal address, lowercase 0x-prefixed* |
+| **withdrawal_count** | `UInt32` | *Number of withdrawals to the address in the slot* |
+| **amount** | `UInt256` | *ETH credited in wei* |
 
 ## int_attestation_attested
 

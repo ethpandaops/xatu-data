@@ -13,4 +13,4 @@ CREATE TABLE default.canonical_execution_erc20_transfers
     `meta_network_name` LowCardinality(String) COMMENT 'Ethereum network name'
 )
 ENGINE = Distributed('{cluster}', 'default', 'canonical_execution_erc20_transfers_local', cityHash64(block_number, meta_network_name, transaction_hash))
-COMMENT 'Contains canonical execution erc20 transfer data.'
+COMMENT 'Contains canonical execution ERC20 transfers data. Rows collected before this migration on a chain past Glamsterdam also hold EIP-7708 ETH transfer logs, which are not ERC-20 transfers and are no longer collected here'

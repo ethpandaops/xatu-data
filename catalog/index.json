@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T03:08:36Z",
+  "generated_at": "2026-12-09T19:47:13Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -211,6 +211,7 @@
         "dim_validator_pubkey",
         "dim_validator_status",
         "dim_xatu_node",
+        "fct_address_eth_balance",
         "fct_attestation_correctness",
         "fct_attestation_correctness_by_validator",
         "fct_attestation_correctness_by_validator_canonical",
@@ -495,6 +496,8 @@
         "fct_validator_stake_by_entity_group_daily",
         "helper_contract_storage_next_touch_latest_state",
         "helper_storage_slot_next_touch_latest_state",
+        "int_address_eth_balance_last_diff",
+        "int_address_eth_withdrawal_by_slot",
         "int_attestation_attested",
         "int_attestation_attested_canonical",
         "int_attestation_attested_head",

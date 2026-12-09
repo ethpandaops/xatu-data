@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T03:08:36Z",
+  "generated_at": "2026-12-09T19:47:13Z",
   "dataset": {
     "name": "Canonical Execution",
     "description": "Data extracted from the execution layer. This data is only derived by a single instance, are deduped, and are more complete and reliable than the execution_layer_p2p tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -25,7 +25,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -33,7 +33,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -72,7 +72,7 @@
         {
           "name": "gas_used",
           "type": "Nullable(UInt64)",
-          "description": "The block gas used"
+          "description": "The block gas used, which after EIP-8037 is max(sum of execution gas, sum of state gas) over the transactions rather than the total of their gas_used. canonical_execution_transaction_gas holds the split"
         },
         {
           "name": "gas_limit",
@@ -118,6 +118,56 @@
           "name": "excess_blob_gas",
           "type": "Nullable(UInt64)",
           "description": "The excess blob gas of the block (EIP-4844). Null before Cancun"
+        },
+        {
+          "name": "parent_beacon_block_root",
+          "type": "Nullable(FixedString(66))",
+          "description": "The beacon block root of the parent beacon block (EIP-4788). Null before Cancun, and on rows derived before this column existed"
+        },
+        {
+          "name": "requests_hash",
+          "type": "Nullable(FixedString(66))",
+          "description": "The hash of the block\\'s execution requests (EIP-7685). Null before Prague, and on rows derived before this column existed"
+        },
+        {
+          "name": "block_access_list_hash",
+          "type": "Nullable(FixedString(66))",
+          "description": "The hash of the block\\'s access list (EIP-7928). Null before Glamsterdam, and on rows derived before this column existed"
+        },
+        {
+          "name": "slot_number",
+          "type": "Nullable(UInt64)",
+          "description": "The consensus slot the block was proposed for (EIP-7843). Null before Glamsterdam, and on rows derived before this column existed"
+        },
+        {
+          "name": "transactions_root",
+          "type": "Nullable(FixedString(66))",
+          "description": "The root of the block\\'s transaction trie. Null and on rows derived before this column existed"
+        },
+        {
+          "name": "receipts_root",
+          "type": "Nullable(FixedString(66))",
+          "description": "The root of the block\\'s receipt trie. Null and on rows derived before this column existed"
+        },
+        {
+          "name": "logs_bloom",
+          "type": "Nullable(String)",
+          "description": "The bloom filter over the logs of the block, in hex. Null and on rows derived before this column existed"
+        },
+        {
+          "name": "mix_hash",
+          "type": "Nullable(FixedString(66))",
+          "description": "The header\\'s mixHash. After the merge it carries prevRandao, the beacon chain\\'s randomness for the slot, and before it the proof-of-work mix hash. Null and on rows derived before this column existed"
+        },
+        {
+          "name": "withdrawals_root",
+          "type": "Nullable(FixedString(66))",
+          "description": "The root of the block\\'s withdrawal trie (EIP-4895). Null before Shanghai, and on rows derived before this column existed"
+        },
+        {
+          "name": "size",
+          "type": "Nullable(UInt64)",
+          "description": "The size of the block in bytes, as the node reports it. Null and on rows derived before this column existed"
         }
       ]
     },
@@ -133,7 +183,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -141,7 +191,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -205,7 +255,7 @@
         {
           "name": "gas_used",
           "type": "UInt64",
-          "description": "The transaction gas used"
+          "description": "The transaction gas used, as the receipt charges it, which is not the sum of the EIP-8037 dimensions in canonical_execution_transaction_gas. The block\\'s gas_used is the larger of the two sums over its transactions, so the block and its transactions no longer add up either"
         },
         {
           "name": "gas_price",
@@ -251,6 +301,66 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "max_priority_fee_per_gas_value",
+          "type": "Nullable(UInt64)",
+          "description": "The transaction max priority fee per gas. Null on a transaction type that signs a gas price instead, which is types 0 and 1. Supersedes max_priority_fee_per_gas, which cannot tell that from a tip of zero"
+        },
+        {
+          "name": "max_fee_per_gas_value",
+          "type": "Nullable(UInt64)",
+          "description": "The transaction max fee per gas. Null on a transaction type that signs a gas price instead, which is types 0 and 1. Supersedes max_fee_per_gas, which cannot tell that from a cap of zero"
+        },
+        {
+          "name": "max_fee_per_blob_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The transaction max fee per blob gas (EIP-4844). Null on a transaction that carries no blobs"
+        },
+        {
+          "name": "blob_versioned_hashes",
+          "type": "Array(FixedString(66))",
+          "description": "The versioned hash of each blob the transaction carries (EIP-4844)"
+        },
+        {
+          "name": "authorization_chain_ids",
+          "type": "Array(UInt256)",
+          "description": "The chain ID of each EIP-7702 authorization in a set code transaction"
+        },
+        {
+          "name": "authorization_addresses",
+          "type": "Array(FixedString(42))",
+          "description": "The address each EIP-7702 authorization delegates its authority\\'s code to"
+        },
+        {
+          "name": "authorization_nonces",
+          "type": "Array(UInt64)",
+          "description": "The authority nonce of each EIP-7702 authorization"
+        },
+        {
+          "name": "authorization_authorities",
+          "type": "Array(String)",
+          "description": "The account that signed each EIP-7702 authorization, recovered from its signature. Empty when the signature does not recover, which the protocol ignores rather than rejecting the transaction for"
+        },
+        {
+          "name": "n_access_list_addresses",
+          "type": "Nullable(UInt32)",
+          "description": "The number of addresses in the transaction\\'s EIP-2930 access list. Null on a transaction type that signs no access list, which is type 0, and zero on a typed transaction that signs an empty one"
+        },
+        {
+          "name": "access_list_addresses",
+          "type": "Array(FixedString(42))",
+          "description": "The addresses of the transaction\\'s EIP-2930 access list, in order"
+        },
+        {
+          "name": "access_list_storage_key_counts",
+          "type": "Array(UInt32)",
+          "description": "How many storage keys each address of the access list claims, in the same order as access_list_addresses"
+        },
+        {
+          "name": "access_list_storage_keys",
+          "type": "Array(FixedString(66))",
+          "description": "The storage keys of the transaction\\'s EIP-2930 access list, belonging to the addresses in order: the first access_list_storage_key_counts[1] of them to the first address, and so on"
         }
       ]
     },
@@ -266,7 +376,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -274,7 +384,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -409,7 +519,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -417,7 +527,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -507,7 +617,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -515,7 +625,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -615,7 +725,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -623,7 +733,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -689,7 +799,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -697,7 +807,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -757,7 +867,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -765,7 +875,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -835,7 +945,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -843,7 +953,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -909,7 +1019,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -917,14 +1027,14 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
         "Execution layer",
         "Finalized"
       ],
-      "description": "Contains canonical execution erc20 transfer data.",
+      "description": "Contains canonical execution ERC20 transfers data. Rows collected before this migration on a chain past Glamsterdam also hold EIP-7708 ETH transfer logs, which are not ERC-20 transfers and are no longer collected here",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -997,7 +1107,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -1005,7 +1115,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -1085,7 +1195,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -1093,7 +1203,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -1168,7 +1278,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -1176,7 +1286,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -1246,7 +1356,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -1254,7 +1364,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -1320,7 +1430,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26581000"
+          "to": "26588000"
         },
         "holesky": {
           "from": "0",
@@ -1328,7 +1438,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12291000"
+          "to": "12298000"
         }
       },
       "tags": [
@@ -1407,7 +1517,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12292000"
+          "to": "12299000"
         }
       },
       "tags": [

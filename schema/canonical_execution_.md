@@ -36,9 +36,9 @@ Contains canonical execution block data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -113,7 +113,7 @@ echo """
 | **block_number** | `UInt64` | *The block number* |
 | **block_hash** | `FixedString(66)` | *The block hash* |
 | **author** | `Nullable(String)` | *The block author* |
-| **gas_used** | `Nullable(UInt64)` | *The block gas used* |
+| **gas_used** | `Nullable(UInt64)` | *The block gas used, which after EIP-8037 is max(sum of execution gas, sum of state gas) over the transactions rather than the total of their gas_used. canonical_execution_transaction_gas holds the split* |
 | **gas_limit** | `UInt64` | *The block gas limit* |
 | **extra_data** | `Nullable(String)` | *The block extra data in hex* |
 | **extra_data_string** | `Nullable(String)` | *The block extra data in UTF-8 string* |
@@ -123,6 +123,16 @@ echo """
 | **state_root** | `Nullable(FixedString(66))` | *The state root after executing the block* |
 | **blob_gas_used** | `Nullable(UInt64)` | *The blob gas used by the block (EIP-4844). Null before Cancun* |
 | **excess_blob_gas** | `Nullable(UInt64)` | *The excess blob gas of the block (EIP-4844). Null before Cancun* |
+| **parent_beacon_block_root** | `Nullable(FixedString(66))` | *The beacon block root of the parent beacon block (EIP-4788). Null before Cancun, and on rows derived before this column existed* |
+| **requests_hash** | `Nullable(FixedString(66))` | *The hash of the block\'s execution requests (EIP-7685). Null before Prague, and on rows derived before this column existed* |
+| **block_access_list_hash** | `Nullable(FixedString(66))` | *The hash of the block\'s access list (EIP-7928). Null before Glamsterdam, and on rows derived before this column existed* |
+| **slot_number** | `Nullable(UInt64)` | *The consensus slot the block was proposed for (EIP-7843). Null before Glamsterdam, and on rows derived before this column existed* |
+| **transactions_root** | `Nullable(FixedString(66))` | *The root of the block\'s transaction trie. Null and on rows derived before this column existed* |
+| **receipts_root** | `Nullable(FixedString(66))` | *The root of the block\'s receipt trie. Null and on rows derived before this column existed* |
+| **logs_bloom** | `Nullable(String)` | *The bloom filter over the logs of the block, in hex. Null and on rows derived before this column existed* |
+| **mix_hash** | `Nullable(FixedString(66))` | *The header\'s mixHash. After the merge it carries prevRandao, the beacon chain\'s randomness for the slot, and before it the proof-of-work mix hash. Null and on rows derived before this column existed* |
+| **withdrawals_root** | `Nullable(FixedString(66))` | *The root of the block\'s withdrawal trie (EIP-4895). Null before Shanghai, and on rows derived before this column existed* |
+| **size** | `Nullable(UInt64)` | *The size of the block in bytes, as the node reports it. Null and on rows derived before this column existed* |
 
 ## canonical_execution_transaction
 
@@ -131,9 +141,9 @@ Contains canonical execution transaction data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -213,7 +223,7 @@ echo """
 | **value** | `UInt256` | *The transaction value in wei* |
 | **input** | `Nullable(String)` | *The transaction input in hex* |
 | **gas_limit** | `UInt64` | *The transaction gas limit* |
-| **gas_used** | `UInt64` | *The transaction gas used* |
+| **gas_used** | `UInt64` | *The transaction gas used, as the receipt charges it, which is not the sum of the EIP-8037 dimensions in canonical_execution_transaction_gas. The block\'s gas_used is the larger of the two sums over its transactions, so the block and its transactions no longer add up either* |
 | **gas_price** | `UInt128` | *The transaction gas price* |
 | **transaction_type** | `UInt8` | *The transaction type* |
 | **max_priority_fee_per_gas** | `UInt64` | *The transaction max priority fee per gas* |
@@ -223,6 +233,18 @@ echo """
 | **n_input_zero_bytes** | `UInt32` | *The transaction input zero bytes* |
 | **n_input_nonzero_bytes** | `UInt32` | *The transaction input nonzero bytes* |
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
+| **max_priority_fee_per_gas_value** | `Nullable(UInt64)` | *The transaction max priority fee per gas. Null on a transaction type that signs a gas price instead, which is types 0 and 1. Supersedes max_priority_fee_per_gas, which cannot tell that from a tip of zero* |
+| **max_fee_per_gas_value** | `Nullable(UInt64)` | *The transaction max fee per gas. Null on a transaction type that signs a gas price instead, which is types 0 and 1. Supersedes max_fee_per_gas, which cannot tell that from a cap of zero* |
+| **max_fee_per_blob_gas** | `Nullable(UInt64)` | *The transaction max fee per blob gas (EIP-4844). Null on a transaction that carries no blobs* |
+| **blob_versioned_hashes** | `Array(FixedString(66))` | *The versioned hash of each blob the transaction carries (EIP-4844)* |
+| **authorization_chain_ids** | `Array(UInt256)` | *The chain ID of each EIP-7702 authorization in a set code transaction* |
+| **authorization_addresses** | `Array(FixedString(42))` | *The address each EIP-7702 authorization delegates its authority\'s code to* |
+| **authorization_nonces** | `Array(UInt64)` | *The authority nonce of each EIP-7702 authorization* |
+| **authorization_authorities** | `Array(String)` | *The account that signed each EIP-7702 authorization, recovered from its signature. Empty when the signature does not recover, which the protocol ignores rather than rejecting the transaction for* |
+| **n_access_list_addresses** | `Nullable(UInt32)` | *The number of addresses in the transaction\'s EIP-2930 access list. Null on a transaction type that signs no access list, which is type 0, and zero on a typed transaction that signs an empty one* |
+| **access_list_addresses** | `Array(FixedString(42))` | *The addresses of the transaction\'s EIP-2930 access list, in order* |
+| **access_list_storage_key_counts** | `Array(UInt32)` | *How many storage keys each address of the access list claims, in the same order as access_list_addresses* |
+| **access_list_storage_keys** | `Array(FixedString(66))` | *The storage keys of the transaction\'s EIP-2930 access list, belonging to the addresses in order: the first access_list_storage_key_counts[1] of them to the first address, and so on* |
 
 ## canonical_execution_traces
 
@@ -231,9 +253,9 @@ Contains canonical execution traces data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -333,9 +355,9 @@ Contains canonical execution logs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -426,9 +448,9 @@ Contains canonical execution contract data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -524,9 +546,9 @@ Contains canonical execution four byte count data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -612,9 +634,9 @@ Contains canonical execution address appearance data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4659000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -699,9 +721,9 @@ Contains canonical execution balance diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -791,9 +813,9 @@ Contains canonical execution balance read data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4652000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -874,14 +896,14 @@ echo """
 
 ## canonical_execution_erc20_transfers
 
-Contains canonical execution erc20 transfer data.
+Contains canonical execution ERC20 transfers data. Rows collected before this migration on a chain past Glamsterdam also hold EIP-7708 ETH transfer logs, which are not ERC-20 transfers and are no longer collected here
 
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -970,9 +992,9 @@ Contains canonical execution erc721 transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -1061,9 +1083,9 @@ Contains canonical execution native transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -1151,9 +1173,9 @@ Contains canonical execution nonce diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -1243,9 +1265,9 @@ Contains canonical execution nonce read data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4657000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -1331,9 +1353,9 @@ Contains canonical execution storage diffs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26581000`
+- **mainnet**: `0` to `26588000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12291000`
+- **sepolia**: `0` to `12298000`
 
 ### Examples
 
@@ -1425,7 +1447,7 @@ Contains canonical execution storage reads data.
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
 - **holesky**: `0` to `4652000`
-- **sepolia**: `0` to `12292000`
+- **sepolia**: `0` to `12299000`
 
 ### Examples
 

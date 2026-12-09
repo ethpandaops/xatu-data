@@ -16,4 +16,4 @@ ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tabl
 PARTITION BY (meta_network_name, intDiv(block_number, 5000000))
 ORDER BY (meta_network_name, block_number, transaction_hash, internal_index)
 SETTINGS index_granularity = 8192
-COMMENT 'Contains canonical execution erc20 transfer data.'
+COMMENT 'Contains canonical execution ERC20 transfers data. Rows collected before this migration on a chain past Glamsterdam also hold EIP-7708 ETH transfer logs, which are not ERC-20 transfers and are no longer collected here'

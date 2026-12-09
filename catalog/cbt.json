@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T03:08:36Z",
+  "generated_at": "2026-12-09T19:47:13Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -1003,6 +1003,62 @@
           "name": "last_seen_date_time",
           "type": "DateTime",
           "description": "Start of the latest hour this name reported a block"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_eth_balance",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Current ETH balance of every address holding at least 10 ETH, recomputed hourly. Addresses that fell below 10 ETH keep a row with their new balance. Misses genesis allocations and pre-merge block rewards for addresses that have not transacted since",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "as_of_block_number",
+          "type": "UInt32",
+          "description": "Block the balance is as of"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "last_diff_block_number",
+          "type": "UInt32",
+          "description": "Block of the last transaction that changed the balance, 0 if none"
+        },
+        {
+          "name": "balance",
+          "type": "UInt256",
+          "description": "Balance in wei, including withdrawals"
         }
       ]
     },
@@ -27292,6 +27348,128 @@
           "name": "next_touch_block",
           "type": "Nullable(UInt32)",
           "description": "The next block where this slot was touched (NULL if no subsequent touch yet)"
+        }
+      ]
+    },
+    {
+      "name": "int_address_eth_balance_last_diff",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "ETH balance of every address after the last transaction that changed it. Excludes withdrawals, genesis allocations, pre-merge block rewards and the DAO fork",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block of the last transaction that changed the balance"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "Position of that transaction in the block"
+        },
+        {
+          "name": "balance",
+          "type": "UInt256",
+          "description": "Balance in wei after that transaction"
+        }
+      ]
+    },
+    {
+      "name": "int_address_eth_withdrawal_by_slot",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "ETH credited to each address by beacon withdrawals, per slot",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "Slot whose block applied the withdrawals"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the slot, the timestamp of the execution block that credited the withdrawals"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Withdrawal address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "withdrawal_count",
+          "type": "UInt32",
+          "description": "Number of withdrawals to the address in the slot"
+        },
+        {
+          "name": "amount",
+          "type": "UInt256",
+          "description": "ETH credited in wei"
         }
       ]
     },
