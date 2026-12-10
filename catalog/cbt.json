@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T19:47:13Z",
+  "generated_at": "2026-12-10T21:44:48Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -12,6 +12,62 @@
     "additional_info": "CBT tables are organized by network-specific databases. To query these tables, you must target the correct database for your network:\n- `mainnet.table_name` for Mainnet data\n- `sepolia.table_name` for Sepolia data\n- `holesky.table_name` for Holesky data\n- `hoodi.table_name` for Hoodi data\n\nUnlike other Xatu datasets, CBT tables do not use `meta_network_name` for filtering. The network is determined by the database you query.\n\nCBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixed with `fct_`), and intermediate tables (prefixed with `int_`)."
   },
   "tables": [
+    {
+      "name": "dim_address_irregular_balance",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Balances the chain set without a transaction, so no balance diff records them",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block that set the balance"
+        },
+        {
+          "name": "balance",
+          "type": "UInt256",
+          "description": "Balance in wei the block left the address with"
+        },
+        {
+          "name": "cause",
+          "type": "LowCardinality(String)",
+          "description": "genesis: the genesis allocation. dao_fork: mainnet\\'s DAO fork emptied the account"
+        }
+      ]
+    },
     {
       "name": "dim_asn",
       "database": "cbt",
@@ -136,6 +192,72 @@
           "name": "name",
           "type": "Nullable(String)",
           "description": "The name of the blob submitter"
+        }
+      ]
+    },
+    {
+      "name": "dim_builder",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "builder_index",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): builders with the operator they belong to, grouped by execution address and named by the extra_data of the blocks they won",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "builder_index",
+          "type": "UInt64",
+          "description": "The index of the builder in the registry"
+        },
+        {
+          "name": "pubkey",
+          "type": "String",
+          "description": "The public key of the builder"
+        },
+        {
+          "name": "execution_address",
+          "type": "String",
+          "description": "The execution address of the builder, which identifies its operator"
+        },
+        {
+          "name": "deposit_epoch",
+          "type": "UInt64",
+          "description": "The epoch in which the builder was added to the registry, so blocks from an earlier epoch at this index belong to a previous builder"
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "description": "The latest extra_data of a canonical block the builder won, with any trailing commit hash removed, empty if none was set"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The operator name: the label of the lowest builder index with a label among builders sharing the execution address, else the execution address"
         }
       ]
     },
@@ -1007,7 +1129,83 @@
       ]
     },
     {
-      "name": "fct_address_eth_balance",
+      "name": "fct_account_delegation_by_delegate_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily EIP-7702 authorisations signed and delegations taking effect, per delegate contract",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "delegate",
+          "type": "String",
+          "description": "The delegate contract, lower-case hex, the zero address for clears"
+        },
+        {
+          "name": "authorization_count",
+          "type": "UInt32",
+          "description": "Authorisations signed for the delegate"
+        },
+        {
+          "name": "authority_count",
+          "type": "UInt32",
+          "description": "Distinct accounts that signed for the delegate"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Type-4 transactions that carried an authorisation for the delegate"
+        },
+        {
+          "name": "delegations_added",
+          "type": "UInt32",
+          "description": "Accounts whose code now delegates to the contract, by a set or a replace"
+        },
+        {
+          "name": "delegations_removed",
+          "type": "UInt32",
+          "description": "Accounts that stopped delegating to the contract, by a replace or a clear"
+        },
+        {
+          "name": "delegations_cleared",
+          "type": "UInt32",
+          "description": "Accounts that stopped delegating to the contract by clearing their delegation"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_call_by_caller_daily",
       "database": "cbt",
       "cbt_table": true,
       "partitioning": {
@@ -1031,7 +1229,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Current ETH balance of every address holding at least 10 ETH, recomputed hourly. Addresses that fell below 10 ETH keep a row with their new balance. Misses genesis allocations and pre-merge block rewards for addresses that have not transacted since",
+      "description": "Calls to every address per UTC day, caller and call type, at any depth, from execution traces. Calls into a precompile appear only when a transaction is sent straight to it or a call carries value",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -1041,9 +1239,217 @@
           "description": "Timestamp when the record was last updated"
         },
         {
-          "name": "as_of_block_number",
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The UTC day"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "The address called, lowercase 0x-prefixed"
+        },
+        {
+          "name": "caller_address",
+          "type": "String",
+          "description": "The execution context that made the call (the transaction sender for a direct call), lowercase 0x-prefixed"
+        },
+        {
+          "name": "call_type",
+          "type": "LowCardinality(String)",
+          "description": "CALL, STATICCALL, DELEGATECALL or CALLCODE. A transaction calling the address directly counts as CALL"
+        },
+        {
+          "name": "transaction_count",
           "type": "UInt32",
-          "description": "Block the balance is as of"
+          "description": "Number of transactions in which the caller called the address this way on the day"
+        },
+        {
+          "name": "call_count",
+          "type": "UInt32",
+          "description": "Number of such calls on the day"
+        },
+        {
+          "name": "last_block_number",
+          "type": "UInt64",
+          "description": "The last block of the day with such a call"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_call_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Calls to every address per UTC day and call type, at any depth, from execution traces, with an empty call_type row per address and day for all call types together. Calls into a precompile appear only when a transaction is sent straight to it or a call carries value",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The UTC day"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "The address called, lowercase 0x-prefixed"
+        },
+        {
+          "name": "call_type",
+          "type": "LowCardinality(String)",
+          "description": "CALL, STATICCALL, DELEGATECALL or CALLCODE, or empty for the row that counts every call type together. A transaction calling the address directly counts as CALL"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Number of transactions that called the address this way on the day, at any depth"
+        },
+        {
+          "name": "call_count",
+          "type": "UInt32",
+          "description": "Number of calls made to the address this way on the day"
+        },
+        {
+          "name": "last_block_number",
+          "type": "UInt64",
+          "description": "The last block of the day with such a call"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_eth_balance_by_key_exposure_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Addresses holding at least 1 ETH and their combined balance per UTC day, key exposure and balance band",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day the balances are at the end of"
+        },
+        {
+          "name": "key_exposure",
+          "type": "LowCardinality(String)",
+          "description": "contract, signed or never_signed, as in fct_address_eth_balance_daily"
+        },
+        {
+          "name": "eth_tier",
+          "type": "UInt32",
+          "description": "Lower bound of the balance band in ETH: 1, 10, 100, 1000, 10000 or 100000. Each band runs up to the next"
+        },
+        {
+          "name": "usd_tier",
+          "type": "UInt64",
+          "description": "Lower bound of the balance band in US dollars at the day\\'s closing ETH/USD price: 1000000, 10000000, 100000000 or 1000000000, each running up to the next, or 0 below 1000000 or without a price"
+        },
+        {
+          "name": "address_count",
+          "type": "UInt32",
+          "description": "Addresses in the band"
+        },
+        {
+          "name": "balance",
+          "type": "UInt256",
+          "description": "Their combined balance in wei"
+        },
+        {
+          "name": "eth_usd_price",
+          "type": "Nullable(Float64)",
+          "description": "Closing Chainlink ETH/USD price of the day used for usd_tier, null without one"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_eth_balance_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "End-of-day ETH balance and key exposure of every address holding at least 1 ETH, and of every address that has received a beacon chain withdrawal",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day the balance is at the end of"
         },
         {
           "name": "address",
@@ -1051,14 +1457,100 @@
           "description": "Address, lowercase 0x-prefixed"
         },
         {
-          "name": "last_diff_block_number",
-          "type": "UInt32",
-          "description": "Block of the last transaction that changed the balance, 0 if none"
-        },
-        {
           "name": "balance",
           "type": "UInt256",
-          "description": "Balance in wei, including withdrawals"
+          "description": "Balance in wei at the end of the day, including withdrawals"
+        },
+        {
+          "name": "key_exposure",
+          "type": "LowCardinality(String)",
+          "description": "contract: a contract was created at the address. signed: its key has signed a transaction or EIP-7702 authorization, so its public key is on chain. never_signed: neither, so only the hash of its public key is known"
+        },
+        {
+          "name": "signed_block_number",
+          "type": "Nullable(UInt32)",
+          "description": "Block the address first signed in, null if it has not"
+        },
+        {
+          "name": "created_block_number",
+          "type": "Nullable(UInt32)",
+          "description": "Block a contract was first created at the address in, null if none was"
+        },
+        {
+          "name": "withdrawal_address",
+          "type": "Bool",
+          "description": "Whether the address has received a beacon chain withdrawal"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_key_exposure_transition_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Addresses that held at least 1 ETH at the end of a UTC day or the day before, by how their key exposure changed over the day",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day the transition happened over, from the end of the day before to the end of this one"
+        },
+        {
+          "name": "from_key_exposure",
+          "type": "LowCardinality(String)",
+          "description": "Key exposure at the end of the day before: contract, signed, never_signed, or below_1_eth when the address held less than 1 ETH"
+        },
+        {
+          "name": "to_key_exposure",
+          "type": "LowCardinality(String)",
+          "description": "Key exposure at the end of the day, with the same values"
+        },
+        {
+          "name": "eth_tier",
+          "type": "UInt32",
+          "description": "Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily"
+        },
+        {
+          "name": "address_count",
+          "type": "UInt32",
+          "description": "Addresses that made the transition"
+        },
+        {
+          "name": "balance_before",
+          "type": "UInt256",
+          "description": "Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH"
+        },
+        {
+          "name": "balance_after",
+          "type": "UInt256",
+          "description": "Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH"
         }
       ]
     },
@@ -4122,6 +4614,193 @@
       ]
     },
     {
+      "name": "fct_blob_fee_by_submitter_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily blob fees per blob submitter",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "submitter_address",
+          "type": "String",
+          "description": "The address that sent the blob transactions, lower-case hex"
+        },
+        {
+          "name": "blob_transaction_count",
+          "type": "UInt32",
+          "description": "Blob transactions"
+        },
+        {
+          "name": "blob_count",
+          "type": "UInt64",
+          "description": "Blobs"
+        },
+        {
+          "name": "blob_fee",
+          "type": "UInt256",
+          "description": "Blob fees paid, in wei"
+        },
+        {
+          "name": "execution_fee",
+          "type": "UInt256",
+          "description": "Execution fees the blob transactions paid, in wei"
+        },
+        {
+          "name": "avg_blob_gas_price",
+          "type": "UInt64",
+          "description": "Average blob gas price paid, in wei"
+        },
+        {
+          "name": "p50_fee_cap_headroom",
+          "type": "Nullable(Float64)",
+          "description": "Median max_fee_per_blob_gas / blob_gas_price"
+        },
+        {
+          "name": "min_fee_cap_headroom",
+          "type": "Nullable(Float64)",
+          "description": "Lowest max_fee_per_blob_gas / blob_gas_price"
+        }
+      ]
+    },
+    {
+      "name": "fct_blob_fee_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily blob fees paid, against execution fees, fee-cap headroom and the EIP-7918 reserve price",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks with blob transactions"
+        },
+        {
+          "name": "below_reserve_block_count",
+          "type": "UInt32",
+          "description": "Blocks with blob transactions whose blob base fee was below the EIP-7918 reserve price"
+        },
+        {
+          "name": "blob_transaction_count",
+          "type": "UInt32",
+          "description": "Blob transactions"
+        },
+        {
+          "name": "blob_count",
+          "type": "UInt64",
+          "description": "Blobs"
+        },
+        {
+          "name": "sender_count",
+          "type": "UInt32",
+          "description": "Distinct blob senders"
+        },
+        {
+          "name": "min_blob_gas_price",
+          "type": "UInt64",
+          "description": "Lowest blob gas price paid, in wei"
+        },
+        {
+          "name": "p50_blob_gas_price",
+          "type": "UInt64",
+          "description": "Median blob gas price paid per transaction, in wei"
+        },
+        {
+          "name": "p95_blob_gas_price",
+          "type": "UInt64",
+          "description": "95th percentile blob gas price paid per transaction, in wei"
+        },
+        {
+          "name": "max_blob_gas_price",
+          "type": "UInt64",
+          "description": "Highest blob gas price paid, in wei"
+        },
+        {
+          "name": "blob_fee",
+          "type": "UInt256",
+          "description": "Blob fees paid, in wei"
+        },
+        {
+          "name": "execution_fee",
+          "type": "UInt256",
+          "description": "Execution fees the blob transactions paid, in wei"
+        },
+        {
+          "name": "p50_fee_cap_headroom",
+          "type": "Nullable(Float64)",
+          "description": "Median max_fee_per_blob_gas / blob_gas_price"
+        },
+        {
+          "name": "p05_fee_cap_headroom",
+          "type": "Nullable(Float64)",
+          "description": "5th percentile max_fee_per_blob_gas / blob_gas_price"
+        }
+      ]
+    },
+    {
       "name": "fct_block",
       "database": "cbt",
       "cbt_table": true,
@@ -4289,6 +4968,137 @@
           "name": "status",
           "type": "LowCardinality(String)",
           "description": "Can be \"canonical\" or \"orphaned\""
+        }
+      ]
+    },
+    {
+      "name": "fct_block_access_list_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily EIP-7928 block access list size against its cap, write conflicts and the critical path",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks with a block access list"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt64",
+          "description": "Transactions in those blocks"
+        },
+        {
+          "name": "avg_bal_items",
+          "type": "UInt64",
+          "description": "Average addresses plus storage keys per BAL"
+        },
+        {
+          "name": "p50_bal_items",
+          "type": "UInt64",
+          "description": "Median addresses plus storage keys per BAL"
+        },
+        {
+          "name": "p95_bal_items",
+          "type": "UInt64",
+          "description": "95th percentile of addresses plus storage keys per BAL"
+        },
+        {
+          "name": "max_bal_items",
+          "type": "UInt32",
+          "description": "Largest BAL in addresses plus storage keys"
+        },
+        {
+          "name": "max_bal_item_limit_used",
+          "type": "Float64",
+          "description": "Highest share of the gas_limit / 2000 item cap a block used"
+        },
+        {
+          "name": "avg_account_count",
+          "type": "UInt64",
+          "description": "Average addresses per BAL"
+        },
+        {
+          "name": "avg_storage_slot_changed_count",
+          "type": "UInt64",
+          "description": "Average changed storage slots per BAL"
+        },
+        {
+          "name": "avg_storage_read_count",
+          "type": "UInt64",
+          "description": "Average read-only storage slots per BAL"
+        },
+        {
+          "name": "avg_independent_transaction_share",
+          "type": "Float64",
+          "description": "Average share of transactions with no write-write conflict with an earlier one"
+        },
+        {
+          "name": "p50_independent_transaction_share",
+          "type": "Float64",
+          "description": "Median share of transactions with no write-write conflict with an earlier one"
+        },
+        {
+          "name": "p05_independent_transaction_share",
+          "type": "Float64",
+          "description": "5th percentile share of transactions with no write-write conflict with an earlier one"
+        },
+        {
+          "name": "p50_cross_sender_independent_transaction_share",
+          "type": "Float64",
+          "description": "Median share of transactions with no write-write conflict with an earlier one, own-sender nonce and balance writes left out"
+        },
+        {
+          "name": "p50_critical_path_share",
+          "type": "Float64",
+          "description": "Median share of block execution gas taken by the largest transaction"
+        },
+        {
+          "name": "p95_critical_path_share",
+          "type": "Float64",
+          "description": "95th percentile share of block execution gas taken by the largest transaction"
+        },
+        {
+          "name": "max_hottest_key_writer_count",
+          "type": "UInt32",
+          "description": "Most transactions of one block that wrote the same key"
+        },
+        {
+          "name": "max_hottest_storage_key_writer_count",
+          "type": "UInt32",
+          "description": "Most transactions of one block that wrote the same storage slot"
         }
       ]
     },
@@ -8550,6 +9360,117 @@
       ]
     },
     {
+      "name": "fct_block_payload_settlement",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): per canonical block, whether the winning builder delivered its payload and whether the chain paid its bid",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "The slot number"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "The wall clock time when the slot started"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "The epoch number"
+        },
+        {
+          "name": "epoch_start_date_time",
+          "type": "DateTime",
+          "description": "The wall clock time when the epoch started"
+        },
+        {
+          "name": "block_root",
+          "type": "String",
+          "description": "The beacon block root"
+        },
+        {
+          "name": "builder_index",
+          "type": "UInt64",
+          "description": "The winning builder\\'s index, 0 for a self-build (see is_self_build)"
+        },
+        {
+          "name": "is_self_build",
+          "type": "Bool",
+          "description": "The proposer built the payload itself"
+        },
+        {
+          "name": "block_hash",
+          "type": "FixedString(66)",
+          "description": "The execution block hash the bid committed to"
+        },
+        {
+          "name": "fee_recipient",
+          "type": "String",
+          "description": "The address the bid pays, lower-case hex"
+        },
+        {
+          "name": "value",
+          "type": "UInt128",
+          "description": "The bid value in wei"
+        },
+        {
+          "name": "execution_payment",
+          "type": "UInt128",
+          "description": "The payment the builder promised inside the payload, in wei, which the chain does not enforce"
+        },
+        {
+          "name": "payload_delivered",
+          "type": "Bool",
+          "description": "The next canonical block builds on this payload"
+        },
+        {
+          "name": "payment_status",
+          "type": "LowCardinality(String)",
+          "description": "no_payment for a zero bid, paid when a builder withdrawal paid it within 96 slots, otherwise unpaid"
+        },
+        {
+          "name": "paid_slot",
+          "type": "Nullable(UInt32)",
+          "description": "The slot whose withdrawals paid the bid"
+        },
+        {
+          "name": "settlement_delay_slots",
+          "type": "Nullable(UInt32)",
+          "description": "Slots from the bid to its payment"
+        }
+      ]
+    },
+    {
       "name": "fct_block_payload_status_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -9702,6 +10623,370 @@
           "name": "attester_slashings",
           "type": "UInt64",
           "description": "Reward for included attester slashings in Gwei"
+        }
+      ]
+    },
+    {
+      "name": "fct_builder_performance_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): per day and builder, blocks won, payloads delivered and bids paid",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "builder_index",
+          "type": "UInt64",
+          "description": "The builder\\'s index, 0 for self-builds (see is_self_build)"
+        },
+        {
+          "name": "is_self_build",
+          "type": "Bool",
+          "description": "The row counts self-builds"
+        },
+        {
+          "name": "blocks_won",
+          "type": "UInt32",
+          "description": "Canonical blocks whose winning bid was the builder\\'s"
+        },
+        {
+          "name": "delivered_count",
+          "type": "UInt32",
+          "description": "Won blocks whose payload became canonical"
+        },
+        {
+          "name": "withheld_count",
+          "type": "UInt32",
+          "description": "Won blocks whose payload did not become canonical"
+        },
+        {
+          "name": "paid_count",
+          "type": "UInt32",
+          "description": "Non-zero bids a builder withdrawal paid"
+        },
+        {
+          "name": "unpaid_count",
+          "type": "UInt32",
+          "description": "Non-zero bids no builder withdrawal paid within 96 slots"
+        },
+        {
+          "name": "value",
+          "type": "UInt128",
+          "description": "Sum of the won bids, in wei"
+        },
+        {
+          "name": "paid_value",
+          "type": "UInt128",
+          "description": "Sum of the paid bids, in wei"
+        },
+        {
+          "name": "unpaid_value",
+          "type": "UInt128",
+          "description": "Sum of the unpaid bids, in wei"
+        },
+        {
+          "name": "execution_payment",
+          "type": "UInt128",
+          "description": "Sum of the promised in-payload payments, in wei"
+        },
+        {
+          "name": "avg_settlement_delay_slots",
+          "type": "Nullable(Float64)",
+          "description": "Average slots from bid to payment over the paid bids"
+        },
+        {
+          "name": "max_settlement_delay_slots",
+          "type": "Nullable(UInt32)",
+          "description": "Longest slots from bid to payment over the paid bids"
+        }
+      ]
+    },
+    {
+      "name": "fct_builder_registry_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): daily builder registry, builder deposits and exits, and bids won",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "snapshot_epoch",
+          "type": "UInt32",
+          "description": "The day\\'s last builder registry snapshot"
+        },
+        {
+          "name": "builder_count",
+          "type": "UInt32",
+          "description": "Builders in the registry"
+        },
+        {
+          "name": "active_builder_count",
+          "type": "UInt32",
+          "description": "Active builders"
+        },
+        {
+          "name": "new_builder_count",
+          "type": "UInt32",
+          "description": "Builders in the snapshot whose deposit epoch falls in the day"
+        },
+        {
+          "name": "total_balance",
+          "type": "UInt64",
+          "description": "Builder balances, in Gwei"
+        },
+        {
+          "name": "active_balance",
+          "type": "UInt64",
+          "description": "Active builder balances, in Gwei"
+        },
+        {
+          "name": "deposit_count",
+          "type": "UInt32",
+          "description": "EIP-8282 builder deposits, top-ups included, applied by the day\\'s blocks"
+        },
+        {
+          "name": "deposit_amount",
+          "type": "UInt64",
+          "description": "Builder deposit amounts, in Gwei"
+        },
+        {
+          "name": "exit_request_count",
+          "type": "UInt32",
+          "description": "EIP-8282 builder exit requests applied by the day\\'s blocks"
+        },
+        {
+          "name": "blocks_won",
+          "type": "UInt32",
+          "description": "Canonical blocks won by a builder, self-builds left out"
+        },
+        {
+          "name": "winning_builder_count",
+          "type": "UInt32",
+          "description": "Distinct builders that won a block"
+        },
+        {
+          "name": "won_bid_value",
+          "type": "UInt128",
+          "description": "Sum of the winning builder bids, in wei"
+        }
+      ]
+    },
+    {
+      "name": "fct_chainlink_price_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "feed",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily open, high, low and close of each configured Chainlink price feed",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC) of the blocks the answers were published in"
+        },
+        {
+          "name": "feed",
+          "type": "String",
+          "description": "Feed name, such as ETH/USD"
+        },
+        {
+          "name": "open",
+          "type": "Float64",
+          "description": "First answer of the day"
+        },
+        {
+          "name": "high",
+          "type": "Float64",
+          "description": "Highest answer of the day"
+        },
+        {
+          "name": "low",
+          "type": "Float64",
+          "description": "Lowest answer of the day"
+        },
+        {
+          "name": "close",
+          "type": "Float64",
+          "description": "Last answer of the day"
+        },
+        {
+          "name": "update_count",
+          "type": "UInt32",
+          "description": "Answers published during the day"
+        }
+      ]
+    },
+    {
+      "name": "fct_contract_deployment_size_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily contract deployments by code size, against the EIP-7954 limits",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "deployment_count",
+          "type": "UInt32",
+          "description": "Contracts deployed"
+        },
+        {
+          "name": "factory_deployment_count",
+          "type": "UInt32",
+          "description": "Contracts deployed by another contract"
+        },
+        {
+          "name": "above_24kib_count",
+          "type": "UInt32",
+          "description": "Contracts with more than 24,576 code bytes, the limit before EIP-7954"
+        },
+        {
+          "name": "above_48kib_initcode_count",
+          "type": "UInt32",
+          "description": "Deployments with more than 49,152 initcode bytes, the limit before EIP-7954"
+        },
+        {
+          "name": "code_bytes",
+          "type": "UInt64",
+          "description": "Code bytes deployed"
+        },
+        {
+          "name": "p50_code_bytes",
+          "type": "UInt64",
+          "description": "Median code bytes per contract"
+        },
+        {
+          "name": "p95_code_bytes",
+          "type": "UInt64",
+          "description": "95th percentile code bytes per contract"
+        },
+        {
+          "name": "max_code_bytes",
+          "type": "UInt64",
+          "description": "Largest contract in code bytes"
+        },
+        {
+          "name": "max_init_code_bytes",
+          "type": "UInt64",
+          "description": "Largest initcode in bytes"
         }
       ]
     },
@@ -15459,6 +16744,405 @@
           "name": "participation_bps",
           "type": "UInt16",
           "description": "participation_rate in basis points from 0 to 10000, rounded down, 0 when none were scheduled. Integer so the API can filter on it"
+        }
+      ]
+    },
+    {
+      "name": "fct_eth_transfer_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily ETH moved, from the EIP-7708 Transfer logs",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "transfer_count",
+          "type": "UInt32",
+          "description": "EIP-7708 Transfer logs"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Transactions that moved ETH"
+        },
+        {
+          "name": "value",
+          "type": "UInt256",
+          "description": "ETH moved, in wei"
+        },
+        {
+          "name": "sender_count",
+          "type": "UInt32",
+          "description": "Distinct senders"
+        },
+        {
+          "name": "recipient_count",
+          "type": "UInt32",
+          "description": "Distinct recipients"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_block_size_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily RLP size of execution blocks against the EIP-7934 cap",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks with a size"
+        },
+        {
+          "name": "total_size",
+          "type": "UInt64",
+          "description": "Bytes across the blocks"
+        },
+        {
+          "name": "avg_size",
+          "type": "UInt64",
+          "description": "Average block size in bytes"
+        },
+        {
+          "name": "p50_size",
+          "type": "UInt64",
+          "description": "Median block size in bytes"
+        },
+        {
+          "name": "p95_size",
+          "type": "UInt64",
+          "description": "95th percentile block size in bytes"
+        },
+        {
+          "name": "max_size",
+          "type": "UInt64",
+          "description": "Largest block in bytes"
+        },
+        {
+          "name": "max_size_cap_share",
+          "type": "Float64",
+          "description": "Largest block / 8,388,608, the EIP-7934 MAX_RLP_BLOCK_SIZE"
+        },
+        {
+          "name": "bytes_per_mgas",
+          "type": "Float64",
+          "description": "Bytes per million gas used"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_gas_dimension_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily EIP-8037 execution and state gas against the gas target, and the state growth paid for against the 120 GiB a year target",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks in the period"
+        },
+        {
+          "name": "no_split_block_count",
+          "type": "UInt32",
+          "description": "Blocks whose transactions reported no EIP-8037 gas split. When it equals block_count, the utilisation and state figures are 0 for want of data, not measured zeros"
+        },
+        {
+          "name": "state_bottleneck_block_count",
+          "type": "UInt32",
+          "description": "Blocks whose state gas exceeded their execution gas, so state set gas_used and the base fee"
+        },
+        {
+          "name": "incomplete_split_block_count",
+          "type": "UInt32",
+          "description": "Blocks where some transactions had no gas split, so their sums are short"
+        },
+        {
+          "name": "unreconciled_block_count",
+          "type": "UInt32",
+          "description": "Blocks with a complete split whose gas_used is not max(execution gas, state gas)"
+        },
+        {
+          "name": "avg_gas_limit",
+          "type": "UInt64",
+          "description": "Average block gas limit"
+        },
+        {
+          "name": "gas_used",
+          "type": "UInt64",
+          "description": "Sum of the blocks\\' gas_used, max(execution gas, state gas) per block once split"
+        },
+        {
+          "name": "execution_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the execution dimension over the blocks, before refunds"
+        },
+        {
+          "name": "state_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the state dimension over the blocks"
+        },
+        {
+          "name": "avg_execution_target_utilisation",
+          "type": "Float64",
+          "description": "Average of execution gas / (gas_limit / 2) per block, 1 being at the gas target"
+        },
+        {
+          "name": "p50_execution_target_utilisation",
+          "type": "Float64",
+          "description": "Median of execution gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "p95_execution_target_utilisation",
+          "type": "Float64",
+          "description": "95th percentile of execution gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "avg_state_target_utilisation",
+          "type": "Float64",
+          "description": "Average of state gas / (gas_limit / 2) per block, 1 being at the gas target"
+        },
+        {
+          "name": "p50_state_target_utilisation",
+          "type": "Float64",
+          "description": "Median of state gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "p95_state_target_utilisation",
+          "type": "Float64",
+          "description": "95th percentile of state gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "state_bytes",
+          "type": "UInt64",
+          "description": "New state bytes the split blocks paid for: state gas / 1530, the EIP-8037 cost per state byte"
+        },
+        {
+          "name": "annualised_state_bytes",
+          "type": "UInt64",
+          "description": "Average state bytes of a split block x the day\\'s blocks x a year over the day\\'s elapsed time: the yearly state growth at the split blocks\\' rate. EIP-8037 derived its cost per state byte for 120 GiB a year"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_gas_dimension_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Hourly EIP-8037 execution and state gas against the gas target, and the state bytes paid for",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "The hour (UTC)"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks in the period"
+        },
+        {
+          "name": "no_split_block_count",
+          "type": "UInt32",
+          "description": "Blocks whose transactions reported no EIP-8037 gas split. When it equals block_count, the utilisation and state figures are 0 for want of data, not measured zeros"
+        },
+        {
+          "name": "state_bottleneck_block_count",
+          "type": "UInt32",
+          "description": "Blocks whose state gas exceeded their execution gas, so state set gas_used and the base fee"
+        },
+        {
+          "name": "incomplete_split_block_count",
+          "type": "UInt32",
+          "description": "Blocks where some transactions had no gas split, so their sums are short"
+        },
+        {
+          "name": "unreconciled_block_count",
+          "type": "UInt32",
+          "description": "Blocks with a complete split whose gas_used is not max(execution gas, state gas)"
+        },
+        {
+          "name": "avg_gas_limit",
+          "type": "UInt64",
+          "description": "Average block gas limit"
+        },
+        {
+          "name": "gas_used",
+          "type": "UInt64",
+          "description": "Sum of the blocks\\' gas_used, max(execution gas, state gas) per block once split"
+        },
+        {
+          "name": "execution_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the execution dimension over the blocks, before refunds"
+        },
+        {
+          "name": "state_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the state dimension over the blocks"
+        },
+        {
+          "name": "avg_execution_target_utilisation",
+          "type": "Float64",
+          "description": "Average of execution gas / (gas_limit / 2) per block, 1 being at the gas target"
+        },
+        {
+          "name": "p50_execution_target_utilisation",
+          "type": "Float64",
+          "description": "Median of execution gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "p95_execution_target_utilisation",
+          "type": "Float64",
+          "description": "95th percentile of execution gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "avg_state_target_utilisation",
+          "type": "Float64",
+          "description": "Average of state gas / (gas_limit / 2) per block, 1 being at the gas target"
+        },
+        {
+          "name": "p50_state_target_utilisation",
+          "type": "Float64",
+          "description": "Median of state gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "p95_state_target_utilisation",
+          "type": "Float64",
+          "description": "95th percentile of state gas / (gas_limit / 2) per block"
+        },
+        {
+          "name": "state_bytes",
+          "type": "UInt64",
+          "description": "New state bytes the split blocks paid for: state gas / 1530, the EIP-8037 cost per state byte"
+        },
+        {
+          "name": "annualised_state_bytes",
+          "type": "UInt64",
+          "description": "Average state bytes of a split block x the hour\\'s blocks x a year over the hour\\'s elapsed time: the yearly state growth at the split blocks\\' rate"
         }
       ]
     },
@@ -24341,6 +26025,97 @@
       ]
     },
     {
+      "name": "fct_transaction_access_list_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily EIP-2930 access list use and the EIP-7981 data charge on it",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "typed_transaction_count",
+          "type": "UInt32",
+          "description": "Transactions of type 1 and above with an access list count"
+        },
+        {
+          "name": "access_list_transaction_count",
+          "type": "UInt32",
+          "description": "Transactions with a non-empty access list"
+        },
+        {
+          "name": "address_count",
+          "type": "UInt64",
+          "description": "Addresses across the access lists"
+        },
+        {
+          "name": "storage_key_count",
+          "type": "UInt64",
+          "description": "Storage keys across the access lists"
+        },
+        {
+          "name": "p50_storage_key_count",
+          "type": "UInt32",
+          "description": "Median storage keys per non-empty access list"
+        },
+        {
+          "name": "p95_storage_key_count",
+          "type": "UInt32",
+          "description": "95th percentile storage keys per non-empty access list"
+        },
+        {
+          "name": "max_storage_key_count",
+          "type": "UInt32",
+          "description": "Most storage keys in one access list"
+        },
+        {
+          "name": "eip2930_gas",
+          "type": "UInt64",
+          "description": "2,400 per address plus 1,900 per key, the EIP-2930 warming charge"
+        },
+        {
+          "name": "eip7981_data_gas",
+          "type": "UInt64",
+          "description": "1,280 per address plus 2,048 per key, the EIP-7981 data charge"
+        },
+        {
+          "name": "access_list_transaction_gas_used",
+          "type": "UInt64",
+          "description": "Gas the transactions with an access list used"
+        }
+      ]
+    },
+    {
       "name": "fct_transaction_blob_announcement_by_el_client_hourly",
       "database": "cbt",
       "cbt_table": true,
@@ -24403,6 +26178,87 @@
           "name": "first_announcer_hash_count",
           "type": "UInt64",
           "description": "Blob transaction hashes whose earliest announcement this hour came from a peer running this client"
+        }
+      ]
+    },
+    {
+      "name": "fct_transaction_failure_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily failed and out-of-gas transactions across the network, with the 21,000-gas transfers",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt64",
+          "description": "Canonical transactions"
+        },
+        {
+          "name": "failed_count",
+          "type": "UInt64",
+          "description": "Failed transactions"
+        },
+        {
+          "name": "out_of_gas_count",
+          "type": "UInt64",
+          "description": "Failed transactions that used at least 98% of the gas they could spend, as in fct_transaction_out_of_gas_by_address_daily"
+        },
+        {
+          "name": "gas_limit_21000_count",
+          "type": "UInt64",
+          "description": "Transactions with a gas limit of exactly 21,000"
+        },
+        {
+          "name": "gas_limit_21000_failed_count",
+          "type": "UInt64",
+          "description": "Transactions with a gas limit of exactly 21,000 that failed"
+        },
+        {
+          "name": "failed_rate",
+          "type": "Float64",
+          "description": "failed_count / transaction_count"
+        },
+        {
+          "name": "out_of_gas_rate",
+          "type": "Float64",
+          "description": "out_of_gas_count / transaction_count"
+        },
+        {
+          "name": "gas_limit_21000_failed_rate",
+          "type": "Float64",
+          "description": "gas_limit_21000_failed_count / gas_limit_21000_count"
         }
       ]
     },
@@ -25364,6 +27220,87 @@
       ]
     },
     {
+      "name": "fct_transaction_out_of_gas_by_address_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily failed and out-of-gas transactions per recipient address, for addresses with a failed transaction that day",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "to_address",
+          "type": "String",
+          "description": "The transaction recipient, lower-case hex, empty for a contract creation"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Transactions sent to the address"
+        },
+        {
+          "name": "failed_count",
+          "type": "UInt32",
+          "description": "Transactions sent to the address that failed"
+        },
+        {
+          "name": "out_of_gas_count",
+          "type": "UInt32",
+          "description": "Failed transactions that used at least 98% of their gas limit"
+        },
+        {
+          "name": "sender_count",
+          "type": "UInt32",
+          "description": "Distinct senders"
+        },
+        {
+          "name": "out_of_gas_sender_count",
+          "type": "UInt32",
+          "description": "Distinct senders of out-of-gas transactions"
+        },
+        {
+          "name": "gas_limit_21000_count",
+          "type": "UInt32",
+          "description": "Transactions with a gas limit of exactly 21,000"
+        },
+        {
+          "name": "gas_limit_21000_failed_count",
+          "type": "UInt32",
+          "description": "Transactions with a gas limit of exactly 21,000 that failed"
+        }
+      ]
+    },
+    {
       "name": "fct_transaction_replacement",
       "database": "cbt",
       "cbt_table": true,
@@ -25506,6 +27443,82 @@
           "name": "observed_after_resolution",
           "type": "Bool",
           "description": "Whether this attempt was first sighted after the group had already resolved"
+        }
+      ]
+    },
+    {
+      "name": "fct_transaction_state_gas_by_address_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily EIP-8037 state gas per recipient address",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "to_address",
+          "type": "String",
+          "description": "The transaction recipient, lower-case hex, empty for a contract creation"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Transactions to the address that used state gas"
+        },
+        {
+          "name": "sender_count",
+          "type": "UInt32",
+          "description": "Distinct senders of those transactions"
+        },
+        {
+          "name": "state_gas_used",
+          "type": "UInt64",
+          "description": "State gas the transactions used"
+        },
+        {
+          "name": "state_bytes",
+          "type": "UInt64",
+          "description": "New state bytes paid for: state gas / 1530"
+        },
+        {
+          "name": "execution_gas_used",
+          "type": "UInt64",
+          "description": "Execution gas the same transactions used, before refunds"
+        },
+        {
+          "name": "plain_transfer_count",
+          "type": "UInt32",
+          "description": "Transactions without calldata, type 4 left out, that used state gas: value transfers that created the recipient\\'s account"
         }
       ]
     },
@@ -27352,6 +29365,153 @@
       ]
     },
     {
+      "name": "int_account_delegation",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "One row per EIP-7702 delegation that took effect: an account\\'s code set to, replaced with or cleared from a delegation indicator",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "The transaction index in the block"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction hash"
+        },
+        {
+          "name": "authority",
+          "type": "String",
+          "description": "The delegating account, lower-case hex"
+        },
+        {
+          "name": "change",
+          "type": "LowCardinality(String)",
+          "description": "set, replace or clear"
+        },
+        {
+          "name": "delegate",
+          "type": "Nullable(String)",
+          "description": "The contract the account delegates to after the transaction, NULL after a clear"
+        },
+        {
+          "name": "previous_delegate",
+          "type": "Nullable(String)",
+          "description": "The contract the account delegated to before the transaction, NULL after a set"
+        }
+      ]
+    },
+    {
+      "name": "int_address_eth_balance_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Each address\\'s ETH balance before its first and after its last balance-changing transaction of each UTC day. Withdrawals change balances without a transaction and are not included",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day of the block time"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "first_block_number",
+          "type": "UInt32",
+          "description": "Block of the first transaction that day that changed the balance"
+        },
+        {
+          "name": "first_block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        },
+        {
+          "name": "balance_before",
+          "type": "UInt256",
+          "description": "Balance in wei just before that transaction"
+        },
+        {
+          "name": "last_block_number",
+          "type": "UInt32",
+          "description": "Block of the last transaction that day that changed the balance"
+        },
+        {
+          "name": "last_block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        },
+        {
+          "name": "balance_after",
+          "type": "UInt256",
+          "description": "Balance in wei just after that transaction, before withdrawals applied at the end of its block or later"
+        }
+      ]
+    },
+    {
       "name": "int_address_eth_balance_last_diff",
       "database": "cbt",
       "cbt_table": true,
@@ -27413,6 +29573,118 @@
       ]
     },
     {
+      "name": "int_address_eth_balance_seed",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Addresses that could have held at least 1 ETH or received a withdrawal by the end of the first day fct_address_eth_balance_daily wrote, gathered once so that day reads them once",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "First day fct_address_eth_balance_daily wrote, which it computed these addresses\\' balances for from scratch"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "withdrawal_address",
+          "type": "Bool",
+          "description": "Whether the address had received a beacon chain withdrawal by the end of the day"
+        }
+      ]
+    },
+    {
+      "name": "int_address_eth_reward_by_block",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "ETH credited to each address by proof-of-work block and uncle rewards, per block. Rewards change balances without a transaction",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Proof-of-work block that paid the reward"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address credited, lowercase 0x-prefixed"
+        },
+        {
+          "name": "reward_count",
+          "type": "UInt32",
+          "description": "Number of block and uncle rewards to the address in the block"
+        },
+        {
+          "name": "amount",
+          "type": "UInt256",
+          "description": "ETH credited in wei"
+        }
+      ]
+    },
+    {
       "name": "int_address_eth_withdrawal_by_slot",
       "database": "cbt",
       "cbt_table": true,
@@ -27470,6 +29742,52 @@
           "name": "amount",
           "type": "UInt256",
           "description": "ETH credited in wei"
+        }
+      ]
+    },
+    {
+      "name": "int_address_first_signed",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "When each address\\'s nonce first rose from zero other than at its own contract creation, which for an account without code is the first time its key signed. Its earliest row is the first time",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block the address\\'s nonce rose from zero in, where no contract was created at it. For an account without code its key signed a transaction or an EIP-7702 authorization there"
         }
       ]
     },
@@ -28196,6 +30514,233 @@
       ]
     },
     {
+      "name": "int_block_access_list_parallelism",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Per-block EIP-7928 block access list size against its cap, write conflicts between transactions and the critical path",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime64(3)",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "gas_limit",
+          "type": "UInt64",
+          "description": "The block gas limit"
+        },
+        {
+          "name": "gas_used",
+          "type": "UInt64",
+          "description": "The block gas used"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Transactions in the block"
+        },
+        {
+          "name": "account_count",
+          "type": "UInt32",
+          "description": "Distinct addresses in the BAL, changed or only touched"
+        },
+        {
+          "name": "storage_slot_changed_count",
+          "type": "UInt32",
+          "description": "Distinct storage slots the BAL records a change for"
+        },
+        {
+          "name": "storage_read_count",
+          "type": "UInt32",
+          "description": "Storage slots the BAL records as only read"
+        },
+        {
+          "name": "storage_change_count",
+          "type": "UInt32",
+          "description": "Storage change records, one per slot and block access index"
+        },
+        {
+          "name": "balance_change_count",
+          "type": "UInt32",
+          "description": "Balance change records"
+        },
+        {
+          "name": "nonce_change_count",
+          "type": "UInt32",
+          "description": "Nonce change records"
+        },
+        {
+          "name": "code_change_count",
+          "type": "UInt32",
+          "description": "Code change records"
+        },
+        {
+          "name": "bal_items",
+          "type": "UInt32",
+          "description": "Addresses plus storage keys, the quantity EIP-7928 caps at gas_limit / 2000"
+        },
+        {
+          "name": "bal_item_limit",
+          "type": "UInt64",
+          "description": "gas_limit / 2000, the EIP-7928 cap on bal_items"
+        },
+        {
+          "name": "bal_item_limit_used",
+          "type": "Float64",
+          "description": "bal_items / bal_item_limit"
+        },
+        {
+          "name": "dependent_transaction_count",
+          "type": "UInt32",
+          "description": "Transactions that write a key an earlier transaction of the block wrote, the coinbase balance left out"
+        },
+        {
+          "name": "independent_transaction_share",
+          "type": "Float64",
+          "description": "Share of transactions with no write-write conflict with an earlier one, an upper bound because BAL reads are not tied to a transaction"
+        },
+        {
+          "name": "cross_sender_dependent_transaction_count",
+          "type": "UInt32",
+          "description": "Dependent transactions, leaving out each transaction\\'s writes to its own sender\\'s nonce and balance"
+        },
+        {
+          "name": "cross_sender_independent_transaction_share",
+          "type": "Float64",
+          "description": "Share of transactions with no write-write conflict with an earlier one, own-sender nonce and balance writes left out"
+        },
+        {
+          "name": "hottest_key_writer_count",
+          "type": "UInt32",
+          "description": "Most transactions that wrote the same key"
+        },
+        {
+          "name": "hottest_storage_key_writer_count",
+          "type": "UInt32",
+          "description": "Most transactions that wrote the same storage slot"
+        },
+        {
+          "name": "max_transaction_gas_used",
+          "type": "UInt64",
+          "description": "Execution gas, before refunds, the largest transaction used, its receipt gas when its trace reported no EIP-8037 split"
+        },
+        {
+          "name": "critical_path_share",
+          "type": "Float64",
+          "description": "Largest transaction\\'s share of the transactions\\' execution gas, so 1 / critical_path_share caps parallel speedup"
+        }
+      ]
+    },
+    {
+      "name": "int_block_access_list_read_coverage",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Per-block EIP-7928 storage reads declared in the block access list against the slots the transactions touched",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "bal_storage_read_count",
+          "type": "UInt32",
+          "description": "Storage reads the block access list declares"
+        },
+        {
+          "name": "traced_read_count",
+          "type": "UInt32",
+          "description": "Declared reads the prestate tracer lists for the block"
+        },
+        {
+          "name": "system_contract_read_count",
+          "type": "UInt32",
+          "description": "Untraced declared reads of the EIP-2935, EIP-4788, EIP-7002, EIP-7251 and EIP-8282 system contracts"
+        },
+        {
+          "name": "created_account_read_count",
+          "type": "UInt32",
+          "description": "Untraced declared reads of an account that got code in the block"
+        },
+        {
+          "name": "untraced_account_read_count",
+          "type": "UInt32",
+          "description": "Declared reads of an account the tracer lists no slot of"
+        },
+        {
+          "name": "unmatched_read_count",
+          "type": "UInt32",
+          "description": "Declared reads of an account the tracer lists, at a slot it does not, the candidates for reads nothing performed"
+        },
+        {
+          "name": "unmatched_read_addresses",
+          "type": "Array(String)",
+          "description": "Up to 20 addresses with unmatched reads, sorted"
+        }
+      ]
+    },
+    {
       "name": "int_block_blob_count_canonical",
       "database": "cbt",
       "cbt_table": true,
@@ -28546,6 +31091,127 @@
           "name": "gas",
           "type": "UInt64",
           "description": "Gas used by those frames themselves, excluding their child frames"
+        }
+      ]
+    },
+    {
+      "name": "int_block_gas_dimension",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Per-block EIP-8037 split of gas into the execution and the state dimension, from canonical_execution_transaction_gas",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime64(3)",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "gas_limit",
+          "type": "UInt64",
+          "description": "The block gas limit"
+        },
+        {
+          "name": "gas_used",
+          "type": "UInt64",
+          "description": "The block header gas_used, max(execution gas, state gas) after EIP-8037"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Transactions with a row in canonical_execution_transaction_gas"
+        },
+        {
+          "name": "split_transaction_count",
+          "type": "UInt32",
+          "description": "Transactions that reported both EIP-8037 dimensions"
+        },
+        {
+          "name": "execution_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the transactions\\' execution dimension, before refunds"
+        },
+        {
+          "name": "state_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the transactions\\' state dimension, net of state refunds"
+        },
+        {
+          "name": "execution_gas_refund",
+          "type": "UInt64",
+          "description": "Sum of the transactions\\' execution gas refunds"
+        },
+        {
+          "name": "receipt_gas_used",
+          "type": "UInt64",
+          "description": "Sum of the gas the receipts charged, which is neither dimension"
+        },
+        {
+          "name": "max_transaction_state_gas_used",
+          "type": "UInt64",
+          "description": "Largest state dimension of one transaction"
+        },
+        {
+          "name": "bottleneck",
+          "type": "LowCardinality(String)",
+          "description": "The dimension that set gas_used: execution or state, none when no transaction reported a split"
+        },
+        {
+          "name": "split_complete",
+          "type": "Bool",
+          "description": "Every transaction of the block reported both dimensions"
+        },
+        {
+          "name": "header_reconciles",
+          "type": "Bool",
+          "description": "The split is complete and gas_used = max(execution gas, state gas)"
+        },
+        {
+          "name": "execution_target_utilisation",
+          "type": "Float64",
+          "description": "Execution gas / (gas_limit / 2), 1 being at the gas target"
+        },
+        {
+          "name": "state_target_utilisation",
+          "type": "Float64",
+          "description": "State gas / (gas_limit / 2), 1 being at the gas target"
+        },
+        {
+          "name": "state_bytes",
+          "type": "UInt64",
+          "description": "New state bytes the block paid for: state gas / 1530, the EIP-8037 cost per state byte"
         }
       ]
     },
@@ -29040,6 +31706,82 @@
       ]
     },
     {
+      "name": "int_block_precompile_call",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "precompile_address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "precompile_address",
+          "type": "LowCardinality(String)",
+          "description": "The precompile called, lowercase 0x-prefixed"
+        },
+        {
+          "name": "caller_address",
+          "type": "String",
+          "description": "The execution context that made the call: the first frame up the call tree not entered by DELEGATECALL or CALLCODE. Empty for calls made by the constructor of a contract-creation transaction that failed"
+        },
+        {
+          "name": "code_address",
+          "type": "String",
+          "description": "The contract whose code made the call, the target of the calling frame. Differs from caller_address under DELEGATECALL. For an EIP-7702 account it is the account, not its delegate. Empty for calls made by the constructor of a contract-creation transaction that failed"
+        },
+        {
+          "name": "call_count",
+          "type": "UInt32",
+          "description": "Number of calls in the block, failed calls included"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "Number of transactions in the block that made those calls"
+        },
+        {
+          "name": "first_transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The first transaction in the block that made such a call"
+        },
+        {
+          "name": "gas",
+          "type": "UInt64",
+          "description": "Gas used by the precompile in those calls"
+        }
+      ]
+    },
+    {
       "name": "int_block_proposer_canonical",
       "database": "cbt",
       "cbt_table": true,
@@ -29446,6 +32188,143 @@
           "name": "target_address",
           "type": "Nullable(String)",
           "description": "The address the transaction called (hex encoded with 0x prefix), null for contract creation"
+        }
+      ]
+    },
+    {
+      "name": "int_chainlink_answer",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "aggregator",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Every answer a Chainlink aggregator published, from its AnswerUpdated events",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "aggregator",
+          "type": "String",
+          "description": "Aggregator that published the answer, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block of the AnswerUpdated event"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "Position of its transaction in the block"
+        },
+        {
+          "name": "log_index",
+          "type": "UInt32",
+          "description": "Position of the event in the block"
+        },
+        {
+          "name": "round_id",
+          "type": "UInt64",
+          "description": "Aggregator round of the answer"
+        },
+        {
+          "name": "answer",
+          "type": "Int256",
+          "description": "Answer as published, scaled by the feed decimals"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTime",
+          "description": "Time the aggregator reports for the answer"
+        }
+      ]
+    },
+    {
+      "name": "int_chainlink_feed_aggregator",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "proxy",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "The aggregator behind each configured Chainlink feed proxy, and the block it took over",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "proxy",
+          "type": "String",
+          "description": "Proxy address of the feed, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block in which the aggregator took over"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "Position of that transaction in the block"
+        },
+        {
+          "name": "internal_index",
+          "type": "UInt32",
+          "description": "Position of the storage write within the transaction"
+        },
+        {
+          "name": "aggregator",
+          "type": "String",
+          "description": "Aggregator behind the proxy from this block, lowercase 0x-prefixed"
+        },
+        {
+          "name": "phase_id",
+          "type": "UInt16",
+          "description": "Phase the proxy numbers this aggregator by"
         }
       ]
     },
@@ -31842,6 +34721,62 @@
       ]
     },
     {
+      "name": "int_execution_block_slot",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Execution block to beacon slot, from the EIP-7843 slot_number header field",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_hash",
+          "type": "FixedString(66)",
+          "description": "The execution block hash"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime64(3)",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "slot",
+          "type": "UInt64",
+          "description": "The beacon slot from the block header"
+        }
+      ]
+    },
+    {
       "name": "int_execution_state_size_by_block",
       "database": "cbt",
       "cbt_table": true,
@@ -34204,6 +37139,92 @@
       ]
     },
     {
+      "name": "int_transaction_authorization",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "One row per EIP-7702 authorisation signed into a type-4 transaction",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "The transaction index in the block"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction hash"
+        },
+        {
+          "name": "authorization_index",
+          "type": "UInt32",
+          "description": "The authorisation\\'s position in the transaction\\'s list"
+        },
+        {
+          "name": "authority",
+          "type": "String",
+          "description": "The account the authorisation delegates, lower-case hex"
+        },
+        {
+          "name": "delegate",
+          "type": "String",
+          "description": "The contract the account delegates to, lower-case hex, the zero address to clear"
+        },
+        {
+          "name": "chain_id",
+          "type": "UInt256",
+          "description": "The authorisation\\'s chain id, 0 for any chain"
+        },
+        {
+          "name": "nonce",
+          "type": "UInt64",
+          "description": "The authority nonce the authorisation is valid for"
+        },
+        {
+          "name": "is_clear",
+          "type": "Bool",
+          "description": "The authorisation clears the delegation"
+        },
+        {
+          "name": "transaction_success",
+          "type": "Bool",
+          "description": "The transaction succeeded"
+        }
+      ]
+    },
+    {
       "name": "int_transaction_blob_announcement_hourly",
       "database": "cbt",
       "cbt_table": true,
@@ -34306,6 +37327,117 @@
           "name": "first_sentry_geo_continent_code",
           "type": "LowCardinality(String)",
           "description": "Continent code of the mimicry client that received the first announcement"
+        }
+      ]
+    },
+    {
+      "name": "int_transaction_blob_fee",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "One row per blob transaction with the blob gas price paid, the sender\\'s cap and the EIP-7918 reserve price condition",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime64(3)",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "The transaction index in the block"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction hash"
+        },
+        {
+          "name": "from_address",
+          "type": "String",
+          "description": "The sender"
+        },
+        {
+          "name": "to_address",
+          "type": "String",
+          "description": "The recipient"
+        },
+        {
+          "name": "blob_count",
+          "type": "UInt32",
+          "description": "Blobs the transaction carried"
+        },
+        {
+          "name": "blob_gas_used",
+          "type": "UInt64",
+          "description": "Blob gas the transaction used"
+        },
+        {
+          "name": "blob_gas_price",
+          "type": "UInt64",
+          "description": "Wei per blob gas the receipt charged"
+        },
+        {
+          "name": "max_fee_per_blob_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The sender\\'s cap on the blob gas price, in wei"
+        },
+        {
+          "name": "fee_cap_headroom",
+          "type": "Nullable(Float64)",
+          "description": "max_fee_per_blob_gas / blob_gas_price"
+        },
+        {
+          "name": "blob_fee",
+          "type": "UInt256",
+          "description": "blob_gas_used x blob_gas_price, in wei"
+        },
+        {
+          "name": "execution_fee",
+          "type": "UInt256",
+          "description": "gas_used x effective_gas_price, in wei"
+        },
+        {
+          "name": "base_fee_per_gas",
+          "type": "UInt64",
+          "description": "The block\\'s execution base fee, in wei"
+        },
+        {
+          "name": "blob_fee_below_reserve",
+          "type": "Bool",
+          "description": "2^13 x base_fee_per_gas > 2^17 x blob_gas_price: the blob base fee is below the EIP-7918 reserve price, so the next block\\'s excess blob gas stops falling"
         }
       ]
     },
@@ -34654,6 +37786,82 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "The name of the network"
+        }
+      ]
+    },
+    {
+      "name": "int_transaction_eth_transfer",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "One row per EIP-7708 ETH Transfer log",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime64(3)",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "The transaction index in the block"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction hash"
+        },
+        {
+          "name": "log_index",
+          "type": "UInt32",
+          "description": "The log index in the block"
+        },
+        {
+          "name": "sender",
+          "type": "String",
+          "description": "The address the ETH left, lower-case hex"
+        },
+        {
+          "name": "recipient",
+          "type": "String",
+          "description": "The address the ETH reached, lower-case hex"
+        },
+        {
+          "name": "value",
+          "type": "UInt256",
+          "description": "ETH moved, in wei"
         }
       ]
     },

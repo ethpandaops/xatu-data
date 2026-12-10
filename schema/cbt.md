@@ -18,8 +18,10 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 ## Tables
 
 <!-- schema_toc_start -->
+- [`dim_address_irregular_balance`](#dim_address_irregular_balance)
 - [`dim_asn`](#dim_asn)
 - [`dim_block_blob_submitter`](#dim_block_blob_submitter)
+- [`dim_builder`](#dim_builder)
 - [`dim_client_commit`](#dim_client_commit)
 - [`dim_client_release`](#dim_client_release)
 - [`dim_contract_owner`](#dim_contract_owner)
@@ -32,7 +34,12 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`dim_validator_pubkey`](#dim_validator_pubkey)
 - [`dim_validator_status`](#dim_validator_status)
 - [`dim_xatu_node`](#dim_xatu_node)
-- [`fct_address_eth_balance`](#fct_address_eth_balance)
+- [`fct_account_delegation_by_delegate_daily`](#fct_account_delegation_by_delegate_daily)
+- [`fct_address_call_by_caller_daily`](#fct_address_call_by_caller_daily)
+- [`fct_address_call_daily`](#fct_address_call_daily)
+- [`fct_address_eth_balance_by_key_exposure_daily`](#fct_address_eth_balance_by_key_exposure_daily)
+- [`fct_address_eth_balance_daily`](#fct_address_eth_balance_daily)
+- [`fct_address_key_exposure_transition_daily`](#fct_address_key_exposure_transition_daily)
 - [`fct_attestation_correctness`](#fct_attestation_correctness)
 - [`fct_attestation_correctness_by_validator`](#fct_attestation_correctness_by_validator)
 - [`fct_attestation_correctness_by_validator_canonical`](#fct_attestation_correctness_by_validator_canonical)
@@ -67,7 +74,10 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_attestation_vote_correctness_by_validator_weekly`](#fct_attestation_vote_correctness_by_validator_weekly)
 - [`fct_blob_count_daily`](#fct_blob_count_daily)
 - [`fct_blob_count_hourly`](#fct_blob_count_hourly)
+- [`fct_blob_fee_by_submitter_daily`](#fct_blob_fee_by_submitter_daily)
+- [`fct_blob_fee_daily`](#fct_blob_fee_daily)
 - [`fct_block`](#fct_block)
+- [`fct_block_access_list_daily`](#fct_block_access_list_daily)
 - [`fct_block_blob_count`](#fct_block_blob_count)
 - [`fct_block_blob_count_head`](#fct_block_blob_count_head)
 - [`fct_block_blob_first_seen_by_node`](#fct_block_blob_first_seen_by_node)
@@ -110,6 +120,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_payload_first_seen_by_node`](#fct_block_payload_first_seen_by_node)
 - [`fct_block_payload_ptc_vote`](#fct_block_payload_ptc_vote)
 - [`fct_block_payload_ptc_vote_head`](#fct_block_payload_ptc_vote_head)
+- [`fct_block_payload_settlement`](#fct_block_payload_settlement)
 - [`fct_block_payload_status_daily`](#fct_block_payload_status_daily)
 - [`fct_block_payload_status_hourly`](#fct_block_payload_status_hourly)
 - [`fct_block_proposal_by_client_daily`](#fct_block_proposal_by_client_daily)
@@ -126,6 +137,10 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_proposer_reward`](#fct_block_proposer_reward)
 - [`fct_block_proposer_reward_by_validator_daily`](#fct_block_proposer_reward_by_validator_daily)
 - [`fct_block_proposer_reward_by_validator_weekly`](#fct_block_proposer_reward_by_validator_weekly)
+- [`fct_builder_performance_daily`](#fct_builder_performance_daily)
+- [`fct_builder_registry_daily`](#fct_builder_registry_daily)
+- [`fct_chainlink_price_daily`](#fct_chainlink_price_daily)
+- [`fct_contract_deployment_size_daily`](#fct_contract_deployment_size_daily)
 - [`fct_contract_storage_state_by_address_daily`](#fct_contract_storage_state_by_address_daily)
 - [`fct_contract_storage_state_by_address_hourly`](#fct_contract_storage_state_by_address_hourly)
 - [`fct_contract_storage_state_by_block_daily`](#fct_contract_storage_state_by_block_daily)
@@ -183,6 +198,10 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_engine_new_payload_winrate_daily`](#fct_engine_new_payload_winrate_daily)
 - [`fct_engine_new_payload_winrate_hourly`](#fct_engine_new_payload_winrate_hourly)
 - [`fct_epoch_summary_canonical`](#fct_epoch_summary_canonical)
+- [`fct_eth_transfer_daily`](#fct_eth_transfer_daily)
+- [`fct_execution_block_size_daily`](#fct_execution_block_size_daily)
+- [`fct_execution_gas_dimension_daily`](#fct_execution_gas_dimension_daily)
+- [`fct_execution_gas_dimension_hourly`](#fct_execution_gas_dimension_hourly)
 - [`fct_execution_gas_limit_daily`](#fct_execution_gas_limit_daily)
 - [`fct_execution_gas_limit_hourly`](#fct_execution_gas_limit_hourly)
 - [`fct_execution_gas_limit_signalling_daily`](#fct_execution_gas_limit_signalling_daily)
@@ -286,7 +305,9 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_sync_committee_reward_by_validator_daily`](#fct_sync_committee_reward_by_validator_daily)
 - [`fct_sync_committee_reward_by_validator_weekly`](#fct_sync_committee_reward_by_validator_weekly)
 - [`fct_token_contract_storage_state_by_block_daily`](#fct_token_contract_storage_state_by_block_daily)
+- [`fct_transaction_access_list_daily`](#fct_transaction_access_list_daily)
 - [`fct_transaction_blob_announcement_by_el_client_hourly`](#fct_transaction_blob_announcement_by_el_client_hourly)
+- [`fct_transaction_failure_daily`](#fct_transaction_failure_daily)
 - [`fct_transaction_inclusion`](#fct_transaction_inclusion)
 - [`fct_transaction_inclusion_daily`](#fct_transaction_inclusion_daily)
 - [`fct_transaction_inclusion_hourly`](#fct_transaction_inclusion_hourly)
@@ -294,7 +315,9 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_transaction_mempool_outcome_daily`](#fct_transaction_mempool_outcome_daily)
 - [`fct_transaction_mempool_outcome_hourly`](#fct_transaction_mempool_outcome_hourly)
 - [`fct_transaction_mempool_removal_hourly`](#fct_transaction_mempool_removal_hourly)
+- [`fct_transaction_out_of_gas_by_address_daily`](#fct_transaction_out_of_gas_by_address_daily)
 - [`fct_transaction_replacement`](#fct_transaction_replacement)
+- [`fct_transaction_state_gas_by_address_daily`](#fct_transaction_state_gas_by_address_daily)
 - [`fct_validator_balance`](#fct_validator_balance)
 - [`fct_validator_balance_daily`](#fct_validator_balance_daily)
 - [`fct_validator_balance_hourly`](#fct_validator_balance_hourly)
@@ -317,8 +340,13 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_stake_by_entity_group_daily`](#fct_validator_stake_by_entity_group_daily)
 - [`helper_contract_storage_next_touch_latest_state`](#helper_contract_storage_next_touch_latest_state)
 - [`helper_storage_slot_next_touch_latest_state`](#helper_storage_slot_next_touch_latest_state)
+- [`int_account_delegation`](#int_account_delegation)
+- [`int_address_eth_balance_daily`](#int_address_eth_balance_daily)
 - [`int_address_eth_balance_last_diff`](#int_address_eth_balance_last_diff)
+- [`int_address_eth_balance_seed`](#int_address_eth_balance_seed)
+- [`int_address_eth_reward_by_block`](#int_address_eth_reward_by_block)
 - [`int_address_eth_withdrawal_by_slot`](#int_address_eth_withdrawal_by_slot)
+- [`int_address_first_signed`](#int_address_first_signed)
 - [`int_attestation_attested`](#int_attestation_attested)
 - [`int_attestation_attested_canonical`](#int_attestation_attested_canonical)
 - [`int_attestation_attested_head`](#int_attestation_attested_head)
@@ -326,20 +354,26 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_attestation_first_seen_aggregate`](#int_attestation_first_seen_aggregate)
 - [`int_beacon_committee`](#int_beacon_committee)
 - [`int_beacon_committee_head`](#int_beacon_committee_head)
+- [`int_block_access_list_parallelism`](#int_block_access_list_parallelism)
+- [`int_block_access_list_read_coverage`](#int_block_access_list_read_coverage)
 - [`int_block_blob_count_canonical`](#int_block_blob_count_canonical)
 - [`int_block_call_type_gas`](#int_block_call_type_gas)
 - [`int_block_canonical`](#int_block_canonical)
 - [`int_block_contract_gas`](#int_block_contract_gas)
+- [`int_block_gas_dimension`](#int_block_gas_dimension)
 - [`int_block_graffiti_release`](#int_block_graffiti_release)
 - [`int_block_mev_canonical`](#int_block_mev_canonical)
 - [`int_block_opcode_gas`](#int_block_opcode_gas)
 - [`int_block_opcode_resource_gas`](#int_block_opcode_resource_gas)
 - [`int_block_payload_ptc_vote_canonical`](#int_block_payload_ptc_vote_canonical)
+- [`int_block_precompile_call`](#int_block_precompile_call)
 - [`int_block_proposer_canonical`](#int_block_proposer_canonical)
 - [`int_block_receipt_size`](#int_block_receipt_size)
 - [`int_block_resource_gas`](#int_block_resource_gas)
 - [`int_block_transaction_contract_gas`](#int_block_transaction_contract_gas)
 - [`int_block_transaction_summary`](#int_block_transaction_summary)
+- [`int_chainlink_answer`](#int_chainlink_answer)
+- [`int_chainlink_feed_aggregator`](#int_chainlink_feed_aggregator)
 - [`int_contract_creation`](#int_contract_creation)
 - [`int_contract_selfdestruct`](#int_contract_selfdestruct)
 - [`int_contract_storage_expiry_12m`](#int_contract_storage_expiry_12m)
@@ -367,6 +401,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_engine_new_payload_fastest_execution_by_node_class`](#int_engine_new_payload_fastest_execution_by_node_class)
 - [`int_engine_new_payload_opcode_gram_hourly`](#int_engine_new_payload_opcode_gram_hourly)
 - [`int_execution_block_by_date`](#int_execution_block_by_date)
+- [`int_execution_block_slot`](#int_execution_block_slot)
 - [`int_execution_state_size_by_block`](#int_execution_state_size_by_block)
 - [`int_peer_daily`](#int_peer_daily)
 - [`int_peer_daily_order_by_peer_id`](#int_peer_daily_order_by_peer_id)
@@ -399,10 +434,13 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_storage_slot_state_with_expiry_by_address`](#int_storage_slot_state_with_expiry_by_address)
 - [`int_storage_slot_state_with_expiry_by_block`](#int_storage_slot_state_with_expiry_by_block)
 - [`int_token_contract_storage_state_by_block`](#int_token_contract_storage_state_by_block)
+- [`int_transaction_authorization`](#int_transaction_authorization)
 - [`int_transaction_blob_announcement_hourly`](#int_transaction_blob_announcement_hourly)
+- [`int_transaction_blob_fee`](#int_transaction_blob_fee)
 - [`int_transaction_call_frame`](#int_transaction_call_frame)
 - [`int_transaction_call_frame_opcode_gas`](#int_transaction_call_frame_opcode_gas)
 - [`int_transaction_call_frame_opcode_resource_gas`](#int_transaction_call_frame_opcode_resource_gas)
+- [`int_transaction_eth_transfer`](#int_transaction_eth_transfer)
 - [`int_transaction_mempool_observation_hourly`](#int_transaction_mempool_observation_hourly)
 - [`int_transaction_mempool_removal_hourly`](#int_transaction_mempool_removal_hourly)
 - [`int_transaction_opcode_gas`](#int_transaction_opcode_gas)
@@ -412,6 +450,63 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 <!-- schema_toc_end -->
 
 <!-- schema_start -->
+## dim_address_irregular_balance
+
+Balances the chain set without a transaction, so no balance diff records them
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_address_irregular_balance`
+- **sepolia**: `sepolia.dim_address_irregular_balance`
+- **holesky**: `holesky.dim_address_irregular_balance`
+- **hoodi**: `hoodi.dim_address_irregular_balance`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_address_irregular_balance FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_address_irregular_balance_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **address** | `String` | *Address, lowercase 0x-prefixed* |
+| **block_number** | `UInt32` | *Block that set the balance* |
+| **balance** | `UInt256` | *Balance in wei the block left the address with* |
+| **cause** | `LowCardinality(String)` | *genesis: the genesis allocation. dao_fork: mainnet\'s DAO fork emptied the account* |
+
 ## dim_asn
 
 Autonomous systems our consensus peers were on, residential and hosting, with organisation, provider and network type as of the last day they had peers.
@@ -528,6 +623,65 @@ echo """
 | **address** | `String` | *The blob submitter address* |
 | **versioned_hashes** | `Array(String)` | *The versioned hashes of the blob submitter* |
 | **name** | `Nullable(String)` | *The name of the blob submitter* |
+
+## dim_builder
+
+Gloas (ePBS): builders with the operator they belong to, grouped by execution address and named by the extra_data of the blocks they won
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_builder`
+- **sepolia**: `sepolia.dim_builder`
+- **holesky**: `holesky.dim_builder`
+- **hoodi**: `hoodi.dim_builder`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_builder FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_builder_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **builder_index** | `UInt64` | *The index of the builder in the registry* |
+| **pubkey** | `String` | *The public key of the builder* |
+| **execution_address** | `String` | *The execution address of the builder, which identifies its operator* |
+| **deposit_epoch** | `UInt64` | *The epoch in which the builder was added to the registry, so blocks from an earlier epoch at this index belong to a previous builder* |
+| **label** | `String` | *The latest extra_data of a canonical block the builder won, with any trailing commit hash removed, empty if none was set* |
+| **operator** | `String` | *The operator name: the label of the lowest builder index with a label among builders sharing the execution address, else the execution address* |
 
 ## dim_client_commit
 
@@ -1252,19 +1406,19 @@ echo """
 | **first_seen_date_time** | `DateTime` | *Start of the first hour this name reported a block* |
 | **last_seen_date_time** | `DateTime` | *Start of the latest hour this name reported a block* |
 
-## fct_address_eth_balance
+## fct_account_delegation_by_delegate_daily
 
-Current ETH balance of every address holding at least 10 ETH, recomputed hourly. Addresses that fell below 10 ETH keep a row with their new balance. Misses genesis allocations and pre-merge block rewards for addresses that have not transacted since
+Daily EIP-7702 authorisations signed and delegations taking effect, per delegate contract
 
 ### Availability
-This table has no partitioning.
+Data is partitioned by **toStartOfYear(day_start_date)**.
 
 Available in the following network-specific databases:
 
-- **mainnet**: `mainnet.fct_address_eth_balance`
-- **sepolia**: `sepolia.fct_address_eth_balance`
-- **holesky**: `holesky.fct_address_eth_balance`
-- **hoodi**: `hoodi.fct_address_eth_balance`
+- **mainnet**: `mainnet.fct_account_delegation_by_delegate_daily`
+- **sepolia**: `sepolia.fct_account_delegation_by_delegate_daily`
+- **holesky**: `holesky.fct_account_delegation_by_delegate_daily`
+- **hoodi**: `hoodi.fct_account_delegation_by_delegate_daily`
 
 ### Examples
 
@@ -1277,7 +1431,7 @@ Available in the following network-specific databases:
 docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
     SELECT
         *
-    FROM mainnet.fct_address_eth_balance FINAL
+    FROM mainnet.fct_account_delegation_by_delegate_daily FINAL
     LIMIT 10
     FORMAT Pretty
 """
@@ -1293,7 +1447,7 @@ docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --
 echo """
     SELECT
         *
-    FROM cluster('{refined}', mainnet.fct_address_eth_balance_local) FINAL
+    FROM cluster('{refined}', mainnet.fct_account_delegation_by_delegate_daily_local) FINAL
     LIMIT 3
     FORMAT Pretty
 """ | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
@@ -1304,10 +1458,313 @@ echo """
 | Name | Type | Description |
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
-| **as_of_block_number** | `UInt32` | *Block the balance is as of* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **delegate** | `String` | *The delegate contract, lower-case hex, the zero address for clears* |
+| **authorization_count** | `UInt32` | *Authorisations signed for the delegate* |
+| **authority_count** | `UInt32` | *Distinct accounts that signed for the delegate* |
+| **transaction_count** | `UInt32` | *Type-4 transactions that carried an authorisation for the delegate* |
+| **delegations_added** | `UInt32` | *Accounts whose code now delegates to the contract, by a set or a replace* |
+| **delegations_removed** | `UInt32` | *Accounts that stopped delegating to the contract, by a replace or a clear* |
+| **delegations_cleared** | `UInt32` | *Accounts that stopped delegating to the contract by clearing their delegation* |
+
+## fct_address_call_by_caller_daily
+
+Calls to every address per UTC day, caller and call type, at any depth, from execution traces. Calls into a precompile appear only when a transaction is sent straight to it or a call carries value
+
+### Availability
+Data is partitioned by **toStartOfMonth(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_call_by_caller_daily`
+- **sepolia**: `sepolia.fct_address_call_by_caller_daily`
+- **holesky**: `holesky.fct_address_call_by_caller_daily`
+- **hoodi**: `hoodi.fct_address_call_by_caller_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_call_by_caller_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_call_by_caller_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The UTC day* |
+| **address** | `String` | *The address called, lowercase 0x-prefixed* |
+| **caller_address** | `String` | *The execution context that made the call (the transaction sender for a direct call), lowercase 0x-prefixed* |
+| **call_type** | `LowCardinality(String)` | *CALL, STATICCALL, DELEGATECALL or CALLCODE. A transaction calling the address directly counts as CALL* |
+| **transaction_count** | `UInt32` | *Number of transactions in which the caller called the address this way on the day* |
+| **call_count** | `UInt32` | *Number of such calls on the day* |
+| **last_block_number** | `UInt64` | *The last block of the day with such a call* |
+
+## fct_address_call_daily
+
+Calls to every address per UTC day and call type, at any depth, from execution traces, with an empty call_type row per address and day for all call types together. Calls into a precompile appear only when a transaction is sent straight to it or a call carries value
+
+### Availability
+Data is partitioned by **toStartOfMonth(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_call_daily`
+- **sepolia**: `sepolia.fct_address_call_daily`
+- **holesky**: `holesky.fct_address_call_daily`
+- **hoodi**: `hoodi.fct_address_call_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_call_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_call_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The UTC day* |
+| **address** | `String` | *The address called, lowercase 0x-prefixed* |
+| **call_type** | `LowCardinality(String)` | *CALL, STATICCALL, DELEGATECALL or CALLCODE, or empty for the row that counts every call type together. A transaction calling the address directly counts as CALL* |
+| **transaction_count** | `UInt32` | *Number of transactions that called the address this way on the day, at any depth* |
+| **call_count** | `UInt32` | *Number of calls made to the address this way on the day* |
+| **last_block_number** | `UInt64` | *The last block of the day with such a call* |
+
+## fct_address_eth_balance_by_key_exposure_daily
+
+Addresses holding at least 1 ETH and their combined balance per UTC day, key exposure and balance band
+
+### Availability
+Data is partitioned by **toYYYYMM(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_eth_balance_by_key_exposure_daily`
+- **sepolia**: `sepolia.fct_address_eth_balance_by_key_exposure_daily`
+- **holesky**: `holesky.fct_address_eth_balance_by_key_exposure_daily`
+- **hoodi**: `hoodi.fct_address_eth_balance_by_key_exposure_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_eth_balance_by_key_exposure_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_eth_balance_by_key_exposure_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *UTC day the balances are at the end of* |
+| **key_exposure** | `LowCardinality(String)` | *contract, signed or never_signed, as in fct_address_eth_balance_daily* |
+| **eth_tier** | `UInt32` | *Lower bound of the balance band in ETH: 1, 10, 100, 1000, 10000 or 100000. Each band runs up to the next* |
+| **usd_tier** | `UInt64` | *Lower bound of the balance band in US dollars at the day\'s closing ETH/USD price: 1000000, 10000000, 100000000 or 1000000000, each running up to the next, or 0 below 1000000 or without a price* |
+| **address_count** | `UInt32` | *Addresses in the band* |
+| **balance** | `UInt256` | *Their combined balance in wei* |
+| **eth_usd_price** | `Nullable(Float64)` | *Closing Chainlink ETH/USD price of the day used for usd_tier, null without one* |
+
+## fct_address_eth_balance_daily
+
+End-of-day ETH balance and key exposure of every address holding at least 1 ETH, and of every address that has received a beacon chain withdrawal
+
+### Availability
+Data is partitioned by **toYYYYMM(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_eth_balance_daily`
+- **sepolia**: `sepolia.fct_address_eth_balance_daily`
+- **holesky**: `holesky.fct_address_eth_balance_daily`
+- **hoodi**: `hoodi.fct_address_eth_balance_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_eth_balance_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_eth_balance_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *UTC day the balance is at the end of* |
 | **address** | `String` | *Address, lowercase 0x-prefixed* |
-| **last_diff_block_number** | `UInt32` | *Block of the last transaction that changed the balance, 0 if none* |
-| **balance** | `UInt256` | *Balance in wei, including withdrawals* |
+| **balance** | `UInt256` | *Balance in wei at the end of the day, including withdrawals* |
+| **key_exposure** | `LowCardinality(String)` | *contract: a contract was created at the address. signed: its key has signed a transaction or EIP-7702 authorization, so its public key is on chain. never_signed: neither, so only the hash of its public key is known* |
+| **signed_block_number** | `Nullable(UInt32)` | *Block the address first signed in, null if it has not* |
+| **created_block_number** | `Nullable(UInt32)` | *Block a contract was first created at the address in, null if none was* |
+| **withdrawal_address** | `Bool` | *Whether the address has received a beacon chain withdrawal* |
+
+## fct_address_key_exposure_transition_daily
+
+Addresses that held at least 1 ETH at the end of a UTC day or the day before, by how their key exposure changed over the day
+
+### Availability
+Data is partitioned by **toYYYYMM(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_key_exposure_transition_daily`
+- **sepolia**: `sepolia.fct_address_key_exposure_transition_daily`
+- **holesky**: `holesky.fct_address_key_exposure_transition_daily`
+- **hoodi**: `hoodi.fct_address_key_exposure_transition_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_key_exposure_transition_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_key_exposure_transition_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *UTC day the transition happened over, from the end of the day before to the end of this one* |
+| **from_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day before: contract, signed, never_signed, or below_1_eth when the address held less than 1 ETH* |
+| **to_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day, with the same values* |
+| **eth_tier** | `UInt32` | *Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily* |
+| **address_count** | `UInt32` | *Addresses that made the transition* |
+| **balance_before** | `UInt256` | *Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH* |
+| **balance_after** | `UInt256` | *Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH* |
 
 ## fct_attestation_correctness
 
@@ -3478,6 +3935,135 @@ echo """
 | **lower_band_blob_count** | `Float32` | *Lower Bollinger band (avg - 2*stddev), floored at 0 because a blob count cannot be negative* |
 | **moving_avg_blob_count** | `Float32` | *Moving average blob count (6-hour window)* |
 
+## fct_blob_fee_by_submitter_daily
+
+Daily blob fees per blob submitter
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_blob_fee_by_submitter_daily`
+- **sepolia**: `sepolia.fct_blob_fee_by_submitter_daily`
+- **holesky**: `holesky.fct_blob_fee_by_submitter_daily`
+- **hoodi**: `hoodi.fct_blob_fee_by_submitter_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_blob_fee_by_submitter_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_blob_fee_by_submitter_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **submitter_address** | `String` | *The address that sent the blob transactions, lower-case hex* |
+| **blob_transaction_count** | `UInt32` | *Blob transactions* |
+| **blob_count** | `UInt64` | *Blobs* |
+| **blob_fee** | `UInt256` | *Blob fees paid, in wei* |
+| **execution_fee** | `UInt256` | *Execution fees the blob transactions paid, in wei* |
+| **avg_blob_gas_price** | `UInt64` | *Average blob gas price paid, in wei* |
+| **p50_fee_cap_headroom** | `Nullable(Float64)` | *Median max_fee_per_blob_gas / blob_gas_price* |
+| **min_fee_cap_headroom** | `Nullable(Float64)` | *Lowest max_fee_per_blob_gas / blob_gas_price* |
+
+## fct_blob_fee_daily
+
+Daily blob fees paid, against execution fees, fee-cap headroom and the EIP-7918 reserve price
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_blob_fee_daily`
+- **sepolia**: `sepolia.fct_blob_fee_daily`
+- **holesky**: `holesky.fct_blob_fee_daily`
+- **hoodi**: `hoodi.fct_blob_fee_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_blob_fee_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_blob_fee_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **block_count** | `UInt32` | *Blocks with blob transactions* |
+| **below_reserve_block_count** | `UInt32` | *Blocks with blob transactions whose blob base fee was below the EIP-7918 reserve price* |
+| **blob_transaction_count** | `UInt32` | *Blob transactions* |
+| **blob_count** | `UInt64` | *Blobs* |
+| **sender_count** | `UInt32` | *Distinct blob senders* |
+| **min_blob_gas_price** | `UInt64` | *Lowest blob gas price paid, in wei* |
+| **p50_blob_gas_price** | `UInt64` | *Median blob gas price paid per transaction, in wei* |
+| **p95_blob_gas_price** | `UInt64` | *95th percentile blob gas price paid per transaction, in wei* |
+| **max_blob_gas_price** | `UInt64` | *Highest blob gas price paid, in wei* |
+| **blob_fee** | `UInt256` | *Blob fees paid, in wei* |
+| **execution_fee** | `UInt256` | *Execution fees the blob transactions paid, in wei* |
+| **p50_fee_cap_headroom** | `Nullable(Float64)` | *Median max_fee_per_blob_gas / blob_gas_price* |
+| **p05_fee_cap_headroom** | `Nullable(Float64)` | *5th percentile max_fee_per_blob_gas / blob_gas_price* |
+
 ## fct_block
 
 Block details for the finalized chain including orphaned blocks
@@ -3557,6 +4143,78 @@ echo """
 | **execution_payload_transactions_total_bytes** | `Nullable(UInt32)` | *The transaction total bytes of the execution payload* |
 | **execution_payload_transactions_total_bytes_compressed** | `Nullable(UInt32)` | *The transaction total bytes of the execution payload when compressed using snappy* |
 | **status** | `LowCardinality(String)` | *Can be "canonical" or "orphaned"* |
+
+## fct_block_access_list_daily
+
+Daily EIP-7928 block access list size against its cap, write conflicts and the critical path
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_block_access_list_daily`
+- **sepolia**: `sepolia.fct_block_access_list_daily`
+- **holesky**: `holesky.fct_block_access_list_daily`
+- **hoodi**: `hoodi.fct_block_access_list_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_block_access_list_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_block_access_list_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **block_count** | `UInt32` | *Blocks with a block access list* |
+| **transaction_count** | `UInt64` | *Transactions in those blocks* |
+| **avg_bal_items** | `UInt64` | *Average addresses plus storage keys per BAL* |
+| **p50_bal_items** | `UInt64` | *Median addresses plus storage keys per BAL* |
+| **p95_bal_items** | `UInt64` | *95th percentile of addresses plus storage keys per BAL* |
+| **max_bal_items** | `UInt32` | *Largest BAL in addresses plus storage keys* |
+| **max_bal_item_limit_used** | `Float64` | *Highest share of the gas_limit / 2000 item cap a block used* |
+| **avg_account_count** | `UInt64` | *Average addresses per BAL* |
+| **avg_storage_slot_changed_count** | `UInt64` | *Average changed storage slots per BAL* |
+| **avg_storage_read_count** | `UInt64` | *Average read-only storage slots per BAL* |
+| **avg_independent_transaction_share** | `Float64` | *Average share of transactions with no write-write conflict with an earlier one* |
+| **p50_independent_transaction_share** | `Float64` | *Median share of transactions with no write-write conflict with an earlier one* |
+| **p05_independent_transaction_share** | `Float64` | *5th percentile share of transactions with no write-write conflict with an earlier one* |
+| **p50_cross_sender_independent_transaction_share** | `Float64` | *Median share of transactions with no write-write conflict with an earlier one, own-sender nonce and balance writes left out* |
+| **p50_critical_path_share** | `Float64` | *Median share of block execution gas taken by the largest transaction* |
+| **p95_critical_path_share** | `Float64` | *95th percentile share of block execution gas taken by the largest transaction* |
+| **max_hottest_key_writer_count** | `UInt32` | *Most transactions of one block that wrote the same key* |
+| **max_hottest_storage_key_writer_count** | `UInt32` | *Most transactions of one block that wrote the same storage slot* |
 
 ## fct_block_blob_count
 
@@ -6333,6 +6991,74 @@ echo """
 | **first_seen_slot_start_diff** | `UInt32` | *Time from slot start that the first payload attestation was seen in ms* |
 | **last_seen_slot_start_diff** | `UInt32` | *Time from slot start that the last payload attestation was seen in ms* |
 
+## fct_block_payload_settlement
+
+Gloas (ePBS): per canonical block, whether the winning builder delivered its payload and whether the chain paid its bid
+
+### Availability
+Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_block_payload_settlement`
+- **sepolia**: `sepolia.fct_block_payload_settlement`
+- **holesky**: `holesky.fct_block_payload_settlement`
+- **hoodi**: `hoodi.fct_block_payload_settlement`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_block_payload_settlement FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_block_payload_settlement_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot** | `UInt32` | *The slot number* |
+| **slot_start_date_time** | `DateTime` | *The wall clock time when the slot started* |
+| **epoch** | `UInt32` | *The epoch number* |
+| **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
+| **block_root** | `String` | *The beacon block root* |
+| **builder_index** | `UInt64` | *The winning builder\'s index, 0 for a self-build (see is_self_build)* |
+| **is_self_build** | `Bool` | *The proposer built the payload itself* |
+| **block_hash** | `FixedString(66)` | *The execution block hash the bid committed to* |
+| **fee_recipient** | `String` | *The address the bid pays, lower-case hex* |
+| **value** | `UInt128` | *The bid value in wei* |
+| **execution_payment** | `UInt128` | *The payment the builder promised inside the payload, in wei, which the chain does not enforce* |
+| **payload_delivered** | `Bool` | *The next canonical block builds on this payload* |
+| **payment_status** | `LowCardinality(String)` | *no_payment for a zero bid, paid when a builder withdrawal paid it within 96 slots, otherwise unpaid* |
+| **paid_slot** | `Nullable(UInt32)` | *The slot whose withdrawals paid the bid* |
+| **settlement_delay_slots** | `Nullable(UInt32)` | *Slots from the bid to its payment* |
+
 ## fct_block_payload_status_daily
 
 Gloas (ePBS) daily payload delivery outcomes judged by the PTC, the daily twin of fct_block_payload_status_hourly. A block counts as delivered when a majority of observed PTC votes said the payload was present, absent otherwise
@@ -7290,6 +8016,262 @@ echo """
 | **sync_aggregate** | `UInt64` | *Reward for included sync aggregates in Gwei* |
 | **proposer_slashings** | `UInt64` | *Reward for included proposer slashings in Gwei* |
 | **attester_slashings** | `UInt64` | *Reward for included attester slashings in Gwei* |
+
+## fct_builder_performance_daily
+
+Gloas (ePBS): per day and builder, blocks won, payloads delivered and bids paid
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_builder_performance_daily`
+- **sepolia**: `sepolia.fct_builder_performance_daily`
+- **holesky**: `holesky.fct_builder_performance_daily`
+- **hoodi**: `hoodi.fct_builder_performance_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_builder_performance_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_builder_performance_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **builder_index** | `UInt64` | *The builder\'s index, 0 for self-builds (see is_self_build)* |
+| **is_self_build** | `Bool` | *The row counts self-builds* |
+| **blocks_won** | `UInt32` | *Canonical blocks whose winning bid was the builder\'s* |
+| **delivered_count** | `UInt32` | *Won blocks whose payload became canonical* |
+| **withheld_count** | `UInt32` | *Won blocks whose payload did not become canonical* |
+| **paid_count** | `UInt32` | *Non-zero bids a builder withdrawal paid* |
+| **unpaid_count** | `UInt32` | *Non-zero bids no builder withdrawal paid within 96 slots* |
+| **value** | `UInt128` | *Sum of the won bids, in wei* |
+| **paid_value** | `UInt128` | *Sum of the paid bids, in wei* |
+| **unpaid_value** | `UInt128` | *Sum of the unpaid bids, in wei* |
+| **execution_payment** | `UInt128` | *Sum of the promised in-payload payments, in wei* |
+| **avg_settlement_delay_slots** | `Nullable(Float64)` | *Average slots from bid to payment over the paid bids* |
+| **max_settlement_delay_slots** | `Nullable(UInt32)` | *Longest slots from bid to payment over the paid bids* |
+
+## fct_builder_registry_daily
+
+Gloas (ePBS): daily builder registry, builder deposits and exits, and bids won
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_builder_registry_daily`
+- **sepolia**: `sepolia.fct_builder_registry_daily`
+- **holesky**: `holesky.fct_builder_registry_daily`
+- **hoodi**: `hoodi.fct_builder_registry_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_builder_registry_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_builder_registry_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **snapshot_epoch** | `UInt32` | *The day\'s last builder registry snapshot* |
+| **builder_count** | `UInt32` | *Builders in the registry* |
+| **active_builder_count** | `UInt32` | *Active builders* |
+| **new_builder_count** | `UInt32` | *Builders in the snapshot whose deposit epoch falls in the day* |
+| **total_balance** | `UInt64` | *Builder balances, in Gwei* |
+| **active_balance** | `UInt64` | *Active builder balances, in Gwei* |
+| **deposit_count** | `UInt32` | *EIP-8282 builder deposits, top-ups included, applied by the day\'s blocks* |
+| **deposit_amount** | `UInt64` | *Builder deposit amounts, in Gwei* |
+| **exit_request_count** | `UInt32` | *EIP-8282 builder exit requests applied by the day\'s blocks* |
+| **blocks_won** | `UInt32` | *Canonical blocks won by a builder, self-builds left out* |
+| **winning_builder_count** | `UInt32` | *Distinct builders that won a block* |
+| **won_bid_value** | `UInt128` | *Sum of the winning builder bids, in wei* |
+
+## fct_chainlink_price_daily
+
+Daily open, high, low and close of each configured Chainlink price feed
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_chainlink_price_daily`
+- **sepolia**: `sepolia.fct_chainlink_price_daily`
+- **holesky**: `holesky.fct_chainlink_price_daily`
+- **hoodi**: `hoodi.fct_chainlink_price_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_chainlink_price_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_chainlink_price_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC) of the blocks the answers were published in* |
+| **feed** | `String` | *Feed name, such as ETH/USD* |
+| **open** | `Float64` | *First answer of the day* |
+| **high** | `Float64` | *Highest answer of the day* |
+| **low** | `Float64` | *Lowest answer of the day* |
+| **close** | `Float64` | *Last answer of the day* |
+| **update_count** | `UInt32` | *Answers published during the day* |
+
+## fct_contract_deployment_size_daily
+
+Daily contract deployments by code size, against the EIP-7954 limits
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_contract_deployment_size_daily`
+- **sepolia**: `sepolia.fct_contract_deployment_size_daily`
+- **holesky**: `holesky.fct_contract_deployment_size_daily`
+- **hoodi**: `hoodi.fct_contract_deployment_size_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_contract_deployment_size_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_contract_deployment_size_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **deployment_count** | `UInt32` | *Contracts deployed* |
+| **factory_deployment_count** | `UInt32` | *Contracts deployed by another contract* |
+| **above_24kib_count** | `UInt32` | *Contracts with more than 24,576 code bytes, the limit before EIP-7954* |
+| **above_48kib_initcode_count** | `UInt32` | *Deployments with more than 49,152 initcode bytes, the limit before EIP-7954* |
+| **code_bytes** | `UInt64` | *Code bytes deployed* |
+| **p50_code_bytes** | `UInt64` | *Median code bytes per contract* |
+| **p95_code_bytes** | `UInt64` | *95th percentile code bytes per contract* |
+| **max_code_bytes** | `UInt64` | *Largest contract in code bytes* |
+| **max_init_code_bytes** | `UInt64` | *Largest initcode in bytes* |
 
 ## fct_contract_storage_state_by_address_daily
 
@@ -11052,6 +12034,269 @@ echo """
 | **votes_other** | `UInt32` | *Attestations included on chain that voted for another block* |
 | **participation_rate** | `Nullable(Float64)` | *Share of scheduled attestations included on chain, (votes_head + votes_other) / votes_max from 0 to 1, NULL when none were scheduled* |
 | **participation_bps** | `UInt16` | *participation_rate in basis points from 0 to 10000, rounded down, 0 when none were scheduled. Integer so the API can filter on it* |
+
+## fct_eth_transfer_daily
+
+Daily ETH moved, from the EIP-7708 Transfer logs
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_eth_transfer_daily`
+- **sepolia**: `sepolia.fct_eth_transfer_daily`
+- **holesky**: `holesky.fct_eth_transfer_daily`
+- **hoodi**: `hoodi.fct_eth_transfer_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_eth_transfer_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_eth_transfer_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **transfer_count** | `UInt32` | *EIP-7708 Transfer logs* |
+| **transaction_count** | `UInt32` | *Transactions that moved ETH* |
+| **value** | `UInt256` | *ETH moved, in wei* |
+| **sender_count** | `UInt32` | *Distinct senders* |
+| **recipient_count** | `UInt32` | *Distinct recipients* |
+
+## fct_execution_block_size_daily
+
+Daily RLP size of execution blocks against the EIP-7934 cap
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_block_size_daily`
+- **sepolia**: `sepolia.fct_execution_block_size_daily`
+- **holesky**: `holesky.fct_execution_block_size_daily`
+- **hoodi**: `hoodi.fct_execution_block_size_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_block_size_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_block_size_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **block_count** | `UInt32` | *Blocks with a size* |
+| **total_size** | `UInt64` | *Bytes across the blocks* |
+| **avg_size** | `UInt64` | *Average block size in bytes* |
+| **p50_size** | `UInt64` | *Median block size in bytes* |
+| **p95_size** | `UInt64` | *95th percentile block size in bytes* |
+| **max_size** | `UInt64` | *Largest block in bytes* |
+| **max_size_cap_share** | `Float64` | *Largest block / 8,388,608, the EIP-7934 MAX_RLP_BLOCK_SIZE* |
+| **bytes_per_mgas** | `Float64` | *Bytes per million gas used* |
+
+## fct_execution_gas_dimension_daily
+
+Daily EIP-8037 execution and state gas against the gas target, and the state growth paid for against the 120 GiB a year target
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_gas_dimension_daily`
+- **sepolia**: `sepolia.fct_execution_gas_dimension_daily`
+- **holesky**: `holesky.fct_execution_gas_dimension_daily`
+- **hoodi**: `hoodi.fct_execution_gas_dimension_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_gas_dimension_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_gas_dimension_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **block_count** | `UInt32` | *Blocks in the period* |
+| **no_split_block_count** | `UInt32` | *Blocks whose transactions reported no EIP-8037 gas split. When it equals block_count, the utilisation and state figures are 0 for want of data, not measured zeros* |
+| **state_bottleneck_block_count** | `UInt32` | *Blocks whose state gas exceeded their execution gas, so state set gas_used and the base fee* |
+| **incomplete_split_block_count** | `UInt32` | *Blocks where some transactions had no gas split, so their sums are short* |
+| **unreconciled_block_count** | `UInt32` | *Blocks with a complete split whose gas_used is not max(execution gas, state gas)* |
+| **avg_gas_limit** | `UInt64` | *Average block gas limit* |
+| **gas_used** | `UInt64` | *Sum of the blocks\' gas_used, max(execution gas, state gas) per block once split* |
+| **execution_gas_used** | `UInt64` | *Sum of the execution dimension over the blocks, before refunds* |
+| **state_gas_used** | `UInt64` | *Sum of the state dimension over the blocks* |
+| **avg_execution_target_utilisation** | `Float64` | *Average of execution gas / (gas_limit / 2) per block, 1 being at the gas target* |
+| **p50_execution_target_utilisation** | `Float64` | *Median of execution gas / (gas_limit / 2) per block* |
+| **p95_execution_target_utilisation** | `Float64` | *95th percentile of execution gas / (gas_limit / 2) per block* |
+| **avg_state_target_utilisation** | `Float64` | *Average of state gas / (gas_limit / 2) per block, 1 being at the gas target* |
+| **p50_state_target_utilisation** | `Float64` | *Median of state gas / (gas_limit / 2) per block* |
+| **p95_state_target_utilisation** | `Float64` | *95th percentile of state gas / (gas_limit / 2) per block* |
+| **state_bytes** | `UInt64` | *New state bytes the split blocks paid for: state gas / 1530, the EIP-8037 cost per state byte* |
+| **annualised_state_bytes** | `UInt64` | *Average state bytes of a split block x the day\'s blocks x a year over the day\'s elapsed time: the yearly state growth at the split blocks\' rate. EIP-8037 derived its cost per state byte for 120 GiB a year* |
+
+## fct_execution_gas_dimension_hourly
+
+Hourly EIP-8037 execution and state gas against the gas target, and the state bytes paid for
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_gas_dimension_hourly`
+- **sepolia**: `sepolia.fct_execution_gas_dimension_hourly`
+- **holesky**: `holesky.fct_execution_gas_dimension_hourly`
+- **hoodi**: `hoodi.fct_execution_gas_dimension_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_gas_dimension_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_gas_dimension_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *The hour (UTC)* |
+| **block_count** | `UInt32` | *Blocks in the period* |
+| **no_split_block_count** | `UInt32` | *Blocks whose transactions reported no EIP-8037 gas split. When it equals block_count, the utilisation and state figures are 0 for want of data, not measured zeros* |
+| **state_bottleneck_block_count** | `UInt32` | *Blocks whose state gas exceeded their execution gas, so state set gas_used and the base fee* |
+| **incomplete_split_block_count** | `UInt32` | *Blocks where some transactions had no gas split, so their sums are short* |
+| **unreconciled_block_count** | `UInt32` | *Blocks with a complete split whose gas_used is not max(execution gas, state gas)* |
+| **avg_gas_limit** | `UInt64` | *Average block gas limit* |
+| **gas_used** | `UInt64` | *Sum of the blocks\' gas_used, max(execution gas, state gas) per block once split* |
+| **execution_gas_used** | `UInt64` | *Sum of the execution dimension over the blocks, before refunds* |
+| **state_gas_used** | `UInt64` | *Sum of the state dimension over the blocks* |
+| **avg_execution_target_utilisation** | `Float64` | *Average of execution gas / (gas_limit / 2) per block, 1 being at the gas target* |
+| **p50_execution_target_utilisation** | `Float64` | *Median of execution gas / (gas_limit / 2) per block* |
+| **p95_execution_target_utilisation** | `Float64` | *95th percentile of execution gas / (gas_limit / 2) per block* |
+| **avg_state_target_utilisation** | `Float64` | *Average of state gas / (gas_limit / 2) per block, 1 being at the gas target* |
+| **p50_state_target_utilisation** | `Float64` | *Median of state gas / (gas_limit / 2) per block* |
+| **p95_state_target_utilisation** | `Float64` | *95th percentile of state gas / (gas_limit / 2) per block* |
+| **state_bytes** | `UInt64` | *New state bytes the split blocks paid for: state gas / 1530, the EIP-8037 cost per state byte* |
+| **annualised_state_bytes** | `UInt64` | *Average state bytes of a split block x the hour\'s blocks x a year over the hour\'s elapsed time: the yearly state growth at the split blocks\' rate* |
 
 ## fct_execution_gas_limit_daily
 
@@ -17528,6 +18773,70 @@ echo """
 | **token_standard** | `LowCardinality(String)` | *Token standard: erc20 or erc721* |
 | **active_slots** | `Int64` | *Cumulative active storage slots owned by contracts of this standard at end of day* |
 
+## fct_transaction_access_list_daily
+
+Daily EIP-2930 access list use and the EIP-7981 data charge on it
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_transaction_access_list_daily`
+- **sepolia**: `sepolia.fct_transaction_access_list_daily`
+- **holesky**: `holesky.fct_transaction_access_list_daily`
+- **hoodi**: `hoodi.fct_transaction_access_list_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_transaction_access_list_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_transaction_access_list_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **typed_transaction_count** | `UInt32` | *Transactions of type 1 and above with an access list count* |
+| **access_list_transaction_count** | `UInt32` | *Transactions with a non-empty access list* |
+| **address_count** | `UInt64` | *Addresses across the access lists* |
+| **storage_key_count** | `UInt64` | *Storage keys across the access lists* |
+| **p50_storage_key_count** | `UInt32` | *Median storage keys per non-empty access list* |
+| **p95_storage_key_count** | `UInt32` | *95th percentile storage keys per non-empty access list* |
+| **max_storage_key_count** | `UInt32` | *Most storage keys in one access list* |
+| **eip2930_gas** | `UInt64` | *2,400 per address plus 1,900 per key, the EIP-2930 warming charge* |
+| **eip7981_data_gas** | `UInt64` | *1,280 per address plus 2,048 per key, the EIP-7981 data charge* |
+| **access_list_transaction_gas_used** | `UInt64` | *Gas the transactions with an access list used* |
+
 ## fct_transaction_blob_announcement_by_el_client_hourly
 
 Hourly blob transaction announcements received by mimicry clients, per announcing peer execution client
@@ -17586,6 +18895,68 @@ echo """
 | **hash_count** | `UInt64` | *Distinct blob transaction hashes announced by peers running this client* |
 | **unique_sentries** | `UInt64` | *Distinct mimicry clients that received announcements from this client* |
 | **first_announcer_hash_count** | `UInt64` | *Blob transaction hashes whose earliest announcement this hour came from a peer running this client* |
+
+## fct_transaction_failure_daily
+
+Daily failed and out-of-gas transactions across the network, with the 21,000-gas transfers
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_transaction_failure_daily`
+- **sepolia**: `sepolia.fct_transaction_failure_daily`
+- **holesky**: `holesky.fct_transaction_failure_daily`
+- **hoodi**: `hoodi.fct_transaction_failure_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_transaction_failure_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_transaction_failure_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **transaction_count** | `UInt64` | *Canonical transactions* |
+| **failed_count** | `UInt64` | *Failed transactions* |
+| **out_of_gas_count** | `UInt64` | *Failed transactions that used at least 98% of the gas they could spend, as in fct_transaction_out_of_gas_by_address_daily* |
+| **gas_limit_21000_count** | `UInt64` | *Transactions with a gas limit of exactly 21,000* |
+| **gas_limit_21000_failed_count** | `UInt64` | *Transactions with a gas limit of exactly 21,000 that failed* |
+| **failed_rate** | `Float64` | *failed_count / transaction_count* |
+| **out_of_gas_rate** | `Float64` | *out_of_gas_count / transaction_count* |
+| **gas_limit_21000_failed_rate** | `Float64` | *gas_limit_21000_failed_count / gas_limit_21000_count* |
 
 ## fct_transaction_inclusion
 
@@ -18099,6 +19470,68 @@ echo """
 | **replacement_tip_cap_ratio_p50** | `Nullable(Float64)` | *Median replacing tip cap divided by the replaced tip cap, over replaced hashes with a non-zero tip cap* |
 | **replacement_fee_cap_ratio_p50** | `Nullable(Float64)` | *Median replacing max fee cap divided by the replaced max fee cap, over replaced hashes with a non-zero fee cap* |
 
+## fct_transaction_out_of_gas_by_address_daily
+
+Daily failed and out-of-gas transactions per recipient address, for addresses with a failed transaction that day
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_transaction_out_of_gas_by_address_daily`
+- **sepolia**: `sepolia.fct_transaction_out_of_gas_by_address_daily`
+- **holesky**: `holesky.fct_transaction_out_of_gas_by_address_daily`
+- **hoodi**: `hoodi.fct_transaction_out_of_gas_by_address_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_transaction_out_of_gas_by_address_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_transaction_out_of_gas_by_address_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **to_address** | `String` | *The transaction recipient, lower-case hex, empty for a contract creation* |
+| **transaction_count** | `UInt32` | *Transactions sent to the address* |
+| **failed_count** | `UInt32` | *Transactions sent to the address that failed* |
+| **out_of_gas_count** | `UInt32` | *Failed transactions that used at least 98% of their gas limit* |
+| **sender_count** | `UInt32` | *Distinct senders* |
+| **out_of_gas_sender_count** | `UInt32` | *Distinct senders of out-of-gas transactions* |
+| **gas_limit_21000_count** | `UInt32` | *Transactions with a gas limit of exactly 21,000* |
+| **gas_limit_21000_failed_count** | `UInt32` | *Transactions with a gas limit of exactly 21,000 that failed* |
+
 ## fct_transaction_replacement
 
 One row per publicly observed attempt in nonce groups with at least two attempts, emitted when the group resolves. A nonce group is all transactions sharing a from address and nonce whose first sightings fall within 7 days of the group anchor
@@ -18173,6 +19606,67 @@ echo """
 | **winner_hash** | `Nullable(FixedString(66))` | *The hash of the included attempt, null when the group resolved unincluded* |
 | **resolution_date_time** | `DateTime64(3)` | *When the group resolved: the winner inclusion slot start, or the group anchor plus 7 days when unincluded* |
 | **observed_after_resolution** | `Bool` | *Whether this attempt was first sighted after the group had already resolved* |
+
+## fct_transaction_state_gas_by_address_daily
+
+Daily EIP-8037 state gas per recipient address
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_transaction_state_gas_by_address_daily`
+- **sepolia**: `sepolia.fct_transaction_state_gas_by_address_daily`
+- **holesky**: `holesky.fct_transaction_state_gas_by_address_daily`
+- **hoodi**: `hoodi.fct_transaction_state_gas_by_address_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_transaction_state_gas_by_address_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_transaction_state_gas_by_address_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **to_address** | `String` | *The transaction recipient, lower-case hex, empty for a contract creation* |
+| **transaction_count** | `UInt32` | *Transactions to the address that used state gas* |
+| **sender_count** | `UInt32` | *Distinct senders of those transactions* |
+| **state_gas_used** | `UInt64` | *State gas the transactions used* |
+| **state_bytes** | `UInt64` | *New state bytes paid for: state gas / 1530* |
+| **execution_gas_used** | `UInt64` | *Execution gas the same transactions used, before refunds* |
+| **plain_transfer_count** | `UInt32` | *Transactions without calldata, type 4 left out, that used state gas: value transfers that created the recipient\'s account* |
 
 ## fct_validator_balance
 
@@ -19549,6 +21043,122 @@ echo """
 | **block_number** | `UInt32` | *The block number of the latest touch for this slot* |
 | **next_touch_block** | `Nullable(UInt32)` | *The next block where this slot was touched (NULL if no subsequent touch yet)* |
 
+## int_account_delegation
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_account_delegation
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_account_delegation
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## int_address_eth_balance_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_address_eth_balance_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_address_eth_balance_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
 ## int_address_eth_balance_last_diff
 
 ETH balance of every address after the last transaction that changed it. Excludes withdrawals, genesis allocations, pre-merge block rewards and the DAO fork
@@ -19607,6 +21217,120 @@ echo """
 | **transaction_index** | `UInt32` | *Position of that transaction in the block* |
 | **balance** | `UInt256` | *Balance in wei after that transaction* |
 
+## int_address_eth_balance_seed
+
+Addresses that could have held at least 1 ETH or received a withdrawal by the end of the first day fct_address_eth_balance_daily wrote, gathered once so that day reads them once
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_address_eth_balance_seed`
+- **sepolia**: `sepolia.int_address_eth_balance_seed`
+- **holesky**: `holesky.int_address_eth_balance_seed`
+- **hoodi**: `hoodi.int_address_eth_balance_seed`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_address_eth_balance_seed FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_address_eth_balance_seed_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *First day fct_address_eth_balance_daily wrote, which it computed these addresses\' balances for from scratch* |
+| **address** | `String` | *Address, lowercase 0x-prefixed* |
+| **withdrawal_address** | `Bool` | *Whether the address had received a beacon chain withdrawal by the end of the day* |
+
+## int_address_eth_reward_by_block
+
+ETH credited to each address by proof-of-work block and uncle rewards, per block. Rewards change balances without a transaction
+
+### Availability
+Data is partitioned by **intDiv(block_number, 5000000)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_address_eth_reward_by_block`
+- **sepolia**: `sepolia.int_address_eth_reward_by_block`
+- **holesky**: `holesky.int_address_eth_reward_by_block`
+- **hoodi**: `hoodi.int_address_eth_reward_by_block`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_address_eth_reward_by_block FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_address_eth_reward_by_block_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt32` | *Proof-of-work block that paid the reward* |
+| **block_date_time** | `DateTime` | *Timestamp of that block* |
+| **address** | `String` | *Address credited, lowercase 0x-prefixed* |
+| **reward_count** | `UInt32` | *Number of block and uncle rewards to the address in the block* |
+| **amount** | `UInt256` | *ETH credited in wei* |
+
 ## int_address_eth_withdrawal_by_slot
 
 ETH credited to each address by beacon withdrawals, per slot
@@ -19664,6 +21388,64 @@ echo """
 | **address** | `String` | *Withdrawal address, lowercase 0x-prefixed* |
 | **withdrawal_count** | `UInt32` | *Number of withdrawals to the address in the slot* |
 | **amount** | `UInt256` | *ETH credited in wei* |
+
+## int_address_first_signed
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_address_first_signed
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_address_first_signed
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## int_attestation_attested
 
@@ -20130,6 +21912,143 @@ echo """
 | **committee_index** | `LowCardinality(String)` | *The committee index in the beacon API committee payload* |
 | **validators** | `Array(UInt32)` | *The validator indices in the beacon API committee payload* |
 
+## int_block_access_list_parallelism
+
+Per-block EIP-7928 block access list size against its cap, write conflicts between transactions and the critical path
+
+### Availability
+Data is partitioned by **intDiv(block_number, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_block_access_list_parallelism`
+- **sepolia**: `sepolia.int_block_access_list_parallelism`
+- **holesky**: `holesky.int_block_access_list_parallelism`
+- **hoodi**: `hoodi.int_block_access_list_parallelism`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_block_access_list_parallelism FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_block_access_list_parallelism_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_date_time** | `DateTime64(3)` | *The block timestamp* |
+| **gas_limit** | `UInt64` | *The block gas limit* |
+| **gas_used** | `UInt64` | *The block gas used* |
+| **transaction_count** | `UInt32` | *Transactions in the block* |
+| **account_count** | `UInt32` | *Distinct addresses in the BAL, changed or only touched* |
+| **storage_slot_changed_count** | `UInt32` | *Distinct storage slots the BAL records a change for* |
+| **storage_read_count** | `UInt32` | *Storage slots the BAL records as only read* |
+| **storage_change_count** | `UInt32` | *Storage change records, one per slot and block access index* |
+| **balance_change_count** | `UInt32` | *Balance change records* |
+| **nonce_change_count** | `UInt32` | *Nonce change records* |
+| **code_change_count** | `UInt32` | *Code change records* |
+| **bal_items** | `UInt32` | *Addresses plus storage keys, the quantity EIP-7928 caps at gas_limit / 2000* |
+| **bal_item_limit** | `UInt64` | *gas_limit / 2000, the EIP-7928 cap on bal_items* |
+| **bal_item_limit_used** | `Float64` | *bal_items / bal_item_limit* |
+| **dependent_transaction_count** | `UInt32` | *Transactions that write a key an earlier transaction of the block wrote, the coinbase balance left out* |
+| **independent_transaction_share** | `Float64` | *Share of transactions with no write-write conflict with an earlier one, an upper bound because BAL reads are not tied to a transaction* |
+| **cross_sender_dependent_transaction_count** | `UInt32` | *Dependent transactions, leaving out each transaction\'s writes to its own sender\'s nonce and balance* |
+| **cross_sender_independent_transaction_share** | `Float64` | *Share of transactions with no write-write conflict with an earlier one, own-sender nonce and balance writes left out* |
+| **hottest_key_writer_count** | `UInt32` | *Most transactions that wrote the same key* |
+| **hottest_storage_key_writer_count** | `UInt32` | *Most transactions that wrote the same storage slot* |
+| **max_transaction_gas_used** | `UInt64` | *Execution gas, before refunds, the largest transaction used, its receipt gas when its trace reported no EIP-8037 split* |
+| **critical_path_share** | `Float64` | *Largest transaction\'s share of the transactions\' execution gas, so 1 / critical_path_share caps parallel speedup* |
+
+## int_block_access_list_read_coverage
+
+Per-block EIP-7928 storage reads declared in the block access list against the slots the transactions touched
+
+### Availability
+Data is partitioned by **intDiv(block_number, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_block_access_list_read_coverage`
+- **sepolia**: `sepolia.int_block_access_list_read_coverage`
+- **holesky**: `holesky.int_block_access_list_read_coverage`
+- **hoodi**: `hoodi.int_block_access_list_read_coverage`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_block_access_list_read_coverage FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_block_access_list_read_coverage_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **bal_storage_read_count** | `UInt32` | *Storage reads the block access list declares* |
+| **traced_read_count** | `UInt32` | *Declared reads the prestate tracer lists for the block* |
+| **system_contract_read_count** | `UInt32` | *Untraced declared reads of the EIP-2935, EIP-4788, EIP-7002, EIP-7251 and EIP-8282 system contracts* |
+| **created_account_read_count** | `UInt32` | *Untraced declared reads of an account that got code in the block* |
+| **untraced_account_read_count** | `UInt32` | *Declared reads of an account the tracer lists no slot of* |
+| **unmatched_read_count** | `UInt32` | *Declared reads of an account the tracer lists, at a slot it does not, the candidates for reads nothing performed* |
+| **unmatched_read_addresses** | `Array(String)` | *Up to 20 addresses with unmatched reads, sorted* |
+
 ## int_block_blob_count_canonical
 
 Blob count of every canonical block that carries blobs, from its execution payload blob gas (blob gas used over 131072) before Gloas, from the blob KZG commitments in its execution payload bid from Gloas, and from its blob sidecars only when neither is available
@@ -20383,6 +22302,76 @@ echo """
 | **first_transaction_hash** | `FixedString(66)` | *The first transaction in the block that called the contract* |
 | **call_count** | `UInt32` | *Number of call frames that targeted the contract in the block* |
 | **gas** | `UInt64` | *Gas used by those frames themselves, excluding their child frames* |
+
+## int_block_gas_dimension
+
+Per-block EIP-8037 split of gas into the execution and the state dimension, from canonical_execution_transaction_gas
+
+### Availability
+Data is partitioned by **intDiv(block_number, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_block_gas_dimension`
+- **sepolia**: `sepolia.int_block_gas_dimension`
+- **holesky**: `holesky.int_block_gas_dimension`
+- **hoodi**: `hoodi.int_block_gas_dimension`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_block_gas_dimension FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_block_gas_dimension_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_date_time** | `DateTime64(3)` | *The block timestamp* |
+| **gas_limit** | `UInt64` | *The block gas limit* |
+| **gas_used** | `UInt64` | *The block header gas_used, max(execution gas, state gas) after EIP-8037* |
+| **transaction_count** | `UInt32` | *Transactions with a row in canonical_execution_transaction_gas* |
+| **split_transaction_count** | `UInt32` | *Transactions that reported both EIP-8037 dimensions* |
+| **execution_gas_used** | `UInt64` | *Sum of the transactions\' execution dimension, before refunds* |
+| **state_gas_used** | `UInt64` | *Sum of the transactions\' state dimension, net of state refunds* |
+| **execution_gas_refund** | `UInt64` | *Sum of the transactions\' execution gas refunds* |
+| **receipt_gas_used** | `UInt64` | *Sum of the gas the receipts charged, which is neither dimension* |
+| **max_transaction_state_gas_used** | `UInt64` | *Largest state dimension of one transaction* |
+| **bottleneck** | `LowCardinality(String)` | *The dimension that set gas_used: execution or state, none when no transaction reported a split* |
+| **split_complete** | `Bool` | *Every transaction of the block reported both dimensions* |
+| **header_reconciles** | `Bool` | *The split is complete and gas_used = max(execution gas, state gas)* |
+| **execution_target_utilisation** | `Float64` | *Execution gas / (gas_limit / 2), 1 being at the gas target* |
+| **state_target_utilisation** | `Float64` | *State gas / (gas_limit / 2), 1 being at the gas target* |
+| **state_bytes** | `UInt64` | *New state bytes the block paid for: state gas / 1530, the EIP-8037 cost per state byte* |
 
 ## int_block_graffiti_release
 
@@ -20711,6 +22700,67 @@ echo """
 | **payload_present_votes** | `UInt32` | *PTC validators attesting the payload was present* |
 | **blob_data_available_votes** | `UInt32` | *PTC validators attesting blob data was available* |
 
+## int_block_precompile_call
+
+Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero
+
+### Availability
+Data is partitioned by **intDiv(block_number, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_block_precompile_call`
+- **sepolia**: `sepolia.int_block_precompile_call`
+- **holesky**: `holesky.int_block_precompile_call`
+- **hoodi**: `hoodi.int_block_precompile_call`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_block_precompile_call FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_block_precompile_call_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **precompile_address** | `LowCardinality(String)` | *The precompile called, lowercase 0x-prefixed* |
+| **caller_address** | `String` | *The execution context that made the call: the first frame up the call tree not entered by DELEGATECALL or CALLCODE. Empty for calls made by the constructor of a contract-creation transaction that failed* |
+| **code_address** | `String` | *The contract whose code made the call, the target of the calling frame. Differs from caller_address under DELEGATECALL. For an EIP-7702 account it is the account, not its delegate. Empty for calls made by the constructor of a contract-creation transaction that failed* |
+| **call_count** | `UInt32` | *Number of calls in the block, failed calls included* |
+| **transaction_count** | `UInt32` | *Number of transactions in the block that made those calls* |
+| **first_transaction_hash** | `FixedString(66)` | *The first transaction in the block that made such a call* |
+| **gas** | `UInt64` | *Gas used by the precompile in those calls* |
+
 ## int_block_proposer_canonical
 
 Block proposers for the finalized chain
@@ -21021,6 +23071,125 @@ echo """
 | **has_errors** | `Bool` | *Whether the root frame had an opcode that resulted in an error* |
 | **root_call_type** | `LowCardinality(String)` | *How the transaction started: CALL, CREATE, or the root frame call type* |
 | **target_address** | `Nullable(String)` | *The address the transaction called (hex encoded with 0x prefix), null for contract creation* |
+
+## int_chainlink_answer
+
+Every answer a Chainlink aggregator published, from its AnswerUpdated events
+
+### Availability
+Data is partitioned by **intDiv(block_number, 5000000)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_chainlink_answer`
+- **sepolia**: `sepolia.int_chainlink_answer`
+- **holesky**: `holesky.int_chainlink_answer`
+- **hoodi**: `hoodi.int_chainlink_answer`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_chainlink_answer FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_chainlink_answer_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **aggregator** | `String` | *Aggregator that published the answer, lowercase 0x-prefixed* |
+| **block_number** | `UInt32` | *Block of the AnswerUpdated event* |
+| **transaction_index** | `UInt32` | *Position of its transaction in the block* |
+| **log_index** | `UInt32` | *Position of the event in the block* |
+| **round_id** | `UInt64` | *Aggregator round of the answer* |
+| **answer** | `Int256` | *Answer as published, scaled by the feed decimals* |
+| **updated_at** | `DateTime` | *Time the aggregator reports for the answer* |
+
+## int_chainlink_feed_aggregator
+
+The aggregator behind each configured Chainlink feed proxy, and the block it took over
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_chainlink_feed_aggregator`
+- **sepolia**: `sepolia.int_chainlink_feed_aggregator`
+- **holesky**: `holesky.int_chainlink_feed_aggregator`
+- **hoodi**: `hoodi.int_chainlink_feed_aggregator`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_chainlink_feed_aggregator FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_chainlink_feed_aggregator_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **proxy** | `String` | *Proxy address of the feed, lowercase 0x-prefixed* |
+| **block_number** | `UInt32` | *Block in which the aggregator took over* |
+| **transaction_index** | `UInt32` | *Position of that transaction in the block* |
+| **internal_index** | `UInt32` | *Position of the storage write within the transaction* |
+| **aggregator** | `String` | *Aggregator behind the proxy from this block, lowercase 0x-prefixed* |
+| **phase_id** | `UInt16` | *Phase the proxy numbers this aggregator by* |
 
 ## int_contract_creation
 
@@ -22736,6 +24905,63 @@ echo """
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **block_date_time** | `DateTime64(3)` | *The block timestamp* |
 | **block_number** | `UInt64` | *The block number* |
+
+## int_execution_block_slot
+
+Execution block to beacon slot, from the EIP-7843 slot_number header field
+
+### Availability
+Data is partitioned by **intDiv(slot, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_execution_block_slot`
+- **sepolia**: `sepolia.int_execution_block_slot`
+- **holesky**: `holesky.int_execution_block_slot`
+- **hoodi**: `hoodi.int_execution_block_slot`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_execution_block_slot FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_execution_block_slot_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_hash** | `FixedString(66)` | *The execution block hash* |
+| **block_date_time** | `DateTime64(3)` | *The block timestamp* |
+| **slot** | `UInt64` | *The beacon slot from the block header* |
 
 ## int_execution_state_size_by_block
 
@@ -24675,6 +26901,69 @@ echo """
 | **slots_delta** | `Int32` | *Change in active slots owned by contracts of this standard at this block* |
 | **active_slots** | `Int64` | *Cumulative active storage slots owned by contracts of this standard at this block* |
 
+## int_transaction_authorization
+
+One row per EIP-7702 authorisation signed into a type-4 transaction
+
+### Availability
+Data is partitioned by **intDiv(block_number, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_transaction_authorization`
+- **sepolia**: `sepolia.int_transaction_authorization`
+- **holesky**: `holesky.int_transaction_authorization`
+- **hoodi**: `hoodi.int_transaction_authorization`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_transaction_authorization FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_transaction_authorization_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **transaction_index** | `UInt32` | *The transaction index in the block* |
+| **transaction_hash** | `FixedString(66)` | *The transaction hash* |
+| **authorization_index** | `UInt32` | *The authorisation\'s position in the transaction\'s list* |
+| **authority** | `String` | *The account the authorisation delegates, lower-case hex* |
+| **delegate** | `String` | *The contract the account delegates to, lower-case hex, the zero address to clear* |
+| **chain_id** | `UInt256` | *The authorisation\'s chain id, 0 for any chain* |
+| **nonce** | `UInt64` | *The authority nonce the authorisation is valid for* |
+| **is_clear** | `Bool` | *The authorisation clears the delegation* |
+| **transaction_success** | `Bool` | *The transaction succeeded* |
+
 ## int_transaction_blob_announcement_hourly
 
 One row per blob transaction hash per hour in which mimicry clients received an announcement of it from an execution layer peer
@@ -24741,6 +27030,64 @@ echo """
 | **first_sentry_geo_city** | `LowCardinality(String)` | *City of the mimicry client that received the first announcement* |
 | **first_sentry_geo_country_code** | `LowCardinality(String)` | *Country code of the mimicry client that received the first announcement* |
 | **first_sentry_geo_continent_code** | `LowCardinality(String)` | *Continent code of the mimicry client that received the first announcement* |
+
+## int_transaction_blob_fee
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_transaction_blob_fee
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_transaction_blob_fee
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## int_transaction_call_frame
 
@@ -24948,6 +27295,67 @@ echo """
 | **gas_bloom_topics** | `UInt64` | *Gas attributed to bloom filter topic indexing* |
 | **gas_block_size** | `UInt64` | *Gas attributed to block size (always 0 at opcode level)* |
 | **meta_network_name** | `LowCardinality(String)` | *The name of the network* |
+
+## int_transaction_eth_transfer
+
+One row per EIP-7708 ETH Transfer log
+
+### Availability
+Data is partitioned by **intDiv(block_number, 201600)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_transaction_eth_transfer`
+- **sepolia**: `sepolia.int_transaction_eth_transfer`
+- **holesky**: `holesky.int_transaction_eth_transfer`
+- **hoodi**: `hoodi.int_transaction_eth_transfer`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_transaction_eth_transfer FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_transaction_eth_transfer_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_date_time** | `DateTime64(3)` | *The block timestamp* |
+| **transaction_index** | `UInt32` | *The transaction index in the block* |
+| **transaction_hash** | `FixedString(66)` | *The transaction hash* |
+| **log_index** | `UInt32` | *The log index in the block* |
+| **sender** | `String` | *The address the ETH left, lower-case hex* |
+| **recipient** | `String` | *The address the ETH reached, lower-case hex* |
+| **value** | `UInt256` | *ETH moved, in wei* |
 
 ## int_transaction_mempool_observation_hourly
 
