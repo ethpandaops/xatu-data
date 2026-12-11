@@ -28,7 +28,7 @@ CREATE TABLE holesky.fct_transaction_mempool_outcome_7d_local
     `included_block_root` Nullable(FixedString(66)) COMMENT 'The beacon block root of the including block, when outcome is included' CODEC(ZSTD(1)),
     `included_position` Nullable(UInt32) COMMENT 'The position of the transaction in the execution payload, when outcome is included' CODEC(ZSTD(1)),
     `wait_ms` Nullable(Int64) COMMENT 'Milliseconds from first sighting to the inclusion slot start, when outcome is included. Negative when the transaction was first sighted after its inclusion slot started' CODEC(ZSTD(1)),
-    `included_via_known_relay` Nullable(Bool) COMMENT 'Whether the including block matched a known relay payload-delivered record, when outcome is included. False is not proof the block was locally built' CODEC(ZSTD(1)),
+    `included_via_known_relay` Nullable(Bool) COMMENT 'Whether an external builder built the including block, when outcome is included: a known MEV-Boost relay delivered it before Gloas, and a builder bid won its slot from Gloas on (ePBS). Before Gloas, false is not proof the block was locally built. From Gloas on, false means the proposer built it' CODEC(ZSTD(1)),
     `winner_hash` Nullable(FixedString(66)) COMMENT 'The hash of the transaction that consumed the nonce, when outcome is nonce_consumed' CODEC(ZSTD(1)),
     `winner_slot_start_date_time` Nullable(DateTime) COMMENT 'The wall clock time when the winner inclusion slot started, when outcome is nonce_consumed' CODEC(ZSTD(1)),
     `observed_after_nonce_consumed` Bool COMMENT 'Whether the transaction was first sighted after its nonce had already been consumed by another transaction' CODEC(ZSTD(1)),

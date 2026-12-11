@@ -21,7 +21,7 @@ Each upgrade has a dedicated page with the full table schemas and query examples
 | Upgrade | CL fork | Xatu branch | Devnet-only tables | In main catalog | Active devnets |
 |---------|---------|-------------|--------------------|-----------------|----------------|
 | **[daisugi](/data/xatu/forks/daisugi)** | `daisugi` | - | 0 | 0 | `daisugi-devnet-0` |
-| **[Glamsterdam](/data/xatu/forks/glamsterdam)** | `gloas` | [`master`](https://github.com/ethpandaops/xatu/tree/master) | 0 | 24 | `bogota-devnet-2`, `glamsterdam-devnet-8`, `glamsterdam-hsf-1` |
+| **[Glamsterdam](/data/xatu/forks/glamsterdam)** | `gloas` | [`master`](https://github.com/ethpandaops/xatu/tree/master) | 0 | 24 | `bogota-devnet-2`, `glamsterdam-devnet-8` |
 | **[pq](/data/xatu/forks/pq)** | `pq` | - | 24 | 0 | `pq-devnet-1`, `pq-devnet-3` |
 
 ## Active devnets
@@ -31,7 +31,6 @@ Each upgrade has a dedicated page with the full table schemas and query examples
 | `bogota-devnet-2` | [Glamsterdam](/data/xatu/forks/glamsterdam) (`gloas`) | 0 | [ethpandaops/bogota-devnets](https://github.com/ethpandaops/bogota-devnets) |
 | `daisugi-devnet-0` | [daisugi](/data/xatu/forks/daisugi) (`daisugi`) | 0 | [ethpandaops/daisugi-devnets](https://github.com/ethpandaops/daisugi-devnets) |
 | `glamsterdam-devnet-8` | [Glamsterdam](/data/xatu/forks/glamsterdam) (`gloas`) | 0 | [ethpandaops/glamsterdam-devnets](https://github.com/ethpandaops/glamsterdam-devnets) |
-| `glamsterdam-hsf-1` | [Glamsterdam](/data/xatu/forks/glamsterdam) (`gloas`) | 0 | [ethpandaops/glamsterdam-devnets](https://github.com/ethpandaops/glamsterdam-devnets) |
 | `pq-devnet-1` | [pq](/data/xatu/forks/pq) (`pq`) | 24 | [ethpandaops/pq-devnets](https://github.com/ethpandaops/pq-devnets) |
 | `pq-devnet-3` | [pq](/data/xatu/forks/pq) (`pq`) | 24 | [ethpandaops/pq-devnets](https://github.com/ethpandaops/pq-devnets) |
 

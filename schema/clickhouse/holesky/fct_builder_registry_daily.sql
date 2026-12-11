@@ -2,7 +2,7 @@ CREATE TABLE holesky.fct_builder_registry_daily
 (
     `updated_date_time` DateTime COMMENT 'Timestamp when the record was last updated' CODEC(DoubleDelta, ZSTD(1)),
     `day_start_date` Date COMMENT 'The day (UTC)' CODEC(DoubleDelta, ZSTD(1)),
-    `snapshot_epoch` UInt32 COMMENT 'The day\\'s last builder registry snapshot' CODEC(ZSTD(1)),
+    `snapshot_epoch` UInt32 COMMENT 'The first builder registry snapshot after the day, the registry at its end' CODEC(ZSTD(1)),
     `builder_count` UInt32 COMMENT 'Builders in the registry' CODEC(ZSTD(1)),
     `active_builder_count` UInt32 COMMENT 'Active builders' CODEC(ZSTD(1)),
     `new_builder_count` UInt32 COMMENT 'Builders in the snapshot whose deposit epoch falls in the day' CODEC(ZSTD(1)),

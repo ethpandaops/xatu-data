@@ -37,9 +37,12 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_account_delegation_by_delegate_daily`](#fct_account_delegation_by_delegate_daily)
 - [`fct_address_call_by_caller_daily`](#fct_address_call_by_caller_daily)
 - [`fct_address_call_daily`](#fct_address_call_daily)
+- [`fct_address_eth_balance_by_dormancy_daily`](#fct_address_eth_balance_by_dormancy_daily)
 - [`fct_address_eth_balance_by_key_exposure_daily`](#fct_address_eth_balance_by_key_exposure_daily)
 - [`fct_address_eth_balance_daily`](#fct_address_eth_balance_daily)
+- [`fct_address_key_exposure_settled_transition_daily`](#fct_address_key_exposure_settled_transition_daily)
 - [`fct_address_key_exposure_transition_daily`](#fct_address_key_exposure_transition_daily)
+- [`fct_address_signing_after_dormancy_daily`](#fct_address_signing_after_dormancy_daily)
 - [`fct_attestation_correctness`](#fct_attestation_correctness)
 - [`fct_attestation_correctness_by_validator`](#fct_attestation_correctness_by_validator)
 - [`fct_attestation_correctness_by_validator_canonical`](#fct_attestation_correctness_by_validator_canonical)
@@ -78,6 +81,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_blob_fee_daily`](#fct_blob_fee_daily)
 - [`fct_block`](#fct_block)
 - [`fct_block_access_list_daily`](#fct_block_access_list_daily)
+- [`fct_block_access_list_hourly`](#fct_block_access_list_hourly)
 - [`fct_block_blob_count`](#fct_block_blob_count)
 - [`fct_block_blob_count_head`](#fct_block_blob_count_head)
 - [`fct_block_blob_first_seen_by_node`](#fct_block_blob_first_seen_by_node)
@@ -138,7 +142,9 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_proposer_reward_by_validator_daily`](#fct_block_proposer_reward_by_validator_daily)
 - [`fct_block_proposer_reward_by_validator_weekly`](#fct_block_proposer_reward_by_validator_weekly)
 - [`fct_builder_performance_daily`](#fct_builder_performance_daily)
+- [`fct_builder_performance_hourly`](#fct_builder_performance_hourly)
 - [`fct_builder_registry_daily`](#fct_builder_registry_daily)
+- [`fct_builder_registry_hourly`](#fct_builder_registry_hourly)
 - [`fct_chainlink_price_daily`](#fct_chainlink_price_daily)
 - [`fct_contract_deployment_size_daily`](#fct_contract_deployment_size_daily)
 - [`fct_contract_storage_state_by_address_daily`](#fct_contract_storage_state_by_address_daily)
@@ -308,6 +314,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_transaction_access_list_daily`](#fct_transaction_access_list_daily)
 - [`fct_transaction_blob_announcement_by_el_client_hourly`](#fct_transaction_blob_announcement_by_el_client_hourly)
 - [`fct_transaction_failure_daily`](#fct_transaction_failure_daily)
+- [`fct_transaction_failure_hourly`](#fct_transaction_failure_hourly)
 - [`fct_transaction_inclusion`](#fct_transaction_inclusion)
 - [`fct_transaction_inclusion_daily`](#fct_transaction_inclusion_daily)
 - [`fct_transaction_inclusion_hourly`](#fct_transaction_inclusion_hourly)
@@ -347,6 +354,8 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_address_eth_reward_by_block`](#int_address_eth_reward_by_block)
 - [`int_address_eth_withdrawal_by_slot`](#int_address_eth_withdrawal_by_slot)
 - [`int_address_first_signed`](#int_address_first_signed)
+- [`int_address_last_signed`](#int_address_last_signed)
+- [`int_address_signing_after_dormancy`](#int_address_signing_after_dormancy)
 - [`int_attestation_attested`](#int_attestation_attested)
 - [`int_attestation_attested_canonical`](#int_attestation_attested_canonical)
 - [`int_attestation_attested_head`](#int_attestation_attested_head)
@@ -1586,6 +1595,68 @@ echo """
 | **call_count** | `UInt32` | *Number of calls made to the address this way on the day* |
 | **last_block_number** | `UInt64` | *The last block of the day with such a call* |
 
+## fct_address_eth_balance_by_dormancy_daily
+
+Signed addresses holding at least 1 ETH and their combined balance per UTC day, by how long since they last signed and balance band, and those that signed again after more than a year
+
+### Availability
+Data is partitioned by **toYYYYMM(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_eth_balance_by_dormancy_daily`
+- **sepolia**: `sepolia.fct_address_eth_balance_by_dormancy_daily`
+- **holesky**: `holesky.fct_address_eth_balance_by_dormancy_daily`
+- **hoodi**: `hoodi.fct_address_eth_balance_by_dormancy_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_eth_balance_by_dormancy_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_eth_balance_by_dormancy_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *UTC day the balances are at the end of* |
+| **dormancy** | `UInt8` | *Lower bound of how long the addresses had not signed, in years: 0, 1, 3, 5 or 8. Each band runs up to the next. For address_count and balance it is counted to the end of the day, for woken_address_count and woken_balance to when they signed* |
+| **eth_tier** | `UInt32` | *Lower bound of the balance band in ETH: 1, 10, 100, 1000, 10000 or 100000. Each band runs up to the next* |
+| **usd_tier** | `UInt64` | *Lower bound of the balance band in US dollars at the day\'s closing ETH/USD price: 1000000, 10000000, 100000000 or 1000000000, each running up to the next, or 0 below 1000000 or without a price* |
+| **address_count** | `UInt32` | *Signed addresses holding at least 1 ETH at the end of the day in the bands* |
+| **balance** | `UInt256` | *Their combined balance in wei* |
+| **woken_address_count** | `UInt32` | *Signed addresses holding at least 1 ETH at the end of the day before that signed on the day after more than a year without signing, as in fct_address_signing_after_dormancy_daily, with their bands from that balance* |
+| **woken_balance** | `UInt256` | *Their combined balance in wei at the end of the day before* |
+| **eth_usd_price** | `Nullable(Float64)` | *Closing Chainlink ETH/USD price of the day used for usd_tier, null without one* |
+
 ## fct_address_eth_balance_by_key_exposure_daily
 
 Addresses holding at least 1 ETH and their combined balance per UTC day, key exposure and balance band
@@ -1706,6 +1777,66 @@ echo """
 | **created_block_number** | `Nullable(UInt32)` | *Block a contract was first created at the address in, null if none was* |
 | **withdrawal_address** | `Bool` | *Whether the address has received a beacon chain withdrawal* |
 
+## fct_address_key_exposure_settled_transition_daily
+
+Addresses that became or stopped being never-signed holders of at least 1 ETH over a UTC day, counting only those that held that state for 7 straight days: the day and the 6 after it when they became one, the 7 days before when they stopped
+
+### Availability
+Data is partitioned by **toYYYYMM(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_key_exposure_settled_transition_daily`
+- **sepolia**: `sepolia.fct_address_key_exposure_settled_transition_daily`
+- **holesky**: `holesky.fct_address_key_exposure_settled_transition_daily`
+- **hoodi**: `hoodi.fct_address_key_exposure_settled_transition_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_key_exposure_settled_transition_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_key_exposure_settled_transition_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *UTC day the transition happened over, from the end of the day before to the end of this one* |
+| **from_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day before: contract, signed, never_signed, or below_1_eth when the address held less than 1 ETH* |
+| **to_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day, with the same values* |
+| **eth_tier** | `UInt32` | *Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily* |
+| **address_count** | `UInt32` | *Addresses that made the transition* |
+| **balance_before** | `UInt256` | *Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH* |
+| **balance_after** | `UInt256` | *Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH* |
+
 ## fct_address_key_exposure_transition_daily
 
 Addresses that held at least 1 ETH at the end of a UTC day or the day before, by how their key exposure changed over the day
@@ -1765,6 +1896,66 @@ echo """
 | **address_count** | `UInt32` | *Addresses that made the transition* |
 | **balance_before** | `UInt256` | *Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH* |
 | **balance_after** | `UInt256` | *Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH* |
+
+## fct_address_signing_after_dormancy_daily
+
+Addresses holding at least 1 ETH whose key had signed before, signing again after more than a year without signing, per UTC day
+
+### Availability
+Data is partitioned by **toYYYYMM(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_address_signing_after_dormancy_daily`
+- **sepolia**: `sepolia.fct_address_signing_after_dormancy_daily`
+- **holesky**: `holesky.fct_address_signing_after_dormancy_daily`
+- **hoodi**: `hoodi.fct_address_signing_after_dormancy_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_address_signing_after_dormancy_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_address_signing_after_dormancy_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *UTC day the address signed on* |
+| **address** | `String` | *Address, lowercase 0x-prefixed* |
+| **block_number** | `UInt32` | *Block its key signed in that day, the first after more than a year without signing* |
+| **block_date_time** | `DateTime` | *Timestamp of that block* |
+| **previous_block_date_time** | `DateTime` | *Timestamp of the block its key last signed in before that* |
+| **dormancy** | `UInt8` | *Lower bound of how long it had not signed, in years: 1, 3, 5 or 8. Each band runs up to the next* |
+| **balance** | `UInt256` | *Balance in wei at the end of the day before* |
 
 ## fct_attestation_correctness
 
@@ -4197,6 +4388,78 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *The day (UTC)* |
+| **block_count** | `UInt32` | *Blocks with a block access list* |
+| **transaction_count** | `UInt64` | *Transactions in those blocks* |
+| **avg_bal_items** | `UInt64` | *Average addresses plus storage keys per BAL* |
+| **p50_bal_items** | `UInt64` | *Median addresses plus storage keys per BAL* |
+| **p95_bal_items** | `UInt64` | *95th percentile of addresses plus storage keys per BAL* |
+| **max_bal_items** | `UInt32` | *Largest BAL in addresses plus storage keys* |
+| **max_bal_item_limit_used** | `Float64` | *Highest share of the gas_limit / 2000 item cap a block used* |
+| **avg_account_count** | `UInt64` | *Average addresses per BAL* |
+| **avg_storage_slot_changed_count** | `UInt64` | *Average changed storage slots per BAL* |
+| **avg_storage_read_count** | `UInt64` | *Average read-only storage slots per BAL* |
+| **avg_independent_transaction_share** | `Float64` | *Average share of transactions with no write-write conflict with an earlier one* |
+| **p50_independent_transaction_share** | `Float64` | *Median share of transactions with no write-write conflict with an earlier one* |
+| **p05_independent_transaction_share** | `Float64` | *5th percentile share of transactions with no write-write conflict with an earlier one* |
+| **p50_cross_sender_independent_transaction_share** | `Float64` | *Median share of transactions with no write-write conflict with an earlier one, own-sender nonce and balance writes left out* |
+| **p50_critical_path_share** | `Float64` | *Median share of block execution gas taken by the largest transaction* |
+| **p95_critical_path_share** | `Float64` | *95th percentile share of block execution gas taken by the largest transaction* |
+| **max_hottest_key_writer_count** | `UInt32` | *Most transactions of one block that wrote the same key* |
+| **max_hottest_storage_key_writer_count** | `UInt32` | *Most transactions of one block that wrote the same storage slot* |
+
+## fct_block_access_list_hourly
+
+Hourly EIP-7928 block access list size against its cap, write conflicts and the critical path
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_block_access_list_hourly`
+- **sepolia**: `sepolia.fct_block_access_list_hourly`
+- **holesky**: `holesky.fct_block_access_list_hourly`
+- **hoodi**: `hoodi.fct_block_access_list_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_block_access_list_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_block_access_list_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *The hour (UTC)* |
 | **block_count** | `UInt32` | *Blocks with a block access list* |
 | **transaction_count** | `UInt64` | *Transactions in those blocks* |
 | **avg_bal_items** | `UInt64` | *Average addresses plus storage keys per BAL* |
@@ -7227,8 +7490,8 @@ echo """
 | **layer** | `LowCardinality(String)` | *Client layer: consensus or execution* |
 | **client** | `LowCardinality(String)` | *Proposer client from the block graffiti, or for orphaned blocks and missed slots from the proposer most recent identifying graffiti, else unknown* |
 | **block_count** | `UInt32` | *Canonical blocks proposed* |
-| **mev_block_count** | `UInt32` | *Canonical blocks delivered by an MEV relay, the rest were built locally* |
-| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean relay-reported value of the MEV blocks in ETH, NULL when there were none* |
+| **mev_block_count** | `UInt32` | *Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay* |
+| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
 | **avg_gas_used** | `Nullable(Float64)` | *Mean execution gas used per canonical block* |
 | **avg_blob_count** | `Nullable(Float64)` | *Mean blobs per canonical block* |
 | **blob_count** | `UInt32` | *Blobs in the canonical blocks* |
@@ -7293,8 +7556,8 @@ echo """
 | **consensus_client** | `LowCardinality(String)` | *Consensus client named by the graffiti, or unknown* |
 | **execution_client** | `LowCardinality(String)` | *Execution client named by the graffiti, or unknown* |
 | **block_count** | `UInt32` | *Canonical blocks proposed* |
-| **mev_block_count** | `UInt32` | *Canonical blocks delivered by an MEV relay, the rest were built locally* |
-| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean relay-reported value of the MEV blocks in ETH, NULL when there were none* |
+| **mev_block_count** | `UInt32` | *Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay* |
+| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
 | **avg_gas_used** | `Nullable(Float64)` | *Mean execution gas used per canonical block* |
 | **avg_blob_count** | `Nullable(Float64)` | *Mean blobs per canonical block* |
 | **blob_count** | `UInt32` | *Blobs in the canonical blocks* |
@@ -7358,8 +7621,8 @@ echo """
 | **day_start_date** | `Date` | *Start of the day period* |
 | **entity** | `LowCardinality(String)` | *Staking entity of the scheduled proposer in dim_node, or unknown* |
 | **block_count** | `UInt32` | *Canonical blocks proposed* |
-| **mev_block_count** | `UInt32` | *Canonical blocks delivered by an MEV relay, the rest were built locally* |
-| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean relay-reported value of the MEV blocks in ETH, NULL when there were none* |
+| **mev_block_count** | `UInt32` | *Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay* |
+| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
 | **orphaned_block_count** | `UInt32` | *Blocks proposed that did not make the finalized chain* |
 | **missed_slot_count** | `UInt32` | *Slots the entity was scheduled to propose where no block was seen* |
 
@@ -7419,8 +7682,8 @@ echo """
 | **entity_group** | `LowCardinality(String)` | *Group of staking entities run under one protocol: lido is every entity whose name contains lido (lido itself, the curated *_lido operators, the csm_operator*_lido Community Staking operators and the lidox* Simple DVT clusters)* |
 | **entity_count** | `UInt32` | *Entities of the group with a proposal in the day* |
 | **block_count** | `UInt32` | *Canonical blocks proposed* |
-| **mev_block_count** | `UInt32` | *Canonical blocks delivered by an MEV relay, the rest were built locally* |
-| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean relay-reported value of the MEV blocks in ETH, NULL when there were none* |
+| **mev_block_count** | `UInt32` | *Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay* |
+| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
 | **orphaned_block_count** | `UInt32` | *Blocks proposed that did not make the finalized chain* |
 | **missed_slot_count** | `UInt32` | *Slots the group was scheduled to propose where no block was seen* |
 
@@ -8084,6 +8347,73 @@ echo """
 | **avg_settlement_delay_slots** | `Nullable(Float64)` | *Average slots from bid to payment over the paid bids* |
 | **max_settlement_delay_slots** | `Nullable(UInt32)` | *Longest slots from bid to payment over the paid bids* |
 
+## fct_builder_performance_hourly
+
+Gloas (ePBS): per hour and builder, blocks won, payloads delivered and bids paid
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_builder_performance_hourly`
+- **sepolia**: `sepolia.fct_builder_performance_hourly`
+- **holesky**: `holesky.fct_builder_performance_hourly`
+- **hoodi**: `hoodi.fct_builder_performance_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_builder_performance_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_builder_performance_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *The hour (UTC)* |
+| **builder_index** | `UInt64` | *The builder\'s index, 0 for self-builds (see is_self_build)* |
+| **is_self_build** | `Bool` | *The row counts self-builds* |
+| **blocks_won** | `UInt32` | *Canonical blocks whose winning bid was the builder\'s* |
+| **delivered_count** | `UInt32` | *Won blocks whose payload became canonical* |
+| **withheld_count** | `UInt32` | *Won blocks whose payload did not become canonical* |
+| **paid_count** | `UInt32` | *Non-zero bids a builder withdrawal paid* |
+| **unpaid_count** | `UInt32` | *Non-zero bids no builder withdrawal paid within 96 slots* |
+| **value** | `UInt128` | *Sum of the won bids, in wei* |
+| **paid_value** | `UInt128` | *Sum of the paid bids, in wei* |
+| **unpaid_value** | `UInt128` | *Sum of the unpaid bids, in wei* |
+| **execution_payment** | `UInt128` | *Sum of the promised in-payload payments, in wei* |
+| **avg_settlement_delay_slots** | `Nullable(Float64)` | *Average slots from bid to payment over the paid bids* |
+| **max_settlement_delay_slots** | `Nullable(UInt32)` | *Longest slots from bid to payment over the paid bids* |
+
 ## fct_builder_registry_daily
 
 Gloas (ePBS): daily builder registry, builder deposits and exits, and bids won
@@ -8137,7 +8467,7 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *The day (UTC)* |
-| **snapshot_epoch** | `UInt32` | *The day\'s last builder registry snapshot* |
+| **snapshot_epoch** | `UInt32` | *The first builder registry snapshot after the day, the registry at its end* |
 | **builder_count** | `UInt32` | *Builders in the registry* |
 | **active_builder_count** | `UInt32` | *Active builders* |
 | **new_builder_count** | `UInt32` | *Builders in the snapshot whose deposit epoch falls in the day* |
@@ -8146,6 +8476,72 @@ echo """
 | **deposit_count** | `UInt32` | *EIP-8282 builder deposits, top-ups included, applied by the day\'s blocks* |
 | **deposit_amount** | `UInt64` | *Builder deposit amounts, in Gwei* |
 | **exit_request_count** | `UInt32` | *EIP-8282 builder exit requests applied by the day\'s blocks* |
+| **blocks_won** | `UInt32` | *Canonical blocks won by a builder, self-builds left out* |
+| **winning_builder_count** | `UInt32` | *Distinct builders that won a block* |
+| **won_bid_value** | `UInt128` | *Sum of the winning builder bids, in wei* |
+
+## fct_builder_registry_hourly
+
+Gloas (ePBS): hourly builder registry, builder deposits and exits, and bids won
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_builder_registry_hourly`
+- **sepolia**: `sepolia.fct_builder_registry_hourly`
+- **holesky**: `holesky.fct_builder_registry_hourly`
+- **hoodi**: `hoodi.fct_builder_registry_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_builder_registry_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_builder_registry_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *The hour (UTC)* |
+| **snapshot_epoch** | `UInt32` | *The first builder registry snapshot after the hour, the registry at its end* |
+| **builder_count** | `UInt32` | *Builders in the registry* |
+| **active_builder_count** | `UInt32` | *Active builders* |
+| **new_builder_count** | `UInt32` | *Builders in the snapshot whose deposit epoch starts in the hour* |
+| **total_balance** | `UInt64` | *Builder balances, in Gwei* |
+| **active_balance** | `UInt64` | *Active builder balances, in Gwei* |
+| **deposit_count** | `UInt32` | *EIP-8282 builder deposits, top-ups included, applied by the hour\'s blocks* |
+| **deposit_amount** | `UInt64` | *Builder deposit amounts, in Gwei* |
+| **exit_request_count** | `UInt32` | *EIP-8282 builder exit requests applied by the hour\'s blocks* |
 | **blocks_won** | `UInt32` | *Canonical blocks won by a builder, self-builds left out* |
 | **winning_builder_count** | `UInt32` | *Distinct builders that won a block* |
 | **won_bid_value** | `UInt128` | *Sum of the winning builder bids, in wei* |
@@ -18958,6 +19354,68 @@ echo """
 | **out_of_gas_rate** | `Float64` | *out_of_gas_count / transaction_count* |
 | **gas_limit_21000_failed_rate** | `Float64` | *gas_limit_21000_failed_count / gas_limit_21000_count* |
 
+## fct_transaction_failure_hourly
+
+Hourly failed and out-of-gas transactions across the network, with the 21,000-gas transfers
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_transaction_failure_hourly`
+- **sepolia**: `sepolia.fct_transaction_failure_hourly`
+- **holesky**: `holesky.fct_transaction_failure_hourly`
+- **hoodi**: `hoodi.fct_transaction_failure_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_transaction_failure_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_transaction_failure_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *The hour (UTC)* |
+| **transaction_count** | `UInt64` | *Canonical transactions* |
+| **failed_count** | `UInt64` | *Failed transactions* |
+| **out_of_gas_count** | `UInt64` | *Failed transactions that used at least 98% of the gas they could spend, as in fct_transaction_out_of_gas_by_address_daily* |
+| **gas_limit_21000_count** | `UInt64` | *Transactions with a gas limit of exactly 21,000* |
+| **gas_limit_21000_failed_count** | `UInt64` | *Transactions with a gas limit of exactly 21,000 that failed* |
+| **failed_rate** | `Float64` | *failed_count / transaction_count* |
+| **out_of_gas_rate** | `Float64` | *out_of_gas_count / transaction_count* |
+| **gas_limit_21000_failed_rate** | `Float64` | *gas_limit_21000_failed_count / gas_limit_21000_count* |
+
 ## fct_transaction_inclusion
 
 One row per transaction included in a canonical beacon block execution payload. Carries no mempool or relay context so it can cover the full post-Merge history
@@ -19089,8 +19547,8 @@ echo """
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *Start of the day period, bucketed by inclusion slot time* |
 | **included_count** | `UInt64` | *Number of transactions included in canonical blocks this day* |
-| **relay_delivered_count** | `UInt64` | *Included transactions whose block matched a known relay payload-delivered record* |
-| **unknown_build_count** | `UInt64` | *Included transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built* |
+| **relay_delivered_count** | `UInt64` | *Included transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)* |
+| **unknown_build_count** | `UInt64` | *Included transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it* |
 | **type0_count** | `UInt64` | *Included legacy type 0 transactions* |
 | **type1_count** | `UInt64` | *Included access list type 1 transactions* |
 | **type2_count** | `UInt64` | *Included dynamic fee type 2 transactions* |
@@ -19156,8 +19614,8 @@ echo """
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **hour_start_date_time** | `DateTime` | *Start of the hour period, bucketed by inclusion slot time* |
 | **included_count** | `UInt64` | *Number of transactions included in canonical blocks this hour* |
-| **relay_delivered_count** | `UInt64` | *Included transactions whose block matched a known relay payload-delivered record* |
-| **unknown_build_count** | `UInt64` | *Included transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built* |
+| **relay_delivered_count** | `UInt64` | *Included transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)* |
+| **unknown_build_count** | `UInt64` | *Included transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it* |
 | **type0_count** | `UInt64` | *Included legacy type 0 transactions* |
 | **type1_count** | `UInt64` | *Included access list type 1 transactions* |
 | **type2_count** | `UInt64` | *Included dynamic fee type 2 transactions* |
@@ -19248,7 +19706,7 @@ echo """
 | **included_block_root** | `Nullable(FixedString(66))` | *The beacon block root of the including block, when outcome is included* |
 | **included_position** | `Nullable(UInt32)` | *The position of the transaction in the execution payload, when outcome is included* |
 | **wait_ms** | `Nullable(Int64)` | *Milliseconds from first sighting to the inclusion slot start, when outcome is included. Negative when the transaction was first sighted after its inclusion slot started* |
-| **included_via_known_relay** | `Nullable(Bool)` | *Whether the including block matched a known relay payload-delivered record, when outcome is included. False is not proof the block was locally built* |
+| **included_via_known_relay** | `Nullable(Bool)` | *Whether an external builder built the including block, when outcome is included: a known MEV-Boost relay delivered it before Gloas, and a builder bid won its slot from Gloas on (ePBS). Before Gloas, false is not proof the block was locally built. From Gloas on, false means the proposer built it* |
 | **winner_hash** | `Nullable(FixedString(66))` | *The hash of the transaction that consumed the nonce, when outcome is nonce_consumed* |
 | **winner_slot_start_date_time** | `Nullable(DateTime)` | *The wall clock time when the winner inclusion slot started, when outcome is nonce_consumed* |
 | **observed_after_nonce_consumed** | `Bool` | *Whether the transaction was first sighted after its nonce had already been consumed by another transaction* |
@@ -19311,8 +19769,8 @@ echo """
 | **included_count** | `UInt64` | *Observed transactions included within 7 days of first sighting* |
 | **nonce_consumed_count** | `UInt64` | *Observed transactions whose nonce was consumed by a different transaction within 7 days* |
 | **unincluded_count** | `UInt64` | *Observed transactions with no inclusion of their nonce within 7 days* |
-| **included_relay_delivered_count** | `UInt64` | *Included observed transactions whose block matched a known relay payload-delivered record* |
-| **included_unknown_build_count** | `UInt64` | *Included observed transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built* |
+| **included_relay_delivered_count** | `UInt64` | *Included observed transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)* |
+| **included_unknown_build_count** | `UInt64` | *Included observed transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it* |
 | **in_mempool_at_deadline_count** | `UInt64` | *Unincluded transactions with a sighting in the final hour before the 7 day deadline* |
 | **cancel_shape_count** | `UInt64` | *Observed transactions that are self-transfers of zero value, the common wallet cancellation pattern* |
 | **observed_after_nonce_consumed_count** | `UInt64` | *Observed transactions first sighted after their nonce had already been consumed* |
@@ -19387,8 +19845,8 @@ echo """
 | **included_count** | `UInt64` | *Observed transactions included within 7 days of first sighting* |
 | **nonce_consumed_count** | `UInt64` | *Observed transactions whose nonce was consumed by a different transaction within 7 days* |
 | **unincluded_count** | `UInt64` | *Observed transactions with no inclusion of their nonce within 7 days* |
-| **included_relay_delivered_count** | `UInt64` | *Included observed transactions whose block matched a known relay payload-delivered record* |
-| **included_unknown_build_count** | `UInt64` | *Included observed transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built* |
+| **included_relay_delivered_count** | `UInt64` | *Included observed transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)* |
+| **included_unknown_build_count** | `UInt64` | *Included observed transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it* |
 | **in_mempool_at_deadline_count** | `UInt64` | *Unincluded transactions with a sighting in the final hour before the 7 day deadline* |
 | **cancel_shape_count** | `UInt64` | *Observed transactions that are self-transfers of zero value, the common wallet cancellation pattern* |
 | **observed_after_nonce_consumed_count** | `UInt64` | *Observed transactions first sighted after their nonce had already been consumed* |
@@ -20530,8 +20988,8 @@ echo """
 | **source_correct_count** | `UInt64` | *Source votes that were correct, from attestations seen on gossip* |
 | **avg_inclusion_distance** | `Nullable(Float64)` | *Mean inclusion distance in slots per included attestation, NULL when there were none* |
 | **block_count** | `UInt32` | *Canonical blocks proposed* |
-| **mev_block_count** | `UInt32` | *Canonical blocks delivered by an MEV relay, the rest were built locally* |
-| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean relay-reported value of the MEV blocks in ETH, NULL when there were none* |
+| **mev_block_count** | `UInt32` | *Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay* |
+| **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
 | **orphaned_block_count** | `UInt32` | *Blocks proposed that did not make the finalized chain* |
 | **missed_slot_count** | `UInt32` | *Slots the entity was scheduled to propose where no block was seen* |
 
@@ -21436,6 +21894,122 @@ echo """
     SELECT
         *
     FROM .int_address_first_signed
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## int_address_last_signed
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_address_last_signed
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_address_last_signed
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## int_address_signing_after_dormancy
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_address_signing_after_dormancy
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_address_signing_after_dormancy
     WHERE
     LIMIT 3
     FORMAT Pretty

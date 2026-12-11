@@ -1,0 +1,1 @@
+Code: 62. DB::Exception: Syntax error: failed at position 19 (.): .int_address_last_signed. Expected identifier. (SYNTAX_ERROR) (version 26.2.5.45 (official build))

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:39:36Z",
+  "generated_at": "2026-12-11T22:42:39Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -29,16 +29,6 @@
       "fork": "gloas",
       "xatu_branch": "master",
       "database": "glamsterdam-devnet-8",
-      "tables_total": 164,
-      "new_tables": []
-    },
-    {
-      "name": "glamsterdam-hsf-1",
-      "repository": "ethpandaops/glamsterdam-devnets",
-      "dora": "https://dora.glamsterdam-hsf-1.ethpandaops.io",
-      "fork": "gloas",
-      "xatu_branch": "master",
-      "database": "glamsterdam-hsf-1",
       "tables_total": 164,
       "new_tables": []
     },
@@ -146,12 +136,6 @@
           "name": "glamsterdam-devnet-8",
           "repository": "ethpandaops/glamsterdam-devnets",
           "dora": "https://dora.glamsterdam-devnet-8.ethpandaops.io",
-          "new_table_count": 0
-        },
-        {
-          "name": "glamsterdam-hsf-1",
-          "repository": "ethpandaops/glamsterdam-devnets",
-          "dora": "https://dora.glamsterdam-hsf-1.ethpandaops.io",
           "new_table_count": 0
         }
       ],

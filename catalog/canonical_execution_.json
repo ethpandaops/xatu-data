@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:44:48Z",
+  "generated_at": "2026-12-11T22:48:31Z",
   "dataset": {
     "name": "Canonical Execution",
     "description": "Data extracted from the execution layer. This data is only derived by a single instance, are deduped, and are more complete and reliable than the execution_layer_p2p tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -25,7 +25,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -33,7 +33,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -183,7 +183,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -191,7 +191,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -376,7 +376,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -384,7 +384,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -519,7 +519,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -527,7 +527,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -617,7 +617,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -625,7 +625,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -725,7 +725,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -733,7 +733,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -799,7 +799,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -807,7 +807,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12312000"
         }
       },
       "tags": [
@@ -867,7 +867,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -875,7 +875,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12312000"
         }
       },
       "tags": [
@@ -945,7 +945,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -953,7 +953,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -1019,7 +1019,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -1027,7 +1027,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -1107,7 +1107,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -1115,7 +1115,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12312000"
         }
       },
       "tags": [
@@ -1195,7 +1195,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -1203,7 +1203,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -1278,7 +1278,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -1286,7 +1286,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -1356,7 +1356,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -1364,7 +1364,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -1430,7 +1430,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26588000"
+          "to": "26603000"
         },
         "holesky": {
           "from": "0",
@@ -1438,7 +1438,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12298000"
+          "to": "12305000"
         }
       },
       "tags": [
@@ -1517,7 +1517,7 @@
         },
         "sepolia": {
           "from": "0",
-          "to": "12299000"
+          "to": "12306000"
         }
       },
       "tags": [
@@ -1864,6 +1864,21 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "Ethereum network name"
+        },
+        {
+          "name": "precompile_success",
+          "type": "Nullable(Bool)",
+          "description": "The precompile\\'s own outcome: false when it failed (malformed input, out of gas) or the call failed before it ran (call depth, insufficient balance). A caller that later reverts does not change it. Not whether a check passed: ecrecover (0x01) and P256VERIFY (0x100) succeed with empty output on an invalid signature, the bn254 (0x08) and BLS12-381 (0x0f) pairings succeed with a zero word when the check fails, and KZG point evaluation (0x0a) fails on an invalid proof. Set on the summary row of a precompile frame, or the root row of a transaction sent straight to a precompile, when the trace reported the call. NULL elsewhere, on rows written by an execution-processor before v0.7.1 (erigone before v0.1.3, including rows written after this column was added), and on frames of RPC traces without stacks. A processor tracing over RPC decides precompiles by address, so it also sets it for a call to a precompile address before its fork, and sets it on the root row of a transaction sent to a precompile address from the transaction\\'s outcome"
+        },
+        {
+          "name": "precompile_input_size",
+          "type": "Nullable(UInt32)",
+          "description": "Length of the input of the call into the precompile, in bytes. Set and NULL exactly as precompile_success"
+        },
+        {
+          "name": "precompile_input",
+          "type": "Nullable(String)",
+          "description": "The bytes a call into modexp (0x05) reads, as 0x-prefixed hex: its input cut after the 96 bytes of base, exponent and modulus lengths and the base, exponent and modulus they declare, each counted as at most 1024 bytes (3168 bytes at most). An input shorter than that is stored whole and unpadded, so pad it with zeros past its end, including inside the 96-byte header, before reading the modulus. An empty input is stored as 0x. A length above 1024 fails from Osaka (EIP-7823), and before Osaka such a call keeps only part of what follows. NULL for other precompiles, on rows that are not a precompile call, on rows written by an execution-processor before v0.7.1 (erigone before v0.1.3) and on rows from a processor tracing over RPC"
         }
       ]
     }

@@ -36,9 +36,9 @@ Contains canonical execution block data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -141,9 +141,9 @@ Contains canonical execution transaction data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -253,9 +253,9 @@ Contains canonical execution traces data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -355,9 +355,9 @@ Contains canonical execution logs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -448,9 +448,9 @@ Contains canonical execution contract data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -546,9 +546,9 @@ Contains canonical execution four byte count data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -634,9 +634,9 @@ Contains canonical execution address appearance data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4659000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12312000`
 
 ### Examples
 
@@ -721,9 +721,9 @@ Contains canonical execution balance diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12312000`
 
 ### Examples
 
@@ -813,9 +813,9 @@ Contains canonical execution balance read data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4652000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -901,9 +901,9 @@ Contains canonical execution ERC20 transfers data. Rows collected before this mi
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -992,9 +992,9 @@ Contains canonical execution erc721 transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12312000`
 
 ### Examples
 
@@ -1083,9 +1083,9 @@ Contains canonical execution native transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -1173,9 +1173,9 @@ Contains canonical execution nonce diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -1265,9 +1265,9 @@ Contains canonical execution nonce read data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4657000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -1353,9 +1353,9 @@ Contains canonical execution storage diffs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26588000`
+- **mainnet**: `0` to `26603000`
 - **holesky**: `0` to `4710000`
-- **sepolia**: `0` to `12298000`
+- **sepolia**: `0` to `12305000`
 
 ### Examples
 
@@ -1447,7 +1447,7 @@ Contains canonical execution storage reads data.
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
 - **holesky**: `0` to `4652000`
-- **sepolia**: `0` to `12299000`
+- **sepolia**: `0` to `12306000`
 
 ### Examples
 
@@ -1733,5 +1733,8 @@ echo """
 | **gas_refund** | `Nullable(UInt64)` | *Gas refund (root summary row only)* |
 | **intrinsic_gas** | `Nullable(UInt64)` | *Intrinsic gas (root summary row only, computed)* |
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
+| **precompile_success** | `Nullable(Bool)` | *The precompile\'s own outcome: false when it failed (malformed input, out of gas) or the call failed before it ran (call depth, insufficient balance). A caller that later reverts does not change it. Not whether a check passed: ecrecover (0x01) and P256VERIFY (0x100) succeed with empty output on an invalid signature, the bn254 (0x08) and BLS12-381 (0x0f) pairings succeed with a zero word when the check fails, and KZG point evaluation (0x0a) fails on an invalid proof. Set on the summary row of a precompile frame, or the root row of a transaction sent straight to a precompile, when the trace reported the call. NULL elsewhere, on rows written by an execution-processor before v0.7.1 (erigone before v0.1.3, including rows written after this column was added), and on frames of RPC traces without stacks. A processor tracing over RPC decides precompiles by address, so it also sets it for a call to a precompile address before its fork, and sets it on the root row of a transaction sent to a precompile address from the transaction\'s outcome* |
+| **precompile_input_size** | `Nullable(UInt32)` | *Length of the input of the call into the precompile, in bytes. Set and NULL exactly as precompile_success* |
+| **precompile_input** | `Nullable(String)` | *The bytes a call into modexp (0x05) reads, as 0x-prefixed hex: its input cut after the 96 bytes of base, exponent and modulus lengths and the base, exponent and modulus they declare, each counted as at most 1024 bytes (3168 bytes at most). An input shorter than that is stored whole and unpadded, so pad it with zeros past its end, including inside the 96-byte header, before reading the modulus. An empty input is stored as 0x. A length above 1024 fails from Osaka (EIP-7823), and before Osaka such a call keeps only part of what follows. NULL for other precompiles, on rows that are not a precompile call, on rows written by an execution-processor before v0.7.1 (erigone before v0.1.3) and on rows from a processor tracing over RPC* |
 
 <!-- schema_end -->

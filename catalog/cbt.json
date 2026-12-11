@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:44:48Z",
+  "generated_at": "2026-12-11T22:48:31Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -1342,6 +1342,87 @@
       ]
     },
     {
+      "name": "fct_address_eth_balance_by_dormancy_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Signed addresses holding at least 1 ETH and their combined balance per UTC day, by how long since they last signed and balance band, and those that signed again after more than a year",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day the balances are at the end of"
+        },
+        {
+          "name": "dormancy",
+          "type": "UInt8",
+          "description": "Lower bound of how long the addresses had not signed, in years: 0, 1, 3, 5 or 8. Each band runs up to the next. For address_count and balance it is counted to the end of the day, for woken_address_count and woken_balance to when they signed"
+        },
+        {
+          "name": "eth_tier",
+          "type": "UInt32",
+          "description": "Lower bound of the balance band in ETH: 1, 10, 100, 1000, 10000 or 100000. Each band runs up to the next"
+        },
+        {
+          "name": "usd_tier",
+          "type": "UInt64",
+          "description": "Lower bound of the balance band in US dollars at the day\\'s closing ETH/USD price: 1000000, 10000000, 100000000 or 1000000000, each running up to the next, or 0 below 1000000 or without a price"
+        },
+        {
+          "name": "address_count",
+          "type": "UInt32",
+          "description": "Signed addresses holding at least 1 ETH at the end of the day in the bands"
+        },
+        {
+          "name": "balance",
+          "type": "UInt256",
+          "description": "Their combined balance in wei"
+        },
+        {
+          "name": "woken_address_count",
+          "type": "UInt32",
+          "description": "Signed addresses holding at least 1 ETH at the end of the day before that signed on the day after more than a year without signing, as in fct_address_signing_after_dormancy_daily, with their bands from that balance"
+        },
+        {
+          "name": "woken_balance",
+          "type": "UInt256",
+          "description": "Their combined balance in wei at the end of the day before"
+        },
+        {
+          "name": "eth_usd_price",
+          "type": "Nullable(Float64)",
+          "description": "Closing Chainlink ETH/USD price of the day used for usd_tier, null without one"
+        }
+      ]
+    },
+    {
       "name": "fct_address_eth_balance_by_key_exposure_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -1484,6 +1565,77 @@
       ]
     },
     {
+      "name": "fct_address_key_exposure_settled_transition_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Addresses that became or stopped being never-signed holders of at least 1 ETH over a UTC day, counting only those that held that state for 7 straight days: the day and the 6 after it when they became one, the 7 days before when they stopped",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day the transition happened over, from the end of the day before to the end of this one"
+        },
+        {
+          "name": "from_key_exposure",
+          "type": "LowCardinality(String)",
+          "description": "Key exposure at the end of the day before: contract, signed, never_signed, or below_1_eth when the address held less than 1 ETH"
+        },
+        {
+          "name": "to_key_exposure",
+          "type": "LowCardinality(String)",
+          "description": "Key exposure at the end of the day, with the same values"
+        },
+        {
+          "name": "eth_tier",
+          "type": "UInt32",
+          "description": "Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily"
+        },
+        {
+          "name": "address_count",
+          "type": "UInt32",
+          "description": "Addresses that made the transition"
+        },
+        {
+          "name": "balance_before",
+          "type": "UInt256",
+          "description": "Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH"
+        },
+        {
+          "name": "balance_after",
+          "type": "UInt256",
+          "description": "Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH"
+        }
+      ]
+    },
+    {
       "name": "fct_address_key_exposure_transition_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -1551,6 +1703,77 @@
           "name": "balance_after",
           "type": "UInt256",
           "description": "Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH"
+        }
+      ]
+    },
+    {
+      "name": "fct_address_signing_after_dormancy_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Addresses holding at least 1 ETH whose key had signed before, signing again after more than a year without signing, per UTC day",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "UTC day the address signed on"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block its key signed in that day, the first after more than a year without signing"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        },
+        {
+          "name": "previous_block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of the block its key last signed in before that"
+        },
+        {
+          "name": "dormancy",
+          "type": "UInt8",
+          "description": "Lower bound of how long it had not signed, in years: 1, 3, 5 or 8. Each band runs up to the next"
+        },
+        {
+          "name": "balance",
+          "type": "UInt256",
+          "description": "Balance in wei at the end of the day before"
         }
       ]
     },
@@ -5009,6 +5232,137 @@
           "name": "day_start_date",
           "type": "Date",
           "description": "The day (UTC)"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks with a block access list"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt64",
+          "description": "Transactions in those blocks"
+        },
+        {
+          "name": "avg_bal_items",
+          "type": "UInt64",
+          "description": "Average addresses plus storage keys per BAL"
+        },
+        {
+          "name": "p50_bal_items",
+          "type": "UInt64",
+          "description": "Median addresses plus storage keys per BAL"
+        },
+        {
+          "name": "p95_bal_items",
+          "type": "UInt64",
+          "description": "95th percentile of addresses plus storage keys per BAL"
+        },
+        {
+          "name": "max_bal_items",
+          "type": "UInt32",
+          "description": "Largest BAL in addresses plus storage keys"
+        },
+        {
+          "name": "max_bal_item_limit_used",
+          "type": "Float64",
+          "description": "Highest share of the gas_limit / 2000 item cap a block used"
+        },
+        {
+          "name": "avg_account_count",
+          "type": "UInt64",
+          "description": "Average addresses per BAL"
+        },
+        {
+          "name": "avg_storage_slot_changed_count",
+          "type": "UInt64",
+          "description": "Average changed storage slots per BAL"
+        },
+        {
+          "name": "avg_storage_read_count",
+          "type": "UInt64",
+          "description": "Average read-only storage slots per BAL"
+        },
+        {
+          "name": "avg_independent_transaction_share",
+          "type": "Float64",
+          "description": "Average share of transactions with no write-write conflict with an earlier one"
+        },
+        {
+          "name": "p50_independent_transaction_share",
+          "type": "Float64",
+          "description": "Median share of transactions with no write-write conflict with an earlier one"
+        },
+        {
+          "name": "p05_independent_transaction_share",
+          "type": "Float64",
+          "description": "5th percentile share of transactions with no write-write conflict with an earlier one"
+        },
+        {
+          "name": "p50_cross_sender_independent_transaction_share",
+          "type": "Float64",
+          "description": "Median share of transactions with no write-write conflict with an earlier one, own-sender nonce and balance writes left out"
+        },
+        {
+          "name": "p50_critical_path_share",
+          "type": "Float64",
+          "description": "Median share of block execution gas taken by the largest transaction"
+        },
+        {
+          "name": "p95_critical_path_share",
+          "type": "Float64",
+          "description": "95th percentile share of block execution gas taken by the largest transaction"
+        },
+        {
+          "name": "max_hottest_key_writer_count",
+          "type": "UInt32",
+          "description": "Most transactions of one block that wrote the same key"
+        },
+        {
+          "name": "max_hottest_storage_key_writer_count",
+          "type": "UInt32",
+          "description": "Most transactions of one block that wrote the same storage slot"
+        }
+      ]
+    },
+    {
+      "name": "fct_block_access_list_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Hourly EIP-7928 block access list size against its cap, write conflicts and the critical path",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "The hour (UTC)"
         },
         {
           "name": "block_count",
@@ -9629,12 +9983,12 @@
         {
           "name": "mev_block_count",
           "type": "UInt32",
-          "description": "Canonical blocks delivered by an MEV relay, the rest were built locally"
+          "description": "Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay"
         },
         {
           "name": "avg_mev_value_eth",
           "type": "Nullable(Float64)",
-          "description": "Mean relay-reported value of the MEV blocks in ETH, NULL when there were none"
+          "description": "Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none"
         },
         {
           "name": "avg_gas_used",
@@ -9730,12 +10084,12 @@
         {
           "name": "mev_block_count",
           "type": "UInt32",
-          "description": "Canonical blocks delivered by an MEV relay, the rest were built locally"
+          "description": "Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay"
         },
         {
           "name": "avg_mev_value_eth",
           "type": "Nullable(Float64)",
-          "description": "Mean relay-reported value of the MEV blocks in ETH, NULL when there were none"
+          "description": "Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none"
         },
         {
           "name": "avg_gas_used",
@@ -9826,12 +10180,12 @@
         {
           "name": "mev_block_count",
           "type": "UInt32",
-          "description": "Canonical blocks delivered by an MEV relay, the rest were built locally"
+          "description": "Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay"
         },
         {
           "name": "avg_mev_value_eth",
           "type": "Nullable(Float64)",
-          "description": "Mean relay-reported value of the MEV blocks in ETH, NULL when there were none"
+          "description": "Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none"
         },
         {
           "name": "orphaned_block_count",
@@ -9902,12 +10256,12 @@
         {
           "name": "mev_block_count",
           "type": "UInt32",
-          "description": "Canonical blocks delivered by an MEV relay, the rest were built locally"
+          "description": "Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay"
         },
         {
           "name": "avg_mev_value_eth",
           "type": "Nullable(Float64)",
-          "description": "Mean relay-reported value of the MEV blocks in ETH, NULL when there were none"
+          "description": "Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none"
         },
         {
           "name": "orphaned_block_count",
@@ -10733,6 +11087,112 @@
       ]
     },
     {
+      "name": "fct_builder_performance_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): per hour and builder, blocks won, payloads delivered and bids paid",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "The hour (UTC)"
+        },
+        {
+          "name": "builder_index",
+          "type": "UInt64",
+          "description": "The builder\\'s index, 0 for self-builds (see is_self_build)"
+        },
+        {
+          "name": "is_self_build",
+          "type": "Bool",
+          "description": "The row counts self-builds"
+        },
+        {
+          "name": "blocks_won",
+          "type": "UInt32",
+          "description": "Canonical blocks whose winning bid was the builder\\'s"
+        },
+        {
+          "name": "delivered_count",
+          "type": "UInt32",
+          "description": "Won blocks whose payload became canonical"
+        },
+        {
+          "name": "withheld_count",
+          "type": "UInt32",
+          "description": "Won blocks whose payload did not become canonical"
+        },
+        {
+          "name": "paid_count",
+          "type": "UInt32",
+          "description": "Non-zero bids a builder withdrawal paid"
+        },
+        {
+          "name": "unpaid_count",
+          "type": "UInt32",
+          "description": "Non-zero bids no builder withdrawal paid within 96 slots"
+        },
+        {
+          "name": "value",
+          "type": "UInt128",
+          "description": "Sum of the won bids, in wei"
+        },
+        {
+          "name": "paid_value",
+          "type": "UInt128",
+          "description": "Sum of the paid bids, in wei"
+        },
+        {
+          "name": "unpaid_value",
+          "type": "UInt128",
+          "description": "Sum of the unpaid bids, in wei"
+        },
+        {
+          "name": "execution_payment",
+          "type": "UInt128",
+          "description": "Sum of the promised in-payload payments, in wei"
+        },
+        {
+          "name": "avg_settlement_delay_slots",
+          "type": "Nullable(Float64)",
+          "description": "Average slots from bid to payment over the paid bids"
+        },
+        {
+          "name": "max_settlement_delay_slots",
+          "type": "Nullable(UInt32)",
+          "description": "Longest slots from bid to payment over the paid bids"
+        }
+      ]
+    },
+    {
       "name": "fct_builder_registry_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -10774,7 +11234,7 @@
         {
           "name": "snapshot_epoch",
           "type": "UInt32",
-          "description": "The day\\'s last builder registry snapshot"
+          "description": "The first builder registry snapshot after the day, the registry at its end"
         },
         {
           "name": "builder_count",
@@ -10815,6 +11275,107 @@
           "name": "exit_request_count",
           "type": "UInt32",
           "description": "EIP-8282 builder exit requests applied by the day\\'s blocks"
+        },
+        {
+          "name": "blocks_won",
+          "type": "UInt32",
+          "description": "Canonical blocks won by a builder, self-builds left out"
+        },
+        {
+          "name": "winning_builder_count",
+          "type": "UInt32",
+          "description": "Distinct builders that won a block"
+        },
+        {
+          "name": "won_bid_value",
+          "type": "UInt128",
+          "description": "Sum of the winning builder bids, in wei"
+        }
+      ]
+    },
+    {
+      "name": "fct_builder_registry_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): hourly builder registry, builder deposits and exits, and bids won",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "The hour (UTC)"
+        },
+        {
+          "name": "snapshot_epoch",
+          "type": "UInt32",
+          "description": "The first builder registry snapshot after the hour, the registry at its end"
+        },
+        {
+          "name": "builder_count",
+          "type": "UInt32",
+          "description": "Builders in the registry"
+        },
+        {
+          "name": "active_builder_count",
+          "type": "UInt32",
+          "description": "Active builders"
+        },
+        {
+          "name": "new_builder_count",
+          "type": "UInt32",
+          "description": "Builders in the snapshot whose deposit epoch starts in the hour"
+        },
+        {
+          "name": "total_balance",
+          "type": "UInt64",
+          "description": "Builder balances, in Gwei"
+        },
+        {
+          "name": "active_balance",
+          "type": "UInt64",
+          "description": "Active builder balances, in Gwei"
+        },
+        {
+          "name": "deposit_count",
+          "type": "UInt32",
+          "description": "EIP-8282 builder deposits, top-ups included, applied by the hour\\'s blocks"
+        },
+        {
+          "name": "deposit_amount",
+          "type": "UInt64",
+          "description": "Builder deposit amounts, in Gwei"
+        },
+        {
+          "name": "exit_request_count",
+          "type": "UInt32",
+          "description": "EIP-8282 builder exit requests applied by the hour\\'s blocks"
         },
         {
           "name": "blocks_won",
@@ -26263,6 +26824,87 @@
       ]
     },
     {
+      "name": "fct_transaction_failure_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Hourly failed and out-of-gas transactions across the network, with the 21,000-gas transfers",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "The hour (UTC)"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt64",
+          "description": "Canonical transactions"
+        },
+        {
+          "name": "failed_count",
+          "type": "UInt64",
+          "description": "Failed transactions"
+        },
+        {
+          "name": "out_of_gas_count",
+          "type": "UInt64",
+          "description": "Failed transactions that used at least 98% of the gas they could spend, as in fct_transaction_out_of_gas_by_address_daily"
+        },
+        {
+          "name": "gas_limit_21000_count",
+          "type": "UInt64",
+          "description": "Transactions with a gas limit of exactly 21,000"
+        },
+        {
+          "name": "gas_limit_21000_failed_count",
+          "type": "UInt64",
+          "description": "Transactions with a gas limit of exactly 21,000 that failed"
+        },
+        {
+          "name": "failed_rate",
+          "type": "Float64",
+          "description": "failed_count / transaction_count"
+        },
+        {
+          "name": "out_of_gas_rate",
+          "type": "Float64",
+          "description": "out_of_gas_count / transaction_count"
+        },
+        {
+          "name": "gas_limit_21000_failed_rate",
+          "type": "Float64",
+          "description": "gas_limit_21000_failed_count / gas_limit_21000_count"
+        }
+      ]
+    },
+    {
       "name": "fct_transaction_inclusion",
       "database": "cbt",
       "cbt_table": true,
@@ -26465,12 +27107,12 @@
         {
           "name": "relay_delivered_count",
           "type": "UInt64",
-          "description": "Included transactions whose block matched a known relay payload-delivered record"
+          "description": "Included transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)"
         },
         {
           "name": "unknown_build_count",
           "type": "UInt64",
-          "description": "Included transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built"
+          "description": "Included transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it"
         },
         {
           "name": "type0_count",
@@ -26571,12 +27213,12 @@
         {
           "name": "relay_delivered_count",
           "type": "UInt64",
-          "description": "Included transactions whose block matched a known relay payload-delivered record"
+          "description": "Included transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)"
         },
         {
           "name": "unknown_build_count",
           "type": "UInt64",
-          "description": "Included transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built"
+          "description": "Included transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it"
         },
         {
           "name": "type0_count",
@@ -26802,7 +27444,7 @@
         {
           "name": "included_via_known_relay",
           "type": "Nullable(Bool)",
-          "description": "Whether the including block matched a known relay payload-delivered record, when outcome is included. False is not proof the block was locally built"
+          "description": "Whether an external builder built the including block, when outcome is included: a known MEV-Boost relay delivered it before Gloas, and a builder bid won its slot from Gloas on (ePBS). Before Gloas, false is not proof the block was locally built. From Gloas on, false means the proposer built it"
         },
         {
           "name": "winner_hash",
@@ -26888,12 +27530,12 @@
         {
           "name": "included_relay_delivered_count",
           "type": "UInt64",
-          "description": "Included observed transactions whose block matched a known relay payload-delivered record"
+          "description": "Included observed transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)"
         },
         {
           "name": "included_unknown_build_count",
           "type": "UInt64",
-          "description": "Included observed transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built"
+          "description": "Included observed transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it"
         },
         {
           "name": "in_mempool_at_deadline_count",
@@ -27039,12 +27681,12 @@
         {
           "name": "included_relay_delivered_count",
           "type": "UInt64",
-          "description": "Included observed transactions whose block matched a known relay payload-delivered record"
+          "description": "Included observed transactions whose block an external builder built: delivered by a known MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS)"
         },
         {
           "name": "included_unknown_build_count",
           "type": "UInt64",
-          "description": "Included observed transactions whose block matched no known relay payload-delivered record. Not proof the block was locally built"
+          "description": "Included observed transactions whose block no external builder is known to have built. Before Gloas not proof the block was locally built. From Gloas on the proposer built it"
         },
         {
           "name": "in_mempool_at_deadline_count",
@@ -28637,12 +29279,12 @@
         {
           "name": "mev_block_count",
           "type": "UInt32",
-          "description": "Canonical blocks delivered by an MEV relay, the rest were built locally"
+          "description": "Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay"
         },
         {
           "name": "avg_mev_value_eth",
           "type": "Nullable(Float64)",
-          "description": "Mean relay-reported value of the MEV blocks in ETH, NULL when there were none"
+          "description": "Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none"
         },
         {
           "name": "orphaned_block_count",
@@ -29788,6 +30430,118 @@
           "name": "block_number",
           "type": "UInt32",
           "description": "Block the address\\'s nonce rose from zero in, where no contract was created at it. For an account without code its key signed a transaction or an EIP-7702 authorization there"
+        }
+      ]
+    },
+    {
+      "name": "int_address_last_signed",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "The latest block each address\\'s nonce rose in other than at its own contract creation, which for an account without code is the last time its key signed",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Latest block the address\\'s nonce rose in, other than the block a contract was created at it. For an account without code its key signed a transaction or an EIP-7702 authorization there"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        }
+      ]
+    },
+    {
+      "name": "int_address_signing_after_dormancy",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Each time an address\\'s nonce rose more than a year after it last did, as in int_address_last_signed: for an account without code, its key signed again after more than a year",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block the address\\'s nonce rose in, as in int_address_last_signed"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "description": "Address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of that block"
+        },
+        {
+          "name": "previous_block_number",
+          "type": "UInt32",
+          "description": "The block its nonce rose in before that"
+        },
+        {
+          "name": "previous_block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of the previous block, more than a year before block_date_time"
         }
       ]
     },
