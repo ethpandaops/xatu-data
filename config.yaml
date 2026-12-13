@@ -88,13 +88,13 @@ tables:
     networks:
       mainnet:
         from: '2023-09-04'
-        to: '2026-12-10'
+        to: '2026-12-11'
       holesky:
         from: '2023-09-28'
         to: '2025-10-26'
       sepolia:
         from: '2022-06-25'
-        to: '2026-12-10'
+        to: '2026-12-11'
     tags:
       - Consensus layer
     quirks: Sometimes sentries may [publish different committees](https://github.com/ethpandaops/xatu/issues/288) for the same epoch.
@@ -109,13 +109,13 @@ tables:
     networks:
       mainnet:
         from: '2023-06-01'
-        to: '2026-12-10'
+        to: '2026-12-11'
       holesky:
         from: '2023-09-18'
         to: '2025-11-17'
       sepolia:
         from: '2023-08-31'
-        to: '2026-12-10'
+        to: '2026-12-11'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "attestation" data from each sentry client attached to a beacon node.
@@ -149,13 +149,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2020-12-02'
         to: '2026-06-02'
       sepolia:
         from: '2023-12-24'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "block" data from each sentry client attached to a beacon node.
@@ -169,13 +169,13 @@ tables:
     networks:
       mainnet:
         from: '2025-05-14'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2025-05-14'
         to: '2025-11-22'
       sepolia:
         from: '2025-05-14'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "block_gossip" data from each sentry client attached to a beacon node.
@@ -209,13 +209,13 @@ tables:
     networks:
       mainnet:
         from: '2023-08-31'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2023-12-24'
         to: '2025-10-26'
       sepolia:
         from: '2023-12-24'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "contribution and proof" data from each sentry client attached to a beacon node.
@@ -273,13 +273,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2023-12-05'
         to: '2026-06-02'
       sepolia:
         from: '2023-12-05'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "head" data from each sentry client attached to a beacon node.
@@ -374,13 +374,13 @@ tables:
     networks:
       mainnet:
         from: '2026-09-30'
-        to: '2026-12-11'
+        to: '2026-12-12'
       hoodi:
         from: '2026-09-30'
-        to: '2026-12-11'
+        to: '2026-12-12'
       sepolia:
         from: '2026-09-29'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "head_v2" data from each sentry client attached to a beacon node. The event fires again when a head's payload status changes from empty to full, so a head can appear twice per client.
@@ -469,13 +469,13 @@ tables:
     networks:
       mainnet:
         from: '2023-08-31'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2023-12-24'
         to: '2025-10-26'
       sepolia:
         from: '2023-12-24'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
     description: Contains beacon API validator attestation data from each sentry client attached to a beacon node.
@@ -515,7 +515,7 @@ tables:
         to: '2025-10-26'
       sepolia:
         from: '2024-01-08'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Execution layer
       - Transaction
@@ -571,7 +571,7 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
@@ -598,7 +598,7 @@ tables:
         to: '2025-10-26'
       sepolia:
         from: '2022-06-20'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -760,13 +760,13 @@ tables:
     networks:
       mainnet:
         from: '2024-03-13'
-        to: '2026-12-11'
+        to: '2026-12-12'
       holesky:
         from: '2024-02-07'
         to: '2025-10-15'
       sepolia:
         from: '2024-01-30'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -808,7 +808,7 @@ tables:
         to: '2025-10-26'
       sepolia:
         from: '2022-06-20'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -823,7 +823,7 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-10'
+        to: '2026-12-11'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
@@ -844,7 +844,7 @@ tables:
     networks:
       mainnet:
         from: '0'
-        to: '2422050'
+        to: '2422350'
       holesky:
         from: '0'
         to: '1923800'
@@ -867,7 +867,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -883,7 +883,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -899,7 +899,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -915,7 +915,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-11'
+        to: '2026-12-12'
     tags:
       - Consensus layer
       - Finalized
@@ -1026,13 +1026,13 @@ tables:
     networks:
       mainnet:
         from: '2024-05-01'
-        to: '2026-12-10'
+        to: '2026-12-11'
       holesky:
         from: '2024-05-01'
         to: '2025-10-26'
       sepolia:
         from: '2024-05-01'
-        to: '2026-12-10'
+        to: '2026-12-11'
     tags:
       - Consensus layer
       - P2P
@@ -1687,7 +1687,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1708,7 +1708,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1729,7 +1729,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1750,7 +1750,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1771,7 +1771,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1792,7 +1792,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1814,7 +1814,7 @@ tables:
         to: '4659000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1835,7 +1835,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1856,7 +1856,7 @@ tables:
         to: '4652000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1878,7 +1878,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1899,7 +1899,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1920,7 +1920,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1941,7 +1941,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1962,7 +1962,7 @@ tables:
         to: '4657000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -1984,7 +1984,7 @@ tables:
         to: '4710000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12318000'
     tags:
       - Execution layer
       - Finalized
@@ -2002,7 +2002,7 @@ tables:
         to: '4652000'
       sepolia:
         from: '0'
-        to: '12312000'
+        to: '12319000'
     tags:
       - Execution layer
       - Finalized
