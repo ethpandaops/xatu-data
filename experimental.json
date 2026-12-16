@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T23:55:52Z",
+  "generated_at": "2026-12-16T01:47:36Z",
   "clickhouse_endpoint": "https://clickhouse.xatu.ethpandaops.io",
   "networks": [
     {
@@ -11,6 +11,19 @@
       "database": "glamsterdam-devnet-8",
       "tables_total": 164,
       "new_tables": []
+    },
+    {
+      "name": "hegota-devnet-0",
+      "repository": "ethpandaops/hegota-devnets",
+      "dora": "https://dora.hegota-devnet-0.ethpandaops.io",
+      "fork": "heze",
+      "xatu_branch": null,
+      "database": "hegota-devnet-0",
+      "tables_total": 170,
+      "new_tables": [
+        "canonical_beacon_block_execution_request_builder_pq_registration",
+        "canonical_beacon_block_execution_request_validator_pq_registration"
+      ]
     }
   ],
   "forks": [
@@ -54,6 +67,193 @@
         "libp2p_gossipsub_payload_attestation_message",
         "libp2p_gossipsub_proposer_preferences"
       ]
+    },
+    {
+      "name": "heze",
+      "display_name": "heze",
+      "slug": "heze",
+      "xatu_branch": null,
+      "networks": [
+        {
+          "name": "hegota-devnet-0",
+          "repository": "ethpandaops/hegota-devnets",
+          "dora": "https://dora.hegota-devnet-0.ethpandaops.io",
+          "new_table_count": 2
+        }
+      ],
+      "tables": [
+        {
+          "name": "canonical_beacon_block_execution_request_builder_pq_registration",
+          "networks": [
+            "hegota-devnet-0"
+          ],
+          "description": "Contains an EIP-8483 execution request builder PQ registration from a beacon block.",
+          "sorting_key": "meta_network_name, slot_start_date_time, block_root, position_in_block",
+          "partitioning": {
+            "type": "datetime",
+            "column": "slot_start_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "When this row was last updated"
+            },
+            {
+              "name": "slot",
+              "type": "UInt32",
+              "description": "The slot number from beacon block payload"
+            },
+            {
+              "name": "slot_start_date_time",
+              "type": "DateTime",
+              "description": "The wall clock time when the slot started"
+            },
+            {
+              "name": "epoch",
+              "type": "UInt32",
+              "description": "The epoch number from beacon block payload"
+            },
+            {
+              "name": "epoch_start_date_time",
+              "type": "DateTime",
+              "description": "The wall clock time when the epoch started"
+            },
+            {
+              "name": "block_root",
+              "type": "FixedString(66)",
+              "description": "The root hash of the beacon block"
+            },
+            {
+              "name": "block_version",
+              "type": "LowCardinality(String)",
+              "description": "The version of the beacon block"
+            },
+            {
+              "name": "block_number",
+              "type": "UInt64",
+              "description": "The execution block number from the execution payload"
+            },
+            {
+              "name": "block_hash",
+              "type": "FixedString(66)",
+              "description": "The execution block hash from the execution payload"
+            },
+            {
+              "name": "position_in_block",
+              "type": "UInt32",
+              "description": "The index of the registration within the block builder PQ registration requests"
+            },
+            {
+              "name": "source_address",
+              "type": "FixedString(42)",
+              "description": "The source address that initiated the builder PQ registration request"
+            },
+            {
+              "name": "builder_pubkey",
+              "type": "String",
+              "description": "The public key of the builder registering PQ material"
+            },
+            {
+              "name": "pq_data",
+              "type": "String",
+              "description": "The 36 bytes of PQ material being registered"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name"
+            }
+          ]
+        },
+        {
+          "name": "canonical_beacon_block_execution_request_validator_pq_registration",
+          "networks": [
+            "hegota-devnet-0"
+          ],
+          "description": "Contains an EIP-8483 execution request validator PQ registration from a beacon block.",
+          "sorting_key": "meta_network_name, slot_start_date_time, block_root, position_in_block",
+          "partitioning": {
+            "type": "datetime",
+            "column": "slot_start_date_time",
+            "interval": "monthly"
+          },
+          "columns": [
+            {
+              "name": "updated_date_time",
+              "type": "DateTime",
+              "description": "When this row was last updated"
+            },
+            {
+              "name": "slot",
+              "type": "UInt32",
+              "description": "The slot number from beacon block payload"
+            },
+            {
+              "name": "slot_start_date_time",
+              "type": "DateTime",
+              "description": "The wall clock time when the slot started"
+            },
+            {
+              "name": "epoch",
+              "type": "UInt32",
+              "description": "The epoch number from beacon block payload"
+            },
+            {
+              "name": "epoch_start_date_time",
+              "type": "DateTime",
+              "description": "The wall clock time when the epoch started"
+            },
+            {
+              "name": "block_root",
+              "type": "FixedString(66)",
+              "description": "The root hash of the beacon block"
+            },
+            {
+              "name": "block_version",
+              "type": "LowCardinality(String)",
+              "description": "The version of the beacon block"
+            },
+            {
+              "name": "block_number",
+              "type": "UInt64",
+              "description": "The execution block number from the execution payload"
+            },
+            {
+              "name": "block_hash",
+              "type": "FixedString(66)",
+              "description": "The execution block hash from the execution payload"
+            },
+            {
+              "name": "position_in_block",
+              "type": "UInt32",
+              "description": "The index of the registration within the block validator PQ registration requests"
+            },
+            {
+              "name": "source_address",
+              "type": "FixedString(42)",
+              "description": "The source address that initiated the validator PQ registration request"
+            },
+            {
+              "name": "validator_pubkey",
+              "type": "String",
+              "description": "The public key of the validator registering PQ material"
+            },
+            {
+              "name": "pq_data",
+              "type": "String",
+              "description": "The 72 bytes of PQ material being registered"
+            },
+            {
+              "name": "meta_network_name",
+              "type": "LowCardinality(String)",
+              "description": "Ethereum network name"
+            }
+          ]
+        }
+      ],
+      "merged_tables": []
     }
   ]
 }
