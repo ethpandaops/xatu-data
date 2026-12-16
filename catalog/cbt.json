@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T01:52:24Z",
+  "generated_at": "2026-12-16T16:40:25Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -5453,6 +5453,117 @@
           "name": "max_hottest_storage_key_writer_count",
           "type": "UInt32",
           "description": "Most transactions of one block that wrote the same storage slot"
+        }
+      ]
+    },
+    {
+      "name": "fct_block_arrival_by_node",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "First observations per block root, sentry and source family. Missing events have null times",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "Beacon slot"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the slot in UTC"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Epoch containing the slot"
+        },
+        {
+          "name": "epoch_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the epoch in UTC"
+        },
+        {
+          "name": "block_root",
+          "type": "String",
+          "description": "Observed beacon block root"
+        },
+        {
+          "name": "meta_client_name",
+          "type": "LowCardinality(String)",
+          "description": "Sentry observing the events"
+        },
+        {
+          "name": "source",
+          "type": "LowCardinality(String)",
+          "description": "gossipsub or beacon_api"
+        },
+        {
+          "name": "block_seen_ms",
+          "type": "Nullable(Int64)",
+          "description": "First block gossip in milliseconds from slot start"
+        },
+        {
+          "name": "payload_seen_ms",
+          "type": "Nullable(Int64)",
+          "description": "First envelope gossip in milliseconds from slot start"
+        },
+        {
+          "name": "first_column_seen_ms",
+          "type": "Nullable(Int64)",
+          "description": "First observed full column sidecar in milliseconds from slot start"
+        },
+        {
+          "name": "last_column_seen_ms",
+          "type": "Nullable(Int64)",
+          "description": "Latest first observation among distinct full sidecars in milliseconds from slot start"
+        },
+        {
+          "name": "column_count",
+          "type": "UInt64",
+          "description": "Distinct column indices observed"
+        },
+        {
+          "name": "payload_available_ms",
+          "type": "Nullable(Int64)",
+          "description": "Beacon API payload availability time in milliseconds from slot start"
+        },
+        {
+          "name": "payload_minus_block_ms",
+          "type": "Nullable(Int64)",
+          "description": "Envelope minus block arrival in milliseconds, negative when the envelope arrived first"
+        },
+        {
+          "name": "first_column_minus_block_ms",
+          "type": "Nullable(Int64)",
+          "description": "First full column minus block arrival in milliseconds, negative when the column arrived first"
         }
       ]
     },
@@ -19102,6 +19213,102 @@
       ]
     },
     {
+      "name": "fct_gossipsub_message_by_node_by_topic_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "GossipSub remote message observations by UTC hour, sentry, fork digest and topic",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the UTC hour"
+        },
+        {
+          "name": "meta_client_name",
+          "type": "LowCardinality(String)",
+          "description": "Sentry observing the events"
+        },
+        {
+          "name": "topic_fork_digest_value",
+          "type": "LowCardinality(String)",
+          "description": "Fork digest in the topic"
+        },
+        {
+          "name": "topic_name",
+          "type": "LowCardinality(String)",
+          "description": "GossipSub topic name"
+        },
+        {
+          "name": "delivered_count",
+          "type": "UInt64",
+          "description": "Delivered trace events"
+        },
+        {
+          "name": "duplicate_count",
+          "type": "UInt64",
+          "description": "Duplicate trace events"
+        },
+        {
+          "name": "rejected_count",
+          "type": "UInt64",
+          "description": "Rejected trace events"
+        },
+        {
+          "name": "unique_message_count",
+          "type": "UInt64",
+          "description": "Distinct nonempty message IDs across all three event types"
+        },
+        {
+          "name": "delivered_bytes",
+          "type": "UInt64",
+          "description": "Sum of reported message sizes for delivered events in bytes"
+        },
+        {
+          "name": "duplicate_bytes",
+          "type": "UInt64",
+          "description": "Sum of reported message sizes for duplicate events in bytes"
+        },
+        {
+          "name": "rejected_bytes",
+          "type": "UInt64",
+          "description": "Sum of reported message sizes for rejected events in bytes"
+        },
+        {
+          "name": "unique_peer_count",
+          "type": "UInt64",
+          "description": "Distinct nonzero peer keys across all three event types"
+        }
+      ]
+    },
+    {
       "name": "fct_head_first_seen_by_node",
       "database": "cbt",
       "cbt_table": true,
@@ -25358,6 +25565,112 @@
           "name": "created_date_time",
           "type": "DateTime",
           "description": "Wall clock time the backing minipool was created or the megapool deposit was made"
+        }
+      ]
+    },
+    {
+      "name": "fct_slot_payload_outcome",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Canonical execution outcome for each scheduled proposal, independent of the PTC verdict",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "Beacon slot"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the slot in UTC"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Epoch containing the slot"
+        },
+        {
+          "name": "epoch_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the epoch in UTC"
+        },
+        {
+          "name": "slot_in_epoch",
+          "type": "UInt8",
+          "description": "Zero-based slot offset within the epoch"
+        },
+        {
+          "name": "proposer_validator_index",
+          "type": "UInt32",
+          "description": "Scheduled proposer validator index"
+        },
+        {
+          "name": "block_root",
+          "type": "Nullable(String)",
+          "description": "Canonical or orphaned beacon root, null for missed proposals"
+        },
+        {
+          "name": "proposal_status",
+          "type": "LowCardinality(String)",
+          "description": "canonical, orphaned or missed"
+        },
+        {
+          "name": "payload_outcome",
+          "type": "LowCardinality(String)",
+          "description": "full, empty, missed (including orphaned) or unknown if either canonical bid is missing"
+        },
+        {
+          "name": "builder_index",
+          "type": "Nullable(UInt64)",
+          "description": "Winning builder index, null without a canonical bid. Self-builds store 0, which is also a real builder, so check is_self_build"
+        },
+        {
+          "name": "is_self_build",
+          "type": "Nullable(Bool)",
+          "description": "True for a self-build, null without a canonical bid"
+        },
+        {
+          "name": "ptc_validators",
+          "type": "Nullable(UInt32)",
+          "description": "Included PTC votes, zero when none were included and null without a PTC record"
+        },
+        {
+          "name": "payload_present_votes",
+          "type": "Nullable(UInt32)",
+          "description": "Included PTC votes for payload presence"
+        },
+        {
+          "name": "blob_data_available_votes",
+          "type": "Nullable(UInt32)",
+          "description": "Included PTC votes for blob availability"
         }
       ]
     },

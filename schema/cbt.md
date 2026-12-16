@@ -82,6 +82,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block`](#fct_block)
 - [`fct_block_access_list_daily`](#fct_block_access_list_daily)
 - [`fct_block_access_list_hourly`](#fct_block_access_list_hourly)
+- [`fct_block_arrival_by_node`](#fct_block_arrival_by_node)
 - [`fct_block_blob_count`](#fct_block_blob_count)
 - [`fct_block_blob_count_head`](#fct_block_blob_count_head)
 - [`fct_block_blob_first_seen_by_node`](#fct_block_blob_first_seen_by_node)
@@ -222,6 +223,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_execution_tps_hourly`](#fct_execution_tps_hourly)
 - [`fct_execution_transactions_daily`](#fct_execution_transactions_daily)
 - [`fct_execution_transactions_hourly`](#fct_execution_transactions_hourly)
+- [`fct_gossipsub_message_by_node_by_topic_hourly`](#fct_gossipsub_message_by_node_by_topic_hourly)
 - [`fct_head_first_seen_by_node`](#fct_head_first_seen_by_node)
 - [`fct_head_first_seen_by_node_daily`](#fct_head_first_seen_by_node_daily)
 - [`fct_head_first_seen_by_node_hourly`](#fct_head_first_seen_by_node_hourly)
@@ -292,6 +294,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_reorg_daily`](#fct_reorg_daily)
 - [`fct_reorg_hourly`](#fct_reorg_hourly)
 - [`fct_rocketpool_validator`](#fct_rocketpool_validator)
+- [`fct_slot_payload_outcome`](#fct_slot_payload_outcome)
 - [`fct_slot_summary`](#fct_slot_summary)
 - [`fct_storage_slot_state_by_address_daily`](#fct_storage_slot_state_by_address_daily)
 - [`fct_storage_slot_state_by_address_hourly`](#fct_storage_slot_state_by_address_hourly)
@@ -4478,6 +4481,74 @@ echo """
 | **p95_critical_path_share** | `Float64` | *95th percentile share of block execution gas taken by the largest transaction* |
 | **max_hottest_key_writer_count** | `UInt32` | *Most transactions of one block that wrote the same key* |
 | **max_hottest_storage_key_writer_count** | `UInt32` | *Most transactions of one block that wrote the same storage slot* |
+
+## fct_block_arrival_by_node
+
+First observations per block root, sentry and source family. Missing events have null times
+
+### Availability
+Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_block_arrival_by_node`
+- **sepolia**: `sepolia.fct_block_arrival_by_node`
+- **holesky**: `holesky.fct_block_arrival_by_node`
+- **hoodi**: `hoodi.fct_block_arrival_by_node`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_block_arrival_by_node FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_block_arrival_by_node_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot** | `UInt32` | *Beacon slot* |
+| **slot_start_date_time** | `DateTime` | *Start of the slot in UTC* |
+| **epoch** | `UInt32` | *Epoch containing the slot* |
+| **epoch_start_date_time** | `DateTime` | *Start of the epoch in UTC* |
+| **block_root** | `String` | *Observed beacon block root* |
+| **meta_client_name** | `LowCardinality(String)` | *Sentry observing the events* |
+| **source** | `LowCardinality(String)` | *gossipsub or beacon_api* |
+| **block_seen_ms** | `Nullable(Int64)` | *First block gossip in milliseconds from slot start* |
+| **payload_seen_ms** | `Nullable(Int64)` | *First envelope gossip in milliseconds from slot start* |
+| **first_column_seen_ms** | `Nullable(Int64)` | *First observed full column sidecar in milliseconds from slot start* |
+| **last_column_seen_ms** | `Nullable(Int64)` | *Latest first observation among distinct full sidecars in milliseconds from slot start* |
+| **column_count** | `UInt64` | *Distinct column indices observed* |
+| **payload_available_ms** | `Nullable(Int64)` | *Beacon API payload availability time in milliseconds from slot start* |
+| **payload_minus_block_ms** | `Nullable(Int64)` | *Envelope minus block arrival in milliseconds, negative when the envelope arrived first* |
+| **first_column_minus_block_ms** | `Nullable(Int64)` | *First full column minus block arrival in milliseconds, negative when the column arrived first* |
 
 ## fct_block_blob_count
 
@@ -13596,6 +13667,71 @@ echo """
 | **lower_band_txn_per_block** | `Float32` | *Lower Bollinger band (avg - 2*stddev)* |
 | **moving_avg_txn_per_block** | `Float32` | *Moving average transactions per block (6-hour window)* |
 
+## fct_gossipsub_message_by_node_by_topic_hourly
+
+GossipSub remote message observations by UTC hour, sentry, fork digest and topic
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_gossipsub_message_by_node_by_topic_hourly`
+- **sepolia**: `sepolia.fct_gossipsub_message_by_node_by_topic_hourly`
+- **holesky**: `holesky.fct_gossipsub_message_by_node_by_topic_hourly`
+- **hoodi**: `hoodi.fct_gossipsub_message_by_node_by_topic_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_gossipsub_message_by_node_by_topic_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_gossipsub_message_by_node_by_topic_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *Start of the UTC hour* |
+| **meta_client_name** | `LowCardinality(String)` | *Sentry observing the events* |
+| **topic_fork_digest_value** | `LowCardinality(String)` | *Fork digest in the topic* |
+| **topic_name** | `LowCardinality(String)` | *GossipSub topic name* |
+| **delivered_count** | `UInt64` | *Delivered trace events* |
+| **duplicate_count** | `UInt64` | *Duplicate trace events* |
+| **rejected_count** | `UInt64` | *Rejected trace events* |
+| **unique_message_count** | `UInt64` | *Distinct nonempty message IDs across all three event types* |
+| **delivered_bytes** | `UInt64` | *Sum of reported message sizes for delivered events in bytes* |
+| **duplicate_bytes** | `UInt64` | *Sum of reported message sizes for duplicate events in bytes* |
+| **rejected_bytes** | `UInt64` | *Sum of reported message sizes for rejected events in bytes* |
+| **unique_peer_count** | `UInt64` | *Distinct nonzero peer keys across all three event types* |
+
 ## fct_head_first_seen_by_node
 
 When the head event was first seen on the network by a sentry node
@@ -18053,6 +18189,73 @@ echo """
 | **pool_type** | `LowCardinality(String)` | *The Rocket Pool staking mechanism backing this validator: minipool or megapool* |
 | **pool_address** | `String` | *The minipool contract address (minipool) or the validator withdrawal credential address (megapool), lowercase 0x-prefixed* |
 | **created_date_time** | `DateTime` | *Wall clock time the backing minipool was created or the megapool deposit was made* |
+
+## fct_slot_payload_outcome
+
+Canonical execution outcome for each scheduled proposal, independent of the PTC verdict
+
+### Availability
+Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_slot_payload_outcome`
+- **sepolia**: `sepolia.fct_slot_payload_outcome`
+- **holesky**: `holesky.fct_slot_payload_outcome`
+- **hoodi**: `hoodi.fct_slot_payload_outcome`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_slot_payload_outcome FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_slot_payload_outcome_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot** | `UInt32` | *Beacon slot* |
+| **slot_start_date_time** | `DateTime` | *Start of the slot in UTC* |
+| **epoch** | `UInt32` | *Epoch containing the slot* |
+| **epoch_start_date_time** | `DateTime` | *Start of the epoch in UTC* |
+| **slot_in_epoch** | `UInt8` | *Zero-based slot offset within the epoch* |
+| **proposer_validator_index** | `UInt32` | *Scheduled proposer validator index* |
+| **block_root** | `Nullable(String)` | *Canonical or orphaned beacon root, null for missed proposals* |
+| **proposal_status** | `LowCardinality(String)` | *canonical, orphaned or missed* |
+| **payload_outcome** | `LowCardinality(String)` | *full, empty, missed (including orphaned) or unknown if either canonical bid is missing* |
+| **builder_index** | `Nullable(UInt64)` | *Winning builder index, null without a canonical bid. Self-builds store 0, which is also a real builder, so check is_self_build* |
+| **is_self_build** | `Nullable(Bool)` | *True for a self-build, null without a canonical bid* |
+| **ptc_validators** | `Nullable(UInt32)` | *Included PTC votes, zero when none were included and null without a PTC record* |
+| **payload_present_votes** | `Nullable(UInt32)` | *Included PTC votes for payload presence* |
+| **blob_data_available_votes** | `Nullable(UInt32)` | *Included PTC votes for blob availability* |
 
 ## fct_slot_summary
 

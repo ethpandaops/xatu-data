@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T01:52:24Z",
+  "generated_at": "2026-12-16T16:40:25Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -261,6 +261,7 @@
         "fct_block",
         "fct_block_access_list_daily",
         "fct_block_access_list_hourly",
+        "fct_block_arrival_by_node",
         "fct_block_blob_count",
         "fct_block_blob_count_head",
         "fct_block_blob_first_seen_by_node",
@@ -401,6 +402,7 @@
         "fct_execution_tps_hourly",
         "fct_execution_transactions_daily",
         "fct_execution_transactions_hourly",
+        "fct_gossipsub_message_by_node_by_topic_hourly",
         "fct_head_first_seen_by_node",
         "fct_head_first_seen_by_node_daily",
         "fct_head_first_seen_by_node_hourly",
@@ -471,6 +473,7 @@
         "fct_reorg_daily",
         "fct_reorg_hourly",
         "fct_rocketpool_validator",
+        "fct_slot_payload_outcome",
         "fct_slot_summary",
         "fct_storage_slot_state_by_address_daily",
         "fct_storage_slot_state_by_address_hourly",
