@@ -27,14 +27,19 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`dim_client_release`](#dim_client_release)
 - [`dim_contract_owner`](#dim_contract_owner)
 - [`dim_eigenlayer_operator`](#dim_eigenlayer_operator)
+- [`dim_entity_address_seed`](#dim_entity_address_seed)
+- [`dim_entity_alias`](#dim_entity_alias)
 - [`dim_function_signature`](#dim_function_signature)
 - [`dim_lido_node_operator`](#dim_lido_node_operator)
 - [`dim_node`](#dim_node)
 - [`dim_peer_node`](#dim_peer_node)
 - [`dim_rocketpool_node`](#dim_rocketpool_node)
+- [`dim_stakalytics_entity`](#dim_stakalytics_entity)
 - [`dim_staking_protocol_address`](#dim_staking_protocol_address)
 - [`dim_token_contract`](#dim_token_contract)
 - [`dim_validator`](#dim_validator)
+- [`dim_validator_attribution`](#dim_validator_attribution)
+- [`dim_validator_label`](#dim_validator_label)
 - [`dim_validator_pubkey`](#dim_validator_pubkey)
 - [`dim_validator_status`](#dim_validator_status)
 - [`dim_xatu_node`](#dim_xatu_node)
@@ -220,6 +225,8 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_engine_new_payload_winrate_hourly`](#fct_engine_new_payload_winrate_hourly)
 - [`fct_epoch_summary_canonical`](#fct_epoch_summary_canonical)
 - [`fct_eth_transfer_daily`](#fct_eth_transfer_daily)
+- [`fct_execution_block`](#fct_execution_block)
+- [`fct_execution_block_head`](#fct_execution_block_head)
 - [`fct_execution_block_size_daily`](#fct_execution_block_size_daily)
 - [`fct_execution_gas_dimension_daily`](#fct_execution_gas_dimension_daily)
 - [`fct_execution_gas_dimension_hourly`](#fct_execution_gas_dimension_hourly)
@@ -231,12 +238,15 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_execution_gas_used_hourly`](#fct_execution_gas_used_hourly)
 - [`fct_execution_receipt_size_daily`](#fct_execution_receipt_size_daily)
 - [`fct_execution_receipt_size_hourly`](#fct_execution_receipt_size_hourly)
+- [`fct_execution_reorg_daily`](#fct_execution_reorg_daily)
+- [`fct_execution_reorg_hourly`](#fct_execution_reorg_hourly)
 - [`fct_execution_request_outcome`](#fct_execution_request_outcome)
 - [`fct_execution_request_outcome_daily`](#fct_execution_request_outcome_daily)
 - [`fct_execution_state_size_daily`](#fct_execution_state_size_daily)
 - [`fct_execution_state_size_hourly`](#fct_execution_state_size_hourly)
 - [`fct_execution_tps_daily`](#fct_execution_tps_daily)
 - [`fct_execution_tps_hourly`](#fct_execution_tps_hourly)
+- [`fct_execution_transaction_head`](#fct_execution_transaction_head)
 - [`fct_execution_transactions_daily`](#fct_execution_transactions_daily)
 - [`fct_execution_transactions_hourly`](#fct_execution_transactions_hourly)
 - [`fct_finalized_checkpoint_agreement`](#fct_finalized_checkpoint_agreement)
@@ -378,6 +388,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_reward_total_weekly`](#fct_validator_reward_total_weekly)
 - [`fct_validator_stake_by_entity_daily`](#fct_validator_stake_by_entity_daily)
 - [`fct_validator_stake_by_entity_group_daily`](#fct_validator_stake_by_entity_group_daily)
+- [`fct_validator_stake_by_label_daily`](#fct_validator_stake_by_label_daily)
 - [`fct_verifier_call_daily`](#fct_verifier_call_daily)
 - [`helper_contract_storage_next_touch_latest_state`](#helper_contract_storage_next_touch_latest_state)
 - [`helper_storage_slot_next_touch_latest_state`](#helper_storage_slot_next_touch_latest_state)
@@ -534,6 +545,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_transaction_opcode_gas`](#int_transaction_opcode_gas)
 - [`int_transaction_receipt_size`](#int_transaction_receipt_size)
 - [`int_transaction_resource_gas`](#int_transaction_resource_gas)
+- [`int_validator_attribution_stakalytics`](#int_validator_attribution_stakalytics)
 - [`int_verifier_precompile_call`](#int_verifier_precompile_call)
 - [`int_watchlist_eth_outflow`](#int_watchlist_eth_outflow)
 <!-- schema_toc_end -->
@@ -1085,6 +1097,120 @@ echo """
 | **slashing_count** | `UInt32` | *OperatorSlashed events for the operator* |
 | **last_slashed_date_time** | `Nullable(DateTime)` | *Timestamp of the block of the latest slashing of the operator, null when never slashed* |
 
+## dim_entity_address_seed
+
+Withdrawal addresses whose validators Stakalytics leaves unattributed and the retired MigaLabs labels named one way (at least 90% of their stake), mapped once to organisations through dim_entity_alias
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_entity_address_seed`
+- **sepolia**: `sepolia.dim_entity_address_seed`
+- **holesky**: `holesky.dim_entity_address_seed`
+- **hoodi**: `hoodi.dim_entity_address_seed`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_entity_address_seed FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_entity_address_seed_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **withdrawal_address** | `String` | *Withdrawal address, lowercase 0x-prefixed* |
+| **organisation** | `String` | *Organisation the address maps to* |
+| **operator_organisation** | `String` | *Operator organisation the address maps to, empty when the labels did not say* |
+| **migalabs_name** | `String` | *The retired MigaLabs label the address was seeded from* |
+
+## dim_entity_alias
+
+Crosswalk from the retired MigaLabs entity labels to organisations
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_entity_alias`
+- **sepolia**: `sepolia.dim_entity_alias`
+- **holesky**: `holesky.dim_entity_alias`
+- **hoodi**: `hoodi.dim_entity_alias`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_entity_alias FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_entity_alias_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **name** | `String` | *A retired MigaLabs entity label* |
+| **organisation** | `String` | *Organisation the label maps to: a Stakalytics entity id, or our own id where Stakalytics names none* |
+| **operator_organisation** | `String` | *Operator organisation the label maps to, empty when it does not name one* |
+| **method** | `LowCardinality(String)` | *How the label was mapped: stakalytics_majority (at least 90% of its stake), stakalytics_name (same name), lido_operator (a Lido node operator label), hand, own, whale_majority (an old whale_<prefix> name whose stake Stakalytics mostly attributes to one organisation) or whale_address (the whale cluster of its largest unattributed withdrawal address)* |
+
 ## dim_function_signature
 
 Function signature lookup table populated from Sourcify signature database.
@@ -1378,6 +1504,66 @@ echo """
 | **first_seen_date_time** | `DateTime` | *Wall clock time of the node operators earliest observed Rocket Pool activity* |
 | **last_activity_date_time** | `DateTime` | *Wall clock time of the node operators latest observed minipool or megapool activity* |
 
+## dim_stakalytics_entity
+
+Entities named by Stakalytics (pintail.xyz/staking, CC BY 4.0). Mainnet only
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_stakalytics_entity`
+- **sepolia**: `sepolia.dim_stakalytics_entity`
+- **holesky**: `holesky.dim_stakalytics_entity`
+- **hoodi**: `hoodi.dim_stakalytics_entity`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_stakalytics_entity FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_stakalytics_entity_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **entity** | `String` | *Stakalytics entity id, such as coinbase/prime, stable across releases* |
+| **name** | `String` | *Display name* |
+| **kind** | `LowCardinality(String)` | *Kind of entity, such as exchange, node_operator or liquid_staking_protocol* |
+| **parent** | `String` | *Parent entity id, empty for an organisation* |
+| **organisation** | `String` | *Top of the entity chain of parents* |
+| **owner** | `String` | *Ultimate owner of an operator organisation, where a Stakalytics decision records one* |
+| **url** | `String` | *Website* |
+
 ## dim_staking_protocol_address
 
 Withdrawal credential addresses staking protocols control: the Lido vault, Rocket Pool minipools and megapools, EigenPods and ether.fi nodes. An address can appear under two protocols, and is_primary marks the one it counts under
@@ -1560,6 +1746,134 @@ echo """
 | **activation_epoch** | `Nullable(UInt64)` | *Epoch the validator activates or activated. NULL if not yet set* |
 | **exit_epoch** | `Nullable(UInt64)` | *Epoch the validator exits or exited. NULL if no exit has been initiated* |
 | **withdrawable_epoch** | `Nullable(UInt64)` | *Epoch the validator becomes or became withdrawable. NULL if no exit has been initiated* |
+
+## dim_validator_attribution
+
+Who stands behind each validator as of each epoch: Stakalytics (pintail.xyz/staking, CC BY 4.0), then the Rocket Pool registry, our own validator ranges and names, the address seed, address matching and whale clusters
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_validator_attribution`
+- **sepolia**: `sepolia.dim_validator_attribution`
+- **holesky**: `holesky.dim_validator_attribution`
+- **hoodi**: `hoodi.dim_validator_attribution`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_validator_attribution FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_validator_attribution_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **validator_index** | `UInt32` | *The index of the validator* |
+| **from_epoch** | `UInt32` | *First epoch this attribution applies to. A validator\'s first row starts at 0, so it also covers the validator before activation* |
+| **to_epoch** | `Nullable(UInt32)` | *from_epoch of the validator\'s next row, NULL on its current row* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, such as lido, coinbase or whale_<withdrawal address>, empty when unattributed* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime, lido/1 or rocket-pool/reth, empty when unknown* |
+| **operator** | `String` | *The single operator running the keys, such as the Lido node operator lido/1/10 or rocket-pool/node/<address>, empty when unknown* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation behind the operator, such as figment for lido/1/10, empty when unknown. Lido CSM operators and Rocket Pool nodes usually have none* |
+| **principal** | `LowCardinality(String)` | *Whose ETH it is, where Stakalytics establishes that it differs from the allocator, empty otherwise. Current rows only* |
+| **custodian** | `LowCardinality(String)` | *Who holds the withdrawal address for another, where Stakalytics establishes it, empty otherwise. Current rows only* |
+| **organisation_source** | `LowCardinality(String)` | *Source of the organisation: stakalytics, rocketpool, cartographoor, dora, address_seed, address_match or whale_cluster* |
+| **organisation_basis** | `LowCardinality(String)` | *How the organisation is known: derived, asserted or inferred (Stakalytics and our own matching), or legacy (the address seed)* |
+| **operator_source** | `LowCardinality(String)` | *Source of the operator, or of the operator organisation where there is no operator, as organisation_source. Where the Rocket Pool registry names the node, the operator organisation can still come from Stakalytics* |
+| **operator_basis** | `LowCardinality(String)` | *How the operator is known, as organisation_basis* |
+
+## dim_validator_label
+
+Every label of each attribution role with its display name and the evidence behind it. Names, kinds and websites come from Stakalytics (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.dim_validator_label`
+- **sepolia**: `sepolia.dim_validator_label`
+- **holesky**: `holesky.dim_validator_label`
+- **hoodi**: `hoodi.dim_validator_label`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.dim_validator_label FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.dim_validator_label_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **role** | `LowCardinality(String)` | *Attribution role: organisation (whose staking product holds the stake), allocator (the product or module that chose the operator), operator_organisation (the company running the keys), operator (the single operator, such as a Lido node operator), principal (whose ETH it is, where Stakalytics names it) or custodian (who holds the withdrawal address, where Stakalytics names it)* |
+| **label** | `String` | *The label, as dim_validator_attribution writes it* |
+| **display_name** | `String` | *Name to show: the Stakalytics entity name, else for an operator organisation the Stakalytics name of its validators\' most common operator, else for an organisation its retired MigaLabs name, else the label* |
+| **kind** | `LowCardinality(String)` | *Stakalytics entity kind, such as exchange or node_operator, empty when Stakalytics has no entity for the label* |
+| **url** | `String` | *The entity\'s website, from Stakalytics* |
+| **source** | `LowCardinality(String)` | *Source most of its validators take this label from: stakalytics, rocketpool, cartographoor, dora, address_seed, address_match or whale_cluster* |
+| **basis** | `LowCardinality(String)` | *How most of them are known: derived, asserted, inferred or legacy, empty for principal and custodian* |
+| **method** | `LowCardinality(String)` | *Stakalytics method behind most of them, such as lido.signing_key or decision.attribute, empty for other sources* |
+| **validator_count** | `UInt32` | *Active validators (active_ongoing, active_exiting or active_slashed in dim_validator) currently carrying the label. Labels whose validators have all exited stay with 0* |
 
 ## dim_validator_pubkey
 
@@ -2157,6 +2471,7 @@ echo """
 | **from_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day before: contract, signed, never_signed, or below_1_eth when the address held less than 1 ETH* |
 | **to_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day, with the same values* |
 | **eth_tier** | `UInt32` | *Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily* |
+| **first_signed** | `Bool` | *Whether the address signed for the first time over the day, with a transaction or an EIP-7702 authorization, whatever its balance at the end of it* |
 | **address_count** | `UInt32` | *Addresses that made the transition* |
 | **balance_before** | `UInt256` | *Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH* |
 | **balance_after** | `UInt256` | *Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH* |
@@ -2217,6 +2532,7 @@ echo """
 | **from_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day before: contract, signed, never_signed, or below_1_eth when the address held less than 1 ETH* |
 | **to_key_exposure** | `LowCardinality(String)` | *Key exposure at the end of the day, with the same values* |
 | **eth_tier** | `UInt32` | *Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily* |
+| **first_signed** | `Bool` | *Whether the address signed for the first time over the day, with a transaction or an EIP-7702 authorization, whatever its balance at the end of it* |
 | **address_count** | `UInt32` | *Addresses that made the transition* |
 | **balance_before** | `UInt256` | *Their combined balance in wei at the end of the day before, counting only balances of at least 1 ETH* |
 | **balance_after** | `UInt256` | *Their combined balance in wei at the end of the day, counting only balances of at least 1 ETH* |
@@ -3143,7 +3459,7 @@ echo """
 
 ## fct_attestation_liveness_by_entity
 
-Attestation liveness aggregated by entity, preferring settled canonical participation over the real-time head view. One row per (slot, entity) with counts for both attested and missed attestations.
+Attestation liveness aggregated by organisation and operator organisation, preferring settled canonical participation over the real-time head view. One row per (slot, organisation, operator_organisation) with counts for both attested and missed attestations. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -3197,13 +3513,15 @@ echo """
 | **slot_start_date_time** | `DateTime` | *The wall clock time when the slot started* |
 | **epoch** | `UInt32` | *The epoch number containing the slot* |
 | **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
-| **entity** | `String` | *The entity (staking provider) associated with the validators, unknown if not mapped* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `String` | *The organisation, under the column name readers used before the attribution roles* |
 | **attestation_count** | `UInt32` | *Number of attestations for this entity* |
 | **missed_count** | `UInt32` | *Number of missed attestations for this entity* |
 
 ## fct_attestation_liveness_by_entity_head
 
-Attestation liveness aggregated by entity for the head chain. One row per (slot, entity) with counts for both attested and missed attestations.
+Attestation liveness aggregated by organisation and operator organisation for the head chain. One row per (slot, organisation, operator_organisation) with counts for both attested and missed attestations. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -3257,7 +3575,9 @@ echo """
 | **slot_start_date_time** | `DateTime` | *The wall clock time when the slot started* |
 | **epoch** | `UInt32` | *The epoch number containing the slot* |
 | **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
-| **entity** | `String` | *The entity (staking provider) associated with the validators, unknown if not mapped* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `String` | *The organisation, under the column name readers used before the attribution roles* |
 | **attestation_count** | `UInt32` | *Number of attestations for this entity* |
 | **missed_count** | `UInt32` | *Number of missed attestations for this entity* |
 
@@ -4114,7 +4434,7 @@ echo """
 
 ## fct_attestation_vote_correctness_by_entity_daily
 
-Daily attestation liveness, vote correctness and inclusion per staking entity on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of a day sum to the whole network
+Daily attestation liveness, vote correctness and inclusion per staking organisation and operator organisation on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(day_start_date)**.
@@ -4165,7 +4485,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *Start of the day period* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the validators in dim_node, or unknown* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **validator_count** | `UInt32` | *Most validators of the entity with attestation duties in one hour of the day* |
 | **total_duties** | `UInt64` | *Attestation duties* |
 | **attested_count** | `UInt64` | *Attestations included on the finalized chain* |
@@ -4240,7 +4562,7 @@ echo """
 
 ## fct_attestation_vote_correctness_by_entity_hourly
 
-Hourly attestation liveness, vote correctness and inclusion per staking entity on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of an hour sum to the whole network
+Hourly attestation liveness, vote correctness and inclusion per staking organisation and operator organisation on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of an hour sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
@@ -4291,7 +4613,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **hour_start_date_time** | `DateTime` | *Start of the hour period* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the validators in dim_node, or unknown* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **validator_count** | `UInt32` | *Validators of the entity with attestation duties in the hour* |
 | **total_duties** | `UInt64` | *Attestation duties* |
 | **attested_count** | `UInt64` | *Attestations included on the finalized chain* |
@@ -6270,7 +6594,7 @@ echo """
 
 ## fct_block_graffiti
 
-Canonical beacon block graffiti with the consensus and execution clients it names, parsed from the engine API client version codes or client default graffiti
+Canonical beacon block graffiti with the consensus and execution clients it names, parsed from the engine API client version codes or client default graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -6333,11 +6657,15 @@ echo """
 | **consensus_client_commit** | `LowCardinality(String)` | *Consensus client commit prefix carried by the graffiti, empty when the graffiti carries none* |
 | **execution_client** | `LowCardinality(String)` | *Execution client named by the graffiti, e.g. geth, or unknown* |
 | **execution_client_commit** | `LowCardinality(String)` | *Execution client commit prefix carried by the graffiti, empty when the graffiti carries none* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node (ethseer on public networks), empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **operator** | `String` | *The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 
 ## fct_block_graffiti_client_by_entity_daily
 
-Daily canonical block counts per proposer entity and consensus and execution client pair named by block graffiti
+Daily canonical block counts per proposer organisation and operator organisation and consensus and execution client pair named by block graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(day_start_date)**.
@@ -6388,7 +6716,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *Start of the day period* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **consensus_client** | `LowCardinality(String)` | *Consensus client named by the block graffiti, or unknown* |
 | **execution_client** | `LowCardinality(String)` | *Execution client named by the block graffiti, or unknown* |
 | **block_count** | `UInt32` | *Number of canonical blocks in the day from this entity with this consensus and execution client pair* |
@@ -6454,7 +6784,7 @@ echo """
 
 ## fct_block_graffiti_client_by_entity_hourly
 
-Hourly canonical block counts per proposer entity and consensus and execution client pair named by block graffiti
+Hourly canonical block counts per proposer organisation and operator organisation and consensus and execution client pair named by block graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
@@ -6505,7 +6835,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **hour_start_date_time** | `DateTime` | *The wall clock time at the start of the hour* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **consensus_client** | `LowCardinality(String)` | *Consensus client named by the block graffiti, or unknown* |
 | **execution_client** | `LowCardinality(String)` | *Execution client named by the block graffiti, or unknown* |
 | **block_count** | `UInt32` | *Number of canonical blocks in the hour from this entity with this consensus and execution client pair* |
@@ -6684,7 +7016,7 @@ echo """
 
 ## fct_block_graffiti_client_version_by_entity_daily
 
-Daily canonical block counts per staking entity, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version
+Daily canonical block counts per staking organisation and operator organisation, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(day_start_date)**.
@@ -6735,7 +7067,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *Start of the day period* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **layer** | `LowCardinality(String)` | *Client layer: consensus or execution* |
 | **client** | `LowCardinality(String)` | *Client named by the block graffiti, or unknown* |
 | **version** | `LowCardinality(String)` | *Release version the graffiti resolves to, else the version it states, empty when unresolved* |
@@ -6807,7 +7141,7 @@ echo """
 
 ## fct_block_graffiti_client_version_by_entity_hourly
 
-Hourly canonical block counts per staking entity, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version
+Hourly canonical block counts per staking organisation and operator organisation, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
@@ -6858,7 +7192,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **hour_start_date_time** | `DateTime` | *Start of the hour period* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **layer** | `LowCardinality(String)` | *Client layer: consensus or execution* |
 | **client** | `LowCardinality(String)` | *Client named by the block graffiti, or unknown* |
 | **version** | `LowCardinality(String)` | *Release version the graffiti resolves to, else the version it states, empty when unresolved* |
@@ -6868,7 +7204,7 @@ echo """
 
 ## fct_block_graffiti_client_version_by_entity_weekly
 
-Weekly (Monday to Sunday, UTC) canonical block counts per staking entity, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version
+Weekly (Monday to Sunday, UTC) canonical block counts per staking organisation and operator organisation, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfYear(week_start_date)**.
@@ -6919,7 +7255,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **week_start_date** | `Date` | *Start of the week period (Monday, UTC)* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **layer** | `LowCardinality(String)` | *Client layer: consensus or execution* |
 | **client** | `LowCardinality(String)` | *Client named by the block graffiti, or unknown* |
 | **version** | `LowCardinality(String)` | *Release version the graffiti resolves to, else the version it states, empty when unresolved* |
@@ -8251,7 +8589,7 @@ echo """
 
 ## fct_block_proposal_by_entity_daily
 
-Daily block proposals per staking entity on the finalized chain: canonical blocks, MEV share and value, orphaned blocks and missed slots. Proposals due are block_count + orphaned_block_count + missed_slot_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of a day sum to the whole network
+Daily block proposals per staking organisation and operator organisation on the finalized chain: canonical blocks, MEV share and value, orphaned blocks and missed slots. Proposals due are block_count + orphaned_block_count + missed_slot_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(day_start_date)**.
@@ -8302,7 +8640,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *Start of the day period* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the scheduled proposer in dim_node, or unknown* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **block_count** | `UInt32` | *Canonical blocks proposed* |
 | **mev_block_count** | `UInt32` | *Canonical blocks an external builder built: delivered by an MEV-Boost relay before Gloas, won with a builder bid from Gloas on (ePBS). The rest were built by the proposer, or before Gloas by no known relay* |
 | **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
@@ -8545,7 +8885,7 @@ echo """
 
 ## fct_block_proposer_by_entity
 
-Every slot of the finalized chain with the staking entity of its scheduled proposer and how the proposal ended: canonical, orphaned or missed. Validators map to their current entity in dim_node, and validators it does not name are unknown
+Every slot of the finalized chain with the organisation and operator of its scheduled proposer and how the proposal ended: canonical, orphaned or missed. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -8599,7 +8939,11 @@ echo """
 | **slot_start_date_time** | `DateTime` | *The wall clock time when the slot started* |
 | **epoch** | `UInt32` | *The epoch number containing the slot* |
 | **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the scheduled proposer in dim_node, or unknown* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator** | `String` | *The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **proposer_validator_index** | `UInt32` | *The validator index of the scheduled proposer* |
 | **block_root** | `Nullable(String)` | *The beacon block root, NULL when the slot was missed* |
 | **status** | `LowCardinality(String)` | *canonical, orphaned (a block was seen but is not on the finalized chain) or missed (no block was seen)* |
@@ -8667,7 +9011,7 @@ echo """
 
 ## fct_block_proposer_entity
 
-Block proposer entity for the unfinalized chain
+Block proposer organisation, allocator, operator organisation and operator for the unfinalized chain. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -8721,7 +9065,11 @@ echo """
 | **slot_start_date_time** | `DateTime` | *The wall clock time when the slot started* |
 | **epoch** | `UInt32` | *The epoch number containing the slot* |
 | **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
-| **entity** | `Nullable(String)` | *The entity that proposed the block* |
+| **organisation** | `Nullable(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **allocator** | `Nullable(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **operator_organisation** | `Nullable(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **operator** | `Nullable(String)` | *The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **entity** | `Nullable(String)` | *The organisation, under the column name readers used before the attribution roles* |
 
 ## fct_block_proposer_head
 
@@ -13566,6 +13914,135 @@ echo """
 | **sender_count** | `UInt32` | *Distinct senders* |
 | **recipient_count** | `UInt32` | *Distinct recipients* |
 
+## fct_execution_block
+
+Execution blocks from the first head block on, with their status: every finalized block as canonical, and every block seen at head that lost its height to another as orphaned
+
+### Availability
+Data is partitioned by **toStartOfMonth(block_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_block`
+- **sepolia**: `sepolia.fct_execution_block`
+- **holesky**: `holesky.fct_execution_block`
+- **hoodi**: `hoodi.fct_execution_block`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_block FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_block_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_date_time** | `DateTime` | *The block timestamp* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_hash** | `FixedString(66)` | *The block hash* |
+| **parent_hash** | `FixedString(66)` | *The parent block hash* |
+| **author** | `Nullable(String)` | *The block author* |
+| **gas_used** | `Nullable(UInt64)` | *The block gas used* |
+| **gas_limit** | `UInt64` | *The block gas limit* |
+| **base_fee_per_gas** | `Nullable(UInt64)` | *The block base fee per gas* |
+| **status** | `LowCardinality(String)` | *canonical for the finalized block at its height, orphaned for a block seen at head that lost its height to another* |
+| **collector_count** | `UInt8` | *How many head collectors saw the block, 0 for a canonical block none of them saw* |
+
+## fct_execution_block_head
+
+Execution blocks seen at chain head, one row per block hash, including blocks later orphaned. A contested height has one row per competing block. fct_execution_block says which one became canonical
+
+### Availability
+Data is partitioned by **toStartOfMonth(block_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_block_head`
+- **sepolia**: `sepolia.fct_execution_block_head`
+- **holesky**: `holesky.fct_execution_block_head`
+- **hoodi**: `hoodi.fct_execution_block_head`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_block_head FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_block_head_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_date_time** | `DateTime` | *The block timestamp* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_hash** | `FixedString(66)` | *The block hash* |
+| **parent_hash** | `FixedString(66)` | *The parent block hash* |
+| **author** | `Nullable(String)` | *The block author* |
+| **gas_used** | `Nullable(UInt64)` | *The block gas used* |
+| **gas_limit** | `UInt64` | *The block gas limit* |
+| **base_fee_per_gas** | `Nullable(UInt64)` | *The block base fee per gas* |
+| **blob_gas_used** | `Nullable(UInt64)` | *The blob gas used by the block (EIP-4844). Null before Cancun* |
+| **excess_blob_gas** | `Nullable(UInt64)` | *The excess blob gas of the block (EIP-4844). Null before Cancun* |
+| **transaction_count** | `UInt32` | *The number of transactions in the block* |
+| **log_count** | `Nullable(UInt32)` | *The number of logs in the block. Null when no collector\'s node served the block\'s receipts, which happens for a block none of them adopted* |
+| **collector_count** | `UInt8` | *How many head collectors saw the block* |
+
 ## fct_execution_block_size_daily
 
 Daily RLP size of execution blocks against the EIP-7934 cap
@@ -14292,6 +14769,118 @@ echo """
 | **avg_log_count_per_transaction** | `Float64` | *Average logs per transaction* |
 | **cumulative_receipt_bytes** | `UInt64` | *Running total of receipt bytes since genesis* |
 
+## fct_execution_reorg_daily
+
+Daily execution reorg counts by depth, from the orphaned blocks in fct_execution_block. A reorg is a block seen at head that lost its height, with the blocks built on it. That includes a payload replaced without a beacon reorg, such as a canonical beacon block whose payload the next slot rebuilt at the same height (hoodi block 4,230,583), so it can exceed fct_reorg_daily for the same period
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_reorg_daily`
+- **sepolia**: `sepolia.fct_execution_reorg_daily`
+- **holesky**: `holesky.fct_execution_reorg_daily`
+- **hoodi**: `hoodi.fct_execution_reorg_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_reorg_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_reorg_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *Day of the reorg\'s first orphaned block* |
+| **depth** | `UInt16` | *Heights the orphaned branch spans, following parent hashes* |
+| **reorg_count** | `UInt32` | *Number of execution reorgs of this depth* |
+
+## fct_execution_reorg_hourly
+
+Hourly execution reorg counts by depth, from the orphaned blocks in fct_execution_block. A reorg is a block seen at head that lost its height, with the blocks built on it. That includes a payload replaced without a beacon reorg, such as a canonical beacon block whose payload the next slot rebuilt at the same height (hoodi block 4,230,583), so it can exceed fct_reorg_hourly for the same period
+
+### Availability
+Data is partitioned by **toStartOfMonth(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_reorg_hourly`
+- **sepolia**: `sepolia.fct_execution_reorg_hourly`
+- **holesky**: `holesky.fct_execution_reorg_hourly`
+- **hoodi**: `hoodi.fct_execution_reorg_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_reorg_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_reorg_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *Start of the hour of the reorg\'s first orphaned block* |
+| **depth** | `UInt16` | *Heights the orphaned branch spans, following parent hashes* |
+| **reorg_count** | `UInt32` | *Number of execution reorgs of this depth* |
+
 ## fct_execution_request_outcome
 
 What the beacon chain did with every EIP-6110 deposit, EIP-7002 withdrawal and exit, and EIP-7251 consolidation request: applied, rejected with the reason, pending, or unknown
@@ -14663,6 +15252,64 @@ echo """
     SELECT
         *
     FROM .fct_execution_tps_hourly
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## fct_execution_transaction_head
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_execution_transaction_head
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_execution_transaction_head
     WHERE
     LIMIT 3
     FORMAT Pretty
@@ -22641,7 +23288,7 @@ echo """
 
 ## fct_validator_consolidation_by_entity_daily
 
-Stake each entity moved onto 0x02 credentials each day, by the entity of the validator it left: consolidations from 0x01 sources, merges of 0x02 sources, and switches
+Stake each organisation moved onto 0x02 credentials each day, by the organisation and operator organisation of the validator it left: consolidations from 0x01 sources, merges of 0x02 sources, and switches. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfYear(day_start_date)**.
@@ -22692,7 +23339,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *The day (UTC)* |
-| **entity** | `String` | *Entity of the validator the stake left, from dim_node as it is today, or unknown* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `String` | *The organisation, under the column name readers used before the attribution roles* |
 | **consolidated_count** | `UInt32` | *Consolidations the queue processed during the day whose source had 0x01 credentials* |
 | **consolidated_effective_balance** | `UInt64` | *Effective balance those sources moved onto 0x02 targets, in Gwei, excluding slashed sources* |
 | **merged_count** | `UInt32` | *Consolidations the queue processed during the day whose source already had 0x02 credentials* |
@@ -22891,7 +23540,7 @@ echo """
 
 ## fct_validator_count_by_entity_by_status_daily
 
-Daily validator count by entity and status, derived from canonical_beacon_validators joined with dim_node
+Daily validator count by organisation and status, from canonical_beacon_validators and dim_validator_attribution. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(day_start_date)**.
@@ -22942,7 +23591,7 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **day_start_date** | `Date` | *Start of the day period* |
-| **entity** | `LowCardinality(String)` | *Entity name from dim_node mapping* |
+| **entity** | `LowCardinality(String)` | *Organisation from dim_validator_attribution as of the day, unknown when not attributed* |
 | **status** | `LowCardinality(String)` | *Validator status (active_ongoing, pending_queued, etc)* |
 | **validator_count** | `UInt32` | *Number of validators with this status for this entity on this day* |
 
@@ -23187,7 +23836,7 @@ echo """
 
 ## fct_validator_performance_by_entity_rolling
 
-Attestation and block proposal performance per staking entity over rolling periods, refreshed every 30 minutes: one row per period and entity with duties or proposals in it. 24h sums fct_attestation_vote_correctness_by_entity_hourly and fct_block_proposer_by_entity over the last 24 complete hours. The day periods sum fct_attestation_vote_correctness_by_entity_daily and fct_block_proposal_by_entity_daily over the last complete UTC days. The rows of a period sum to the whole network
+Attestation and block proposal performance per staking organisation and operator organisation over rolling periods, refreshed every 30 minutes: one row per period, organisation and operator organisation with duties or proposals in it. 24h sums fct_attestation_vote_correctness_by_entity_hourly and fct_block_proposer_by_entity over the last 24 complete hours. The day periods sum fct_attestation_vote_correctness_by_entity_daily and fct_block_proposal_by_entity_daily over the last complete UTC days. The rows of a period sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 This table has no partitioning.
@@ -23238,7 +23887,9 @@ echo """
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
 | **period** | `LowCardinality(String)` | *Rolling period: 24h (the last 24 complete hours), 7d, 30d, 90d or 1y (the last complete UTC days), or all (every day with data)* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the validators in dim_node, or unknown* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **period_start_date_time** | `DateTime` | *Start of the period, or of the data when it starts later* |
 | **period_end_date_time** | `DateTime` | *End of the period, exclusive* |
 | **total_duties** | `UInt64` | *Attestation duties* |
@@ -23530,7 +24181,7 @@ echo """
 
 ## fct_validator_stake_by_entity_daily
 
-Active validators and stake by entity and withdrawal credential type, one snapshot per day
+Active validators and stake by organisation and operator organisation and withdrawal credential type, one snapshot per day. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfYear(day_start_date)**.
@@ -23583,7 +24234,9 @@ echo """
 | **day_start_date** | `Date` | *The day (UTC)* |
 | **epoch** | `UInt32` | *Epoch of the snapshot: the last epoch of the day, or the latest epoch for today* |
 | **epoch_start_date_time** | `DateTime` | *Wall clock time when the snapshot epoch started* |
-| **entity** | `String` | *Entity label from dim_node as it is today, or unknown* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **entity** | `String` | *The organisation, under the column name readers used before the attribution roles* |
 | **credential_type** | `LowCardinality(String)` | *Withdrawal credential prefix at the snapshot: 0x00, 0x01 or 0x02* |
 | **active_validator_count** | `UInt32` | *Active validators (active_ongoing, active_exiting, active_slashed)* |
 | **active_effective_balance** | `UInt64` | *Sum of active validators\' effective balance in Gwei (active stake)* |
@@ -23648,6 +24301,64 @@ echo """
 | **active_validator_count** | `UInt32` | *Active validators (active_ongoing, active_exiting, active_slashed)* |
 | **active_effective_balance** | `UInt64` | *Sum of active validators\' effective balance in Gwei (active stake)* |
 | **active_balance** | `UInt64` | *Sum of active validators\' balance in Gwei* |
+
+## fct_validator_stake_by_label_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_validator_stake_by_label_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_validator_stake_by_label_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## fct_verifier_call_daily
 
@@ -25573,7 +26284,7 @@ echo """
 
 ## int_block_graffiti_release
 
-Canonical blocks with the client releases their graffiti resolves to, resolved like the Lab slot page. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version
+Canonical blocks with the client releases their graffiti resolves to, resolved like the Lab slot page. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -25629,7 +26340,11 @@ echo """
 | **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
 | **block_root** | `String` | *The root of the canonical beacon block* |
 | **proposer_index** | `UInt32` | *The validator index of the block proposer* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **operator** | `String` | *The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **graffiti_format** | `LowCardinality(String)` | *Graffiti format from fct_block_graffiti that identified the clients* |
 | **consensus_client** | `LowCardinality(String)` | *Consensus client named by the graffiti, e.g. lighthouse, or unknown* |
 | **consensus_client_version** | `LowCardinality(String)` | *Consensus client release version from dim_client_release (or the release a branch commit builds on), else the version the graffiti states, empty when unresolved* |
@@ -33555,6 +34270,75 @@ echo """
 | **gas_block_size** | `UInt64` | *Total block size gas (from intrinsic calldata)* |
 | **gas_refund** | `UInt64` | *Gas refund from SSTORE operations* |
 | **meta_network_name** | `LowCardinality(String)` | *The name of the network* |
+
+## int_validator_attribution_stakalytics
+
+Validator attributions from Stakalytics (pintail.xyz/staking, CC BY 4.0): one row per validator per interval it kept one attribution, per load. Loads stay separate until the loader removes earlier ones. Mainnet only
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_validator_attribution_stakalytics`
+- **sepolia**: `sepolia.int_validator_attribution_stakalytics`
+- **holesky**: `holesky.int_validator_attribution_stakalytics`
+- **hoodi**: `hoodi.int_validator_attribution_stakalytics`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_validator_attribution_stakalytics FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_validator_attribution_stakalytics_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **validator_index** | `UInt32` | *The index of the validator* |
+| **from_epoch** | `UInt32` | *First epoch of the interval the validator kept this attribution* |
+| **to_epoch** | `Nullable(UInt32)` | *Epoch the interval ended, NULL while it is open* |
+| **organisation** | `LowCardinality(String)` | *Organisation behind the allocator, a Stakalytics entity id such as coinbase or lido, empty when unattributed* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, empty when unattributed* |
+| **allocator_basis** | `LowCardinality(String)` | *How the allocator is known: derived (read from protocol contracts), asserted (a recorded decision) or inferred (a heuristic)* |
+| **allocator_method** | `LowCardinality(String)` | *Stakalytics method behind the allocator, such as lido.signing_key or decision.attribute* |
+| **operator** | `String` | *Who runs the keys, such as a Lido node operator lido/1/10. Set on the interval holding snapshot_epoch, and on earlier intervals when every current validator of the box shares it or the validator kept its allocator, empty otherwise* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation running the operator, set as operator is* |
+| **operator_basis** | `LowCardinality(String)` | *How the operator is known: derived, asserted or inferred* |
+| **operator_method** | `LowCardinality(String)` | *Stakalytics method behind the operator* |
+| **operator_owner** | `LowCardinality(String)` | *Ultimate owner of the operator organisation, where a Stakalytics decision records one* |
+| **principal** | `LowCardinality(String)` | *Whose ETH it is, where that differs from the allocator and a Stakalytics decision establishes it, on the interval holding snapshot_epoch only* |
+| **custodian** | `LowCardinality(String)` | *Who holds the withdrawal address for another, where a Stakalytics decision establishes it, on the interval holding snapshot_epoch only* |
+| **snapshot_epoch** | `UInt32` | *Last epoch the loaded Stakalytics dataset covers* |
+| **load_rows** | `UInt32` | *Rows in the load this row came from, so a reader can tell a load every shard has fully received* |
 
 ## int_verifier_precompile_call
 

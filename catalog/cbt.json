@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T12:13:01Z",
+  "generated_at": "2026-12-17T22:05:23Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -682,6 +682,118 @@
       ]
     },
     {
+      "name": "dim_entity_address_seed",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "withdrawal_address",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Withdrawal addresses whose validators Stakalytics leaves unattributed and the retired MigaLabs labels named one way (at least 90% of their stake), mapped once to organisations through dim_entity_alias",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "withdrawal_address",
+          "type": "String",
+          "description": "Withdrawal address, lowercase 0x-prefixed"
+        },
+        {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation the address maps to"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Operator organisation the address maps to, empty when the labels did not say"
+        },
+        {
+          "name": "migalabs_name",
+          "type": "String",
+          "description": "The retired MigaLabs label the address was seeded from"
+        }
+      ]
+    },
+    {
+      "name": "dim_entity_alias",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "name",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Crosswalk from the retired MigaLabs entity labels to organisations",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "description": "A retired MigaLabs entity label"
+        },
+        {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation the label maps to: a Stakalytics entity id, or our own id where Stakalytics names none"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Operator organisation the label maps to, empty when it does not name one"
+        },
+        {
+          "name": "method",
+          "type": "LowCardinality(String)",
+          "description": "How the label was mapped: stakalytics_majority (at least 90% of its stake), stakalytics_name (same name), lido_operator (a Lido node operator label), hand, own, whale_majority (an old whale_<prefix> name whose stake Stakalytics mostly attributes to one organisation) or whale_address (the whale cluster of its largest unattributed withdrawal address)"
+        }
+      ]
+    },
+    {
       "name": "dim_function_signature",
       "database": "cbt",
       "cbt_table": true,
@@ -1002,6 +1114,77 @@
       ]
     },
     {
+      "name": "dim_stakalytics_entity",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "entity",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Entities named by Stakalytics (pintail.xyz/staking, CC BY 4.0). Mainnet only",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "entity",
+          "type": "String",
+          "description": "Stakalytics entity id, such as coinbase/prime, stable across releases"
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "description": "Display name"
+        },
+        {
+          "name": "kind",
+          "type": "LowCardinality(String)",
+          "description": "Kind of entity, such as exchange, node_operator or liquid_staking_protocol"
+        },
+        {
+          "name": "parent",
+          "type": "String",
+          "description": "Parent entity id, empty for an organisation"
+        },
+        {
+          "name": "organisation",
+          "type": "String",
+          "description": "Top of the entity chain of parents"
+        },
+        {
+          "name": "owner",
+          "type": "String",
+          "description": "Ultimate owner of an operator organisation, where a Stakalytics decision records one"
+        },
+        {
+          "name": "url",
+          "type": "String",
+          "description": "Website"
+        }
+      ]
+    },
+    {
       "name": "dim_staking_protocol_address",
       "database": "cbt",
       "cbt_table": true,
@@ -1226,6 +1409,188 @@
           "name": "withdrawable_epoch",
           "type": "Nullable(UInt64)",
           "description": "Epoch the validator becomes or became withdrawable. NULL if no exit has been initiated"
+        }
+      ]
+    },
+    {
+      "name": "dim_validator_attribution",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "validator_index",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Who stands behind each validator as of each epoch: Stakalytics (pintail.xyz/staking, CC BY 4.0), then the Rocket Pool registry, our own validator ranges and names, the address seed, address matching and whale clusters",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "validator_index",
+          "type": "UInt32",
+          "description": "The index of the validator"
+        },
+        {
+          "name": "from_epoch",
+          "type": "UInt32",
+          "description": "First epoch this attribution applies to. A validator\\'s first row starts at 0, so it also covers the validator before activation"
+        },
+        {
+          "name": "to_epoch",
+          "type": "Nullable(UInt32)",
+          "description": "from_epoch of the validator\\'s next row, NULL on its current row"
+        },
+        {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, such as lido, coinbase or whale_<withdrawal address>, empty when unattributed"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime, lido/1 or rocket-pool/reth, empty when unknown"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The single operator running the keys, such as the Lido node operator lido/1/10 or rocket-pool/node/<address>, empty when unknown"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation behind the operator, such as figment for lido/1/10, empty when unknown. Lido CSM operators and Rocket Pool nodes usually have none"
+        },
+        {
+          "name": "principal",
+          "type": "LowCardinality(String)",
+          "description": "Whose ETH it is, where Stakalytics establishes that it differs from the allocator, empty otherwise. Current rows only"
+        },
+        {
+          "name": "custodian",
+          "type": "LowCardinality(String)",
+          "description": "Who holds the withdrawal address for another, where Stakalytics establishes it, empty otherwise. Current rows only"
+        },
+        {
+          "name": "organisation_source",
+          "type": "LowCardinality(String)",
+          "description": "Source of the organisation: stakalytics, rocketpool, cartographoor, dora, address_seed, address_match or whale_cluster"
+        },
+        {
+          "name": "organisation_basis",
+          "type": "LowCardinality(String)",
+          "description": "How the organisation is known: derived, asserted or inferred (Stakalytics and our own matching), or legacy (the address seed)"
+        },
+        {
+          "name": "operator_source",
+          "type": "LowCardinality(String)",
+          "description": "Source of the operator, or of the operator organisation where there is no operator, as organisation_source. Where the Rocket Pool registry names the node, the operator organisation can still come from Stakalytics"
+        },
+        {
+          "name": "operator_basis",
+          "type": "LowCardinality(String)",
+          "description": "How the operator is known, as organisation_basis"
+        }
+      ]
+    },
+    {
+      "name": "dim_validator_label",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "role",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Every label of each attribution role with its display name and the evidence behind it. Names, kinds and websites come from Stakalytics (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "role",
+          "type": "LowCardinality(String)",
+          "description": "Attribution role: organisation (whose staking product holds the stake), allocator (the product or module that chose the operator), operator_organisation (the company running the keys), operator (the single operator, such as a Lido node operator), principal (whose ETH it is, where Stakalytics names it) or custodian (who holds the withdrawal address, where Stakalytics names it)"
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "description": "The label, as dim_validator_attribution writes it"
+        },
+        {
+          "name": "display_name",
+          "type": "String",
+          "description": "Name to show: the Stakalytics entity name, else for an operator organisation the Stakalytics name of its validators\\' most common operator, else for an organisation its retired MigaLabs name, else the label"
+        },
+        {
+          "name": "kind",
+          "type": "LowCardinality(String)",
+          "description": "Stakalytics entity kind, such as exchange or node_operator, empty when Stakalytics has no entity for the label"
+        },
+        {
+          "name": "url",
+          "type": "String",
+          "description": "The entity\\'s website, from Stakalytics"
+        },
+        {
+          "name": "source",
+          "type": "LowCardinality(String)",
+          "description": "Source most of its validators take this label from: stakalytics, rocketpool, cartographoor, dora, address_seed, address_match or whale_cluster"
+        },
+        {
+          "name": "basis",
+          "type": "LowCardinality(String)",
+          "description": "How most of them are known: derived, asserted, inferred or legacy, empty for principal and custodian"
+        },
+        {
+          "name": "method",
+          "type": "LowCardinality(String)",
+          "description": "Stakalytics method behind most of them, such as lido.signing_key or decision.attribute, empty for other sources"
+        },
+        {
+          "name": "validator_count",
+          "type": "UInt32",
+          "description": "Active validators (active_ongoing, active_exiting or active_slashed in dim_validator) currently carrying the label. Labels whose validators have all exited stay with 0"
         }
       ]
     },
@@ -1923,6 +2288,11 @@
           "description": "Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily"
         },
         {
+          "name": "first_signed",
+          "type": "Bool",
+          "description": "Whether the address signed for the first time over the day, with a transaction or an EIP-7702 authorization, whatever its balance at the end of it"
+        },
+        {
           "name": "address_count",
           "type": "UInt32",
           "description": "Addresses that made the transition"
@@ -1992,6 +2362,11 @@
           "name": "eth_tier",
           "type": "UInt32",
           "description": "Balance band in ETH of the larger of the two balances, as eth_tier in fct_address_eth_balance_by_key_exposure_daily"
+        },
+        {
+          "name": "first_signed",
+          "type": "Bool",
+          "description": "Whether the address signed for the first time over the day, with a transaction or an EIP-7702 authorization, whatever its balance at the end of it"
         },
         {
           "name": "address_count",
@@ -3429,7 +3804,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Attestation liveness aggregated by entity, preferring settled canonical participation over the real-time head view. One row per (slot, entity) with counts for both attested and missed attestations.",
+      "description": "Attestation liveness aggregated by organisation and operator organisation, preferring settled canonical participation over the real-time head view. One row per (slot, organisation, operator_organisation) with counts for both attested and missed attestations. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -3459,9 +3834,19 @@
           "description": "The wall clock time when the epoch started"
         },
         {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "String",
-          "description": "The entity (staking provider) associated with the validators, unknown if not mapped"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "attestation_count",
@@ -3500,7 +3885,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Attestation liveness aggregated by entity for the head chain. One row per (slot, entity) with counts for both attested and missed attestations.",
+      "description": "Attestation liveness aggregated by organisation and operator organisation for the head chain. One row per (slot, organisation, operator_organisation) with counts for both attested and missed attestations. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -3530,9 +3915,19 @@
           "description": "The wall clock time when the epoch started"
         },
         {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "String",
-          "description": "The entity (staking provider) associated with the validators, unknown if not mapped"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "attestation_count",
@@ -4849,7 +5244,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Daily attestation liveness, vote correctness and inclusion per staking entity on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of a day sum to the whole network",
+      "description": "Daily attestation liveness, vote correctness and inclusion per staking organisation and operator organisation on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -4864,9 +5259,19 @@
           "description": "Start of the day period"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the validators in dim_node, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "validator_count",
@@ -5021,7 +5426,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Hourly attestation liveness, vote correctness and inclusion per staking entity on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of an hour sum to the whole network",
+      "description": "Hourly attestation liveness, vote correctness and inclusion per staking organisation and operator organisation on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of an hour sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -5036,9 +5441,19 @@
           "description": "Start of the hour period"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the validators in dim_node, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "validator_count",
@@ -8301,7 +8716,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Canonical beacon block graffiti with the consensus and execution clients it names, parsed from the engine API client version codes or client default graffiti",
+      "description": "Canonical beacon block graffiti with the consensus and execution clients it names, parsed from the engine API client version codes or client default graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -8376,9 +8791,29 @@
           "description": "Execution client commit prefix carried by the graffiti, empty when the graffiti carries none"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node (ethseer on public networks), empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         }
       ]
     },
@@ -8407,7 +8842,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Daily canonical block counts per proposer entity and consensus and execution client pair named by block graffiti",
+      "description": "Daily canonical block counts per proposer organisation and operator organisation and consensus and execution client pair named by block graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -8422,9 +8857,19 @@
           "description": "Start of the day period"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "consensus_client",
@@ -8534,7 +8979,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Hourly canonical block counts per proposer entity and consensus and execution client pair named by block graffiti",
+      "description": "Hourly canonical block counts per proposer organisation and operator organisation and consensus and execution client pair named by block graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -8549,9 +8994,19 @@
           "description": "The wall clock time at the start of the hour"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "consensus_client",
@@ -8768,7 +9223,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Daily canonical block counts per staking entity, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version",
+      "description": "Daily canonical block counts per staking organisation and operator organisation, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -8783,9 +9238,19 @@
           "description": "Start of the day period"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "layer",
@@ -8925,7 +9390,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Hourly canonical block counts per staking entity, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version",
+      "description": "Hourly canonical block counts per staking organisation and operator organisation, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -8940,9 +9405,19 @@
           "description": "Start of the hour period"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "layer",
@@ -9001,7 +9476,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Weekly (Monday to Sunday, UTC) canonical block counts per staking entity, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version",
+      "description": "Weekly (Monday to Sunday, UTC) canonical block counts per staking organisation and operator organisation, per consensus and execution client release resolved from block graffiti. Each block counts once per layer. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -9016,9 +9491,19 @@
           "description": "Start of the week period (Monday, UTC)"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "layer",
@@ -11182,7 +11667,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Daily block proposals per staking entity on the finalized chain: canonical blocks, MEV share and value, orphaned blocks and missed slots. Proposals due are block_count + orphaned_block_count + missed_slot_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of a day sum to the whole network",
+      "description": "Daily block proposals per staking organisation and operator organisation on the finalized chain: canonical blocks, MEV share and value, orphaned blocks and missed slots. Proposals due are block_count + orphaned_block_count + missed_slot_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -11197,9 +11682,19 @@
           "description": "Start of the day period"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the scheduled proposer in dim_node, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "block_count",
@@ -11507,7 +12002,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Every slot of the finalized chain with the staking entity of its scheduled proposer and how the proposal ended: canonical, orphaned or missed. Validators map to their current entity in dim_node, and validators it does not name are unknown",
+      "description": "Every slot of the finalized chain with the organisation and operator of its scheduled proposer and how the proposal ended: canonical, orphaned or missed. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -11537,9 +12032,29 @@
           "description": "The wall clock time when the epoch started"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the scheduled proposer in dim_node, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "proposer_validator_index",
@@ -11659,7 +12174,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Block proposer entity for the unfinalized chain",
+      "description": "Block proposer organisation, allocator, operator organisation and operator for the unfinalized chain. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -11689,9 +12204,29 @@
           "description": "The wall clock time when the epoch started"
         },
         {
+          "name": "organisation",
+          "type": "Nullable(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
+          "name": "allocator",
+          "type": "Nullable(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "Nullable(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
+          "name": "operator",
+          "type": "Nullable(String)",
+          "description": "The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
           "name": "entity",
           "type": "Nullable(String)",
-          "description": "The entity that proposed the block"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         }
       ]
     },
@@ -18995,6 +19530,193 @@
       ]
     },
     {
+      "name": "fct_execution_block",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Execution blocks from the first head block on, with their status: every finalized block as canonical, and every block seen at head that lost its height to another as orphaned",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_hash",
+          "type": "FixedString(66)",
+          "description": "The block hash"
+        },
+        {
+          "name": "parent_hash",
+          "type": "FixedString(66)",
+          "description": "The parent block hash"
+        },
+        {
+          "name": "author",
+          "type": "Nullable(String)",
+          "description": "The block author"
+        },
+        {
+          "name": "gas_used",
+          "type": "Nullable(UInt64)",
+          "description": "The block gas used"
+        },
+        {
+          "name": "gas_limit",
+          "type": "UInt64",
+          "description": "The block gas limit"
+        },
+        {
+          "name": "base_fee_per_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The block base fee per gas"
+        },
+        {
+          "name": "status",
+          "type": "LowCardinality(String)",
+          "description": "canonical for the finalized block at its height, orphaned for a block seen at head that lost its height to another"
+        },
+        {
+          "name": "collector_count",
+          "type": "UInt8",
+          "description": "How many head collectors saw the block, 0 for a canonical block none of them saw"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_block_head",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Execution blocks seen at chain head, one row per block hash, including blocks later orphaned. A contested height has one row per competing block. fct_execution_block says which one became canonical",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_hash",
+          "type": "FixedString(66)",
+          "description": "The block hash"
+        },
+        {
+          "name": "parent_hash",
+          "type": "FixedString(66)",
+          "description": "The parent block hash"
+        },
+        {
+          "name": "author",
+          "type": "Nullable(String)",
+          "description": "The block author"
+        },
+        {
+          "name": "gas_used",
+          "type": "Nullable(UInt64)",
+          "description": "The block gas used"
+        },
+        {
+          "name": "gas_limit",
+          "type": "UInt64",
+          "description": "The block gas limit"
+        },
+        {
+          "name": "base_fee_per_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The block base fee per gas"
+        },
+        {
+          "name": "blob_gas_used",
+          "type": "Nullable(UInt64)",
+          "description": "The blob gas used by the block (EIP-4844). Null before Cancun"
+        },
+        {
+          "name": "excess_blob_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The excess blob gas of the block (EIP-4844). Null before Cancun"
+        },
+        {
+          "name": "transaction_count",
+          "type": "UInt32",
+          "description": "The number of transactions in the block"
+        },
+        {
+          "name": "log_count",
+          "type": "Nullable(UInt32)",
+          "description": "The number of logs in the block. Null when no collector\\'s node served the block\\'s receipts, which happens for a block none of them adopted"
+        },
+        {
+          "name": "collector_count",
+          "type": "UInt8",
+          "description": "How many head collectors saw the block"
+        }
+      ]
+    },
+    {
       "name": "fct_execution_block_size_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -20106,6 +20828,108 @@
       ]
     },
     {
+      "name": "fct_execution_reorg_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily execution reorg counts by depth, from the orphaned blocks in fct_execution_block. A reorg is a block seen at head that lost its height, with the blocks built on it. That includes a payload replaced without a beacon reorg, such as a canonical beacon block whose payload the next slot rebuilt at the same height (hoodi block 4,230,583), so it can exceed fct_reorg_daily for the same period",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Day of the reorg\\'s first orphaned block"
+        },
+        {
+          "name": "depth",
+          "type": "UInt16",
+          "description": "Heights the orphaned branch spans, following parent hashes"
+        },
+        {
+          "name": "reorg_count",
+          "type": "UInt32",
+          "description": "Number of execution reorgs of this depth"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_reorg_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Hourly execution reorg counts by depth, from the orphaned blocks in fct_execution_block. A reorg is a block seen at head that lost its height, with the blocks built on it. That includes a payload replaced without a beacon reorg, such as a canonical beacon block whose payload the next slot rebuilt at the same height (hoodi block 4,230,583), so it can exceed fct_reorg_hourly for the same period",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the hour of the reorg\\'s first orphaned block"
+        },
+        {
+          "name": "depth",
+          "type": "UInt16",
+          "description": "Heights the orphaned branch spans, following parent hashes"
+        },
+        {
+          "name": "reorg_count",
+          "type": "UInt32",
+          "description": "Number of execution reorgs of this depth"
+        }
+      ]
+    },
+    {
       "name": "fct_execution_request_outcome",
       "database": "cbt",
       "cbt_table": true,
@@ -20728,6 +21552,132 @@
           "name": "moving_avg_tps",
           "type": "Float32",
           "description": "Moving average TPS (6-hour window)"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_transaction_head",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Transactions of the execution blocks seen at chain head, one row per transaction and block hash, including blocks later orphaned. A transaction in two competing blocks has a row for each, with that block\\'s outcome",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_hash",
+          "type": "FixedString(66)",
+          "description": "The hash of the block that holds the transaction"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "The position of the transaction in the block"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction hash"
+        },
+        {
+          "name": "nonce",
+          "type": "UInt64",
+          "description": "The transaction nonce"
+        },
+        {
+          "name": "from_address",
+          "type": "String",
+          "description": "The transaction from address"
+        },
+        {
+          "name": "to_address",
+          "type": "Nullable(String)",
+          "description": "The transaction to address. Null for a contract creation"
+        },
+        {
+          "name": "value",
+          "type": "UInt256",
+          "description": "The transaction value in wei"
+        },
+        {
+          "name": "gas_limit",
+          "type": "UInt64",
+          "description": "The transaction gas limit"
+        },
+        {
+          "name": "gas_price",
+          "type": "UInt128",
+          "description": "The transaction gas price"
+        },
+        {
+          "name": "transaction_type",
+          "type": "UInt8",
+          "description": "The transaction type"
+        },
+        {
+          "name": "n_input_bytes",
+          "type": "UInt32",
+          "description": "The size of the transaction input in bytes"
+        },
+        {
+          "name": "blob_count",
+          "type": "UInt32",
+          "description": "The number of blobs the transaction carries (EIP-4844)"
+        },
+        {
+          "name": "success",
+          "type": "Nullable(Bool)",
+          "description": "Whether the transaction succeeded in this block. Null when no collector\\'s node served the block\\'s receipts"
+        },
+        {
+          "name": "gas_used",
+          "type": "Nullable(UInt64)",
+          "description": "The gas the transaction used in this block. Null when no collector\\'s node served the block\\'s receipts"
+        },
+        {
+          "name": "effective_gas_price",
+          "type": "Nullable(UInt64)",
+          "description": "The gas price the transaction paid in this block. Null when no collector\\'s node served it"
+        },
+        {
+          "name": "contract_address",
+          "type": "Nullable(FixedString(42))",
+          "description": "The address the transaction created. Null on a transaction that created none, or when no collector\\'s node served the block\\'s receipts"
         }
       ]
     },
@@ -28540,7 +29490,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Staking protocol flows per day, from each protocol\\'s first flow to today: ETH deposited, withdrawal requests, finalizations and ETH paid out",
+      "description": "Staking protocol flows per day, from each protocol\\'s first flow to its latest: ETH deposited, withdrawal requests, finalizations and ETH paid out",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -28636,7 +29586,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Staking protocol exchange rates per day, from each protocol\\'s first rate update to today, with 7 and 30 day APR",
+      "description": "Staking protocol exchange rates per day, from each protocol\\'s first rate update to the latest rate update of any protocol, with 7 and 30 day APR",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -28803,7 +29753,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Staking protocol withdrawal queues per day, from each queue\\'s first request to today: requests, finalizations and claims, and what was waiting for finalization at the end of the day",
+      "description": "Staking protocol withdrawal queues per day, from each queue\\'s first request to the day of its protocol\\'s latest event: requests, finalizations and claims, and what was waiting for finalization at the end of the day",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -32056,7 +33006,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Stake each entity moved onto 0x02 credentials each day, by the entity of the validator it left: consolidations from 0x01 sources, merges of 0x02 sources, and switches",
+      "description": "Stake each organisation moved onto 0x02 credentials each day, by the organisation and operator organisation of the validator it left: consolidations from 0x01 sources, merges of 0x02 sources, and switches. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -32071,9 +33021,19 @@
           "description": "The day (UTC)"
         },
         {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "String",
-          "description": "Entity of the validator the stake left, from dim_node as it is today, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "consolidated_count",
@@ -32390,7 +33350,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Daily validator count by entity and status, derived from canonical_beacon_validators joined with dim_node",
+      "description": "Daily validator count by organisation and status, from canonical_beacon_validators and dim_validator_attribution. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -32407,7 +33367,7 @@
         {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Entity name from dim_node mapping"
+          "description": "Organisation from dim_validator_attribution as of the day, unknown when not attributed"
         },
         {
           "name": "status",
@@ -32730,7 +33690,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Attestation and block proposal performance per staking entity over rolling periods, refreshed every 30 minutes: one row per period and entity with duties or proposals in it. 24h sums fct_attestation_vote_correctness_by_entity_hourly and fct_block_proposer_by_entity over the last 24 complete hours. The day periods sum fct_attestation_vote_correctness_by_entity_daily and fct_block_proposal_by_entity_daily over the last complete UTC days. The rows of a period sum to the whole network",
+      "description": "Attestation and block proposal performance per staking organisation and operator organisation over rolling periods, refreshed every 30 minutes: one row per period, organisation and operator organisation with duties or proposals in it. 24h sums fct_attestation_vote_correctness_by_entity_hourly and fct_block_proposer_by_entity over the last 24 complete hours. The day periods sum fct_attestation_vote_correctness_by_entity_daily and fct_block_proposal_by_entity_daily over the last complete UTC days. The rows of a period sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -32745,9 +33705,19 @@
           "description": "Rolling period: 24h (the last 24 complete hours), 7d, 30d, 90d or 1y (the last complete UTC days), or all (every day with data)"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the validators in dim_node, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "period_start_date_time",
@@ -33300,7 +34270,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Active validators and stake by entity and withdrawal credential type, one snapshot per day",
+      "description": "Active validators and stake by organisation and operator organisation and withdrawal credential type, one snapshot per day. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -33325,9 +34295,19 @@
           "description": "Wall clock time when the snapshot epoch started"
         },
         {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
           "name": "entity",
           "type": "String",
-          "description": "Entity label from dim_node as it is today, or unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "credential_type",
@@ -33419,6 +34399,72 @@
           "name": "active_balance",
           "type": "UInt64",
           "description": "Sum of active validators\\' balance in Gwei"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_stake_by_label_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Active validators and stake per day for each label of each attribution role. Each role\\'s rows of a day sum to the day in fct_validator_stake_by_entity_daily. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Epoch of the day\\'s snapshot, the same as fct_validator_stake_by_entity_daily"
+        },
+        {
+          "name": "role",
+          "type": "LowCardinality(String)",
+          "description": "Attribution role: organisation (whose staking product holds the stake), allocator (the product or module that chose the operator), operator_organisation (the company running the keys), operator (the single operator, such as a Lido node operator), principal (whose ETH it is, where Stakalytics names it) or custodian (who holds the withdrawal address, where Stakalytics names it)"
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "description": "The role\\'s label from dim_validator_attribution as of the snapshot epoch, unknown when the validator has none"
+        },
+        {
+          "name": "active_validator_count",
+          "type": "UInt32",
+          "description": "Active validators (active_ongoing, active_exiting, active_slashed) with this label"
+        },
+        {
+          "name": "active_effective_balance",
+          "type": "UInt64",
+          "description": "Their effective balance in Gwei"
         }
       ]
     },
@@ -36187,7 +37233,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Canonical blocks with the client releases their graffiti resolves to, resolved like the Lab slot page. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version",
+      "description": "Canonical blocks with the client releases their graffiti resolves to, resolved like the Lab slot page. release_status: commit_match (the commit is a release tag commit agreeing with any version the graffiti states), commit_untagged (a default or release branch commit between tags, version is the release it builds on, else the stated version, empty for a development build with no recent tag), commit_mismatch (the commit resolves to another release than the stated version, which some clients leave stale, version is the commit release), commit_ambiguous (the prefix matches several commits), commit_unmatched (no release or branch commit, a custom or fork build), commit_short (a 2 character commit), commit_zero (an all-zero commit), version_match or version_unmatched (a version string with no commit, matched to a release tag or not), codes_min (client codes without commits), no_commit (no version information) or none (unknown client). Rows whose commit does not resolve keep the version the graffiti states. Rows with neither have an empty version. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -36227,9 +37273,29 @@
           "description": "The validator index of the block proposer"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "graffiti_format",
@@ -47280,6 +48346,122 @@
           "name": "meta_network_name",
           "type": "LowCardinality(String)",
           "description": "The name of the network"
+        }
+      ]
+    },
+    {
+      "name": "int_validator_attribution_stakalytics",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "validator_index",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Validator attributions from Stakalytics (pintail.xyz/staking, CC BY 4.0): one row per validator per interval it kept one attribution, per load. Loads stay separate until the loader removes earlier ones. Mainnet only",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "validator_index",
+          "type": "UInt32",
+          "description": "The index of the validator"
+        },
+        {
+          "name": "from_epoch",
+          "type": "UInt32",
+          "description": "First epoch of the interval the validator kept this attribution"
+        },
+        {
+          "name": "to_epoch",
+          "type": "Nullable(UInt32)",
+          "description": "Epoch the interval ended, NULL while it is open"
+        },
+        {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation behind the allocator, a Stakalytics entity id such as coinbase or lido, empty when unattributed"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, empty when unattributed"
+        },
+        {
+          "name": "allocator_basis",
+          "type": "LowCardinality(String)",
+          "description": "How the allocator is known: derived (read from protocol contracts), asserted (a recorded decision) or inferred (a heuristic)"
+        },
+        {
+          "name": "allocator_method",
+          "type": "LowCardinality(String)",
+          "description": "Stakalytics method behind the allocator, such as lido.signing_key or decision.attribute"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "Who runs the keys, such as a Lido node operator lido/1/10. Set on the interval holding snapshot_epoch, and on earlier intervals when every current validator of the box shares it or the validator kept its allocator, empty otherwise"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation running the operator, set as operator is"
+        },
+        {
+          "name": "operator_basis",
+          "type": "LowCardinality(String)",
+          "description": "How the operator is known: derived, asserted or inferred"
+        },
+        {
+          "name": "operator_method",
+          "type": "LowCardinality(String)",
+          "description": "Stakalytics method behind the operator"
+        },
+        {
+          "name": "operator_owner",
+          "type": "LowCardinality(String)",
+          "description": "Ultimate owner of the operator organisation, where a Stakalytics decision records one"
+        },
+        {
+          "name": "principal",
+          "type": "LowCardinality(String)",
+          "description": "Whose ETH it is, where that differs from the allocator and a Stakalytics decision establishes it, on the interval holding snapshot_epoch only"
+        },
+        {
+          "name": "custodian",
+          "type": "LowCardinality(String)",
+          "description": "Who holds the withdrawal address for another, where a Stakalytics decision establishes it, on the interval holding snapshot_epoch only"
+        },
+        {
+          "name": "snapshot_epoch",
+          "type": "UInt32",
+          "description": "Last epoch the loaded Stakalytics dataset covers"
+        },
+        {
+          "name": "load_rows",
+          "type": "UInt32",
+          "description": "Rows in the load this row came from, so a reader can tell a load every shard has fully received"
         }
       ]
     },

@@ -5,7 +5,11 @@ CREATE TABLE hoodi.fct_block_proposer_entity
     `slot_start_date_time` DateTime COMMENT 'The wall clock time when the slot started' CODEC(DoubleDelta, ZSTD(1)),
     `epoch` UInt32 COMMENT 'The epoch number containing the slot' CODEC(DoubleDelta, ZSTD(1)),
     `epoch_start_date_time` DateTime COMMENT 'The wall clock time when the epoch started' CODEC(DoubleDelta, ZSTD(1)),
-    `entity` Nullable(String) COMMENT 'The entity that proposed the block' CODEC(ZSTD(1))
+    `organisation` Nullable(String) COMMENT 'Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, NULL when not attributed' CODEC(ZSTD(1)),
+    `allocator` Nullable(String) COMMENT 'Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, NULL when not attributed' CODEC(ZSTD(1)),
+    `operator_organisation` Nullable(String) COMMENT 'Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, NULL when not attributed' CODEC(ZSTD(1)),
+    `operator` Nullable(String) COMMENT 'The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, NULL when not attributed' CODEC(ZSTD(1)),
+    `entity` Nullable(String) ALIAS organisation COMMENT 'The organisation, under the column name readers used before the attribution roles'
 )
 ENGINE = Distributed('{cluster}', 'hoodi', 'fct_block_proposer_entity_local', cityHash64(slot_start_date_time))
-COMMENT 'Block proposer entity for the unfinalized chain'
+COMMENT 'Block proposer organisation, allocator, operator organisation and operator for the unfinalized chain. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)'

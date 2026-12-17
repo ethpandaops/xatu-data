@@ -2,7 +2,9 @@ CREATE TABLE hoodi.fct_attestation_vote_correctness_by_entity_daily
 (
     `updated_date_time` DateTime COMMENT 'Timestamp when the record was last updated' CODEC(DoubleDelta, ZSTD(1)),
     `day_start_date` Date COMMENT 'Start of the day period' CODEC(DoubleDelta, ZSTD(1)),
-    `entity` LowCardinality(String) COMMENT 'Staking entity of the validators in dim_node, or unknown' CODEC(ZSTD(1)),
+    `organisation` LowCardinality(String) COMMENT 'Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed',
+    `operator_organisation` LowCardinality(String) COMMENT 'Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed',
+    `entity` LowCardinality(String) ALIAS organisation COMMENT 'The organisation, under the column name readers used before the attribution roles',
     `validator_count` UInt32 COMMENT 'Most validators of the entity with attestation duties in one hour of the day' CODEC(ZSTD(1)),
     `total_duties` UInt64 COMMENT 'Attestation duties' CODEC(ZSTD(1)),
     `attested_count` UInt64 COMMENT 'Attestations included on the finalized chain' CODEC(ZSTD(1)),
@@ -12,5 +14,5 @@ CREATE TABLE hoodi.fct_attestation_vote_correctness_by_entity_daily
     `source_correct_count` UInt64 COMMENT 'Source votes that were correct, from attestations seen on gossip' CODEC(ZSTD(1)),
     `avg_inclusion_distance` Nullable(Float64) COMMENT 'Mean inclusion distance in slots per included attestation, NULL when there were none' CODEC(ZSTD(1))
 )
-ENGINE = Distributed('{cluster}', 'hoodi', 'fct_attestation_vote_correctness_by_entity_daily_local', cityHash64(day_start_date, entity))
-COMMENT 'Daily attestation liveness, vote correctness and inclusion per staking entity on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their current entity in dim_node, and validators it does not name are unknown, so the rows of a day sum to the whole network'
+ENGINE = Distributed('{cluster}', 'hoodi', 'fct_attestation_vote_correctness_by_entity_daily_local', cityHash64(day_start_date, organisation, operator_organisation))
+COMMENT 'Daily attestation liveness, vote correctness and inclusion per staking organisation and operator organisation on the finalized chain. Duties are total_duties = attested_count + missed_count. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to the whole network. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)'
