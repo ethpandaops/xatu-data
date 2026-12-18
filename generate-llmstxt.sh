@@ -986,7 +986,7 @@ generate_footer() {
 - The CBT tables (in the $network database) MUST be your first choice for data. Inspect all the available tables and understand the data before querying.
 - A large amount of CBT tables have _head and _canonical variants. Make sure you know which one you are querying as the data can be different.
 - To check when a block was first seen by nodes in the Xatu network, check the $network.fct_block_first_seen_by_node table.
-- A "best effort" table in $network.dim_node contains validator information like the entity running the validator. In devnets this also contains the node name that is running the validator.
+- $network.dim_validator_attribution says who stands behind each validator as of each epoch: organisation, allocator, operator_organisation and operator, plus principal and custodian where known, and where the organisation and operator came from. Read the current attribution with to_epoch IS NULL, and display names from $network.dim_validator_label. It covers mainnet, hoodi and sepolia. In devnets, $network.dim_node holds the name of the node running each validator.
 - When asked for Grafana compatible queries you should make use of $__timeFilter() over the tables partition column. If asked for Grafana timeseries queries, you need to use $__timeInterval() over the tables partition column, usually with something like toStartOfFiveMinutes() or toStartOfHour().
 
 ## Data Availability
