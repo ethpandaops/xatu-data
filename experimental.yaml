@@ -1,4 +1,4 @@
-generated_at: "2026-12-17T21:53:22Z"
+generated_at: "2026-12-18T11:49:41Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: glamsterdam-devnet-8
