@@ -32,18 +32,6 @@ Events derived from the finalized beacon chain. This data is only derived by a s
 - [`canonical_beacon_state_builder_pending_payment`](#canonical_beacon_state_builder_pending_payment)
 - [`canonical_beacon_state_execution_payload_availability`](#canonical_beacon_state_execution_payload_availability)
 - [`canonical_beacon_state_ptc_member`](#canonical_beacon_state_ptc_member)
-- [`canonical_beacon_block_execution_request_builder_pq_registration`](#canonical_beacon_block_execution_request_builder_pq_registration) 🧪 *Pre-release (heze)*
-- [`canonical_beacon_block_execution_request_validator_pq_registration`](#canonical_beacon_block_execution_request_validator_pq_registration) 🧪 *Pre-release (heze)*
-- [`canonical_beacon_block_execution_request_builder_pq_registration`](#canonical_beacon_block_execution_request_builder_pq_registration) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_block_execution_request_builder_preregistration`](#canonical_beacon_block_execution_request_builder_preregistration) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_block_execution_request_validator_pq_registration`](#canonical_beacon_block_execution_request_validator_pq_registration) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_block_execution_request_validator_preregistration`](#canonical_beacon_block_execution_request_validator_preregistration) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_block_execution_request_voluntary_exit`](#canonical_beacon_block_execution_request_voluntary_exit) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_block_pq_attestation_summary`](#canonical_beacon_block_pq_attestation_summary) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_state_attesting_set`](#canonical_beacon_state_attesting_set) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_state_attesting_set_member`](#canonical_beacon_state_attesting_set_member) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_state_preregistration`](#canonical_beacon_state_preregistration) 🧪 *Pre-release (pq)*
-- [`canonical_beacon_validators_pq_keys`](#canonical_beacon_validators_pq_keys) 🧪 *Pre-release (pq)*
 <!-- schema_toc_end -->
 
 <!-- schema_start -->
@@ -1267,7 +1255,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1372,7 +1360,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list_summary/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list_summary/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1483,7 +1471,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_payload_bid/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_payload_bid/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1592,7 +1580,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_payload_attestation/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_payload_attestation/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1697,7 +1685,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_deposit/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_deposit/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1781,7 +1769,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_exit/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_exit/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1863,7 +1851,7 @@ Data is partitioned **daily** on **epoch_start_date_time** for the following net
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1945,7 +1933,7 @@ Data is partitioned **daily** on **epoch_start_date_time** for the following net
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder_pending_payment/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder_pending_payment/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2027,7 +2015,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_execution_payload_availability/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_execution_payload_availability/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2104,7 +2092,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_ptc_member/2026/12/12.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_ptc_member/2026/12/13.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2159,137 +2147,5 @@ echo """
 | **position** | `UInt32` | *The index of the member within the committee, equal to its bit index in a payload attestation aggregation_bits* |
 | **validator_index** | `UInt32` | *The validator holding this position, which can repeat within a committee* |
 | **meta_network_name** | `LowCardinality(String)` | *Ethereum network name* |
-
-## canonical_beacon_block_execution_request_builder_pq_registration
-
-Contains an EIP-8483 execution request builder PQ registration from a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **heze** upgrade (`heze`). Not yet merged to xatu master and not available on production networks. See the [heze page](/data/xatu/forks/heze/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **hegota-devnet-0**: `hegota-devnet-0`.`canonical_beacon_block_execution_request_builder_pq_registration`
-
-## canonical_beacon_block_execution_request_validator_pq_registration
-
-Contains an EIP-8483 execution request validator PQ registration from a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **heze** upgrade (`heze`). Not yet merged to xatu master and not available on production networks. See the [heze page](/data/xatu/forks/heze/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **hegota-devnet-0**: `hegota-devnet-0`.`canonical_beacon_block_execution_request_validator_pq_registration`
-
-## canonical_beacon_block_execution_request_builder_pq_registration
-
-Contains an EIP-8483 execution request builder PQ registration from a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_block_execution_request_builder_pq_registration`
-
-## canonical_beacon_block_execution_request_builder_preregistration
-
-Contains an EIP-8205 execution request builder preregistration from the execution payload of a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_block_execution_request_builder_preregistration`
-
-## canonical_beacon_block_execution_request_validator_pq_registration
-
-Contains an EIP-8483 execution request validator PQ registration from a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_block_execution_request_validator_pq_registration`
-
-## canonical_beacon_block_execution_request_validator_preregistration
-
-Contains an EIP-8205 execution request validator preregistration from the execution payload of a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_block_execution_request_validator_preregistration`
-
-## canonical_beacon_block_execution_request_voluntary_exit
-
-Contains an EIP-8531 execution request voluntary exit from the execution payload of a beacon block.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_block_execution_request_voluntary_exit`
-
-## canonical_beacon_block_pq_attestation_summary
-
-Contains the XMSS signatures carried by the attestations and attester slashings of each PQ beacon block, by the attesting set role of the attester, with the inclusion delay of each role.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_block_pq_attestation_summary`
-
-## canonical_beacon_state_attesting_set
-
-Contains the size, entry budget and changes of the Orbit attesting set (core and orbit) of each epoch, read from BeaconState.attesting_sets.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_state_attesting_set`
-
-## canonical_beacon_state_attesting_set_member
-
-Contains the validators of the Orbit core and orbit, listed only for epochs where they differ from the previous epoch (see core_listed and orbit_listed in canonical_beacon_state_attesting_set): the set of an epoch is the latest listed core and orbit at or before it.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_state_attesting_set_member`
-
-## canonical_beacon_state_preregistration
-
-Contains the changes to the PQ validator and builder preregistrations between the states at the start of consecutive epochs: summing added minus expired and consumed rows up to an epoch gives the preregistrations at its start.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_state_preregistration`
-
-## canonical_beacon_validators_pq_keys
-
-Contains the XMSS public key and VRF root of each PQ validator, written in the first epoch the validator or a change to them is seen.
-
-> 🧪 **Pre-release** — introduced by the **pq** upgrade (`pq`). Not yet merged to xatu master and not available on production networks. See the [pq page](/data/xatu/forks/pq/) for the full schema and query examples.
-
-### Availability
-Available in the following devnet databases:
-
-- **orb-devnet-0**: `orb-devnet-0`.`canonical_beacon_validators_pq_keys`
 
 <!-- schema_end -->
