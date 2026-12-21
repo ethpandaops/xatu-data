@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T21:03:12Z",
+  "generated_at": "2026-12-21T13:58:31Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -8515,6 +8515,82 @@
       ]
     },
     {
+      "name": "fct_block_first_seen_by_slot_in_epoch_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily first-seen times of proposed blocks at slot 0, slot 1 and slots 2-31 of the epoch, for canonical and orphaned blocks. A block\\'s time is the median across beacon nodes whose first event for it was block_gossip. Percentiles cannot be combined across days, but the after-deadline counts can. A key that no longer has blocks on a day keeps a row of zeros",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "proposal_status",
+          "type": "LowCardinality(String)",
+          "description": "canonical or orphaned"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks with at least one beacon node first seeing them through block_gossip"
+        },
+        {
+          "name": "first_seen_p50_ms",
+          "type": "Nullable(UInt32)",
+          "description": "Median over the blocks of each block\\'s median first-seen time across beacon nodes, in milliseconds from slot start. NULL when block_count is 0"
+        },
+        {
+          "name": "first_seen_p90_ms",
+          "type": "Nullable(UInt32)",
+          "description": "90th percentile over the blocks of each block\\'s median first-seen time across beacon nodes, in milliseconds from slot start. NULL when block_count is 0"
+        },
+        {
+          "name": "after_3s_block_count",
+          "type": "UInt32",
+          "description": "Blocks whose median first-seen time was after 3 s, the attestation deadline from Gloas on"
+        },
+        {
+          "name": "after_4s_block_count",
+          "type": "UInt32",
+          "description": "Blocks whose median first-seen time was after 4 s, the attestation deadline before Gloas"
+        }
+      ]
+    },
+    {
       "name": "fct_block_graffiti",
       "database": "cbt",
       "cbt_table": true,
@@ -9643,6 +9719,92 @@
       ]
     },
     {
+      "name": "fct_block_import_by_slot_in_epoch_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily import times of canonical blocks on Xatu nodes at slot 0, slot 1 and slots 2-31 of the epoch, per receiving consensus client: block_gossip arrival to head, and where the node records engine_newPayload, its duration and, before Gloas, the time on either side of it. grandine and silver are left out, as their block_gossip fires at or after import, and so are teku and lighthouse for Gloas blocks, whose head events do not mark import. Percentiles cannot be combined across days. A key that no longer has observations on a day keeps a row of zeros",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "consensus_client",
+          "type": "LowCardinality(String)",
+          "description": "Consensus client of the receiving Xatu node, with tysm counted as prysm"
+        },
+        {
+          "name": "observation_count",
+          "type": "UInt32",
+          "description": "Node observations: one node seeing one canonical block arrive through block_gossip and later as head"
+        },
+        {
+          "name": "block_to_head_p50_ms",
+          "type": "Nullable(Int32)",
+          "description": "Median over the observations of the node\\'s head event minus its block_gossip arrival, in milliseconds. NULL when observation_count is 0"
+        },
+        {
+          "name": "new_payload_observation_count",
+          "type": "UInt32",
+          "description": "Observations whose node also recorded a VALID engine_newPayload call for the block"
+        },
+        {
+          "name": "new_payload_p50_ms",
+          "type": "Nullable(UInt32)",
+          "description": "Median engine_newPayload duration over those observations, in milliseconds. NULL when there are none"
+        },
+        {
+          "name": "split_observation_count",
+          "type": "UInt32",
+          "description": "Observations with a newPayload call for a pre-Gloas block, where the call sits between arrival and head"
+        },
+        {
+          "name": "arrival_to_new_payload_p50_ms",
+          "type": "Nullable(Int32)",
+          "description": "Median over those of the newPayload request minus the block_gossip arrival, in milliseconds. NULL when there are none"
+        },
+        {
+          "name": "new_payload_to_head_p50_ms",
+          "type": "Nullable(Int32)",
+          "description": "Median over those of the head event minus the end of the newPayload call, in milliseconds. NULL when there are none"
+        }
+      ]
+    },
+    {
       "name": "fct_block_mev",
       "database": "cbt",
       "cbt_table": true,
@@ -10657,6 +10819,77 @@
           "name": "meta_consensus_implementation",
           "type": "LowCardinality(String)",
           "description": "Ethereum consensus client implementation"
+        }
+      ]
+    },
+    {
+      "name": "fct_block_payload_first_seen_by_slot_in_epoch_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): daily first-seen times of external builders\\' payload envelopes at slot 0, slot 1 and slots 2-31 of the epoch, for canonical blocks whose payload was delivered, with the count of empty payloads and how many of them were still seen. Empty before Gloas. Percentiles cannot be combined across days. A key that no longer has payloads on a day keeps a row of zeros",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks with a delivered external-builder payload that a beacon node saw through execution_payload_gossip"
+        },
+        {
+          "name": "first_seen_p50_ms",
+          "type": "Nullable(UInt32)",
+          "description": "Median over those payloads of each payload\\'s median first-seen time across beacon nodes, in milliseconds from slot start. NULL when payload_count is 0"
+        },
+        {
+          "name": "first_seen_p90_ms",
+          "type": "Nullable(UInt32)",
+          "description": "90th percentile over those payloads of each payload\\'s median first-seen time across beacon nodes, in milliseconds from slot start. NULL when payload_count is 0"
+        },
+        {
+          "name": "empty_payload_count",
+          "type": "UInt32",
+          "description": "Canonical external-builder blocks whose payload the next canonical block left out (empty)"
+        },
+        {
+          "name": "empty_seen_count",
+          "type": "UInt32",
+          "description": "Those empty payloads that a beacon node still saw through execution_payload_gossip"
         }
       ]
     },
@@ -28894,6 +29127,360 @@
       ]
     },
     {
+      "name": "fct_slot_payload_outcome_by_client_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Approximate daily outcomes of scheduled block proposals per consensus client of the proposer, at slot 0, slot 1 and slots 2-31 of the epoch, from fct_slot_payload_outcome and int_slot_proposer_client. client_source says whether the client came from the block\\'s own graffiti, was inferred from the proposer\\'s earlier graffiti, or is unknown, so the rows of a day sum to fct_slot_payload_outcome_by_slot_in_epoch_daily. A key that no longer has proposals on a day keeps a row of zeros",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "consensus_client",
+          "type": "LowCardinality(String)",
+          "description": "Approximate consensus client of the proposer from int_slot_proposer_client, unknown when graffiti names none"
+        },
+        {
+          "name": "client_source",
+          "type": "LowCardinality(String)",
+          "description": "Where consensus_client comes from: graffiti, inferred or none"
+        },
+        {
+          "name": "slot_count",
+          "type": "UInt32",
+          "description": "Scheduled proposals: block_count + orphaned_block_count + missed_slot_count"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block made the finalized chain"
+        },
+        {
+          "name": "orphaned_block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block was seen but did not make the finalized chain"
+        },
+        {
+          "name": "missed_slot_count",
+          "type": "UInt32",
+          "description": "Proposals where no block was seen"
+        },
+        {
+          "name": "full_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks whose execution payload was delivered. Every canonical block before Gloas is full"
+        },
+        {
+          "name": "empty_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks the next canonical block built on without their payload. Gloas (ePBS) only"
+        },
+        {
+          "name": "unknown_payload_count",
+          "type": "UInt32",
+          "description": "Canonical Gloas blocks without a canonical bid or successor to judge them by"
+        }
+      ]
+    },
+    {
+      "name": "fct_slot_payload_outcome_by_client_entity_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Approximate daily outcomes of scheduled block proposals per consensus client of the proposer and operator organisation, at slot 0, slot 1 and slots 2-31 of the epoch, so a client\\'s figures can be read without its largest operator. Clients come from int_slot_proposer_client and operators from fct_block_proposer_by_entity. A key that no longer has proposals on a day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "consensus_client",
+          "type": "LowCardinality(String)",
+          "description": "Approximate consensus client of the proposer from int_slot_proposer_client, unknown when graffiti names none"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "slot_count",
+          "type": "UInt32",
+          "description": "Scheduled proposals: block_count + orphaned_block_count + missed_slot_count"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block made the finalized chain"
+        },
+        {
+          "name": "orphaned_block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block was seen but did not make the finalized chain"
+        },
+        {
+          "name": "missed_slot_count",
+          "type": "UInt32",
+          "description": "Proposals where no block was seen"
+        },
+        {
+          "name": "full_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks whose execution payload was delivered. Every canonical block before Gloas is full"
+        },
+        {
+          "name": "empty_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks the next canonical block built on without their payload. Gloas (ePBS) only"
+        },
+        {
+          "name": "unknown_payload_count",
+          "type": "UInt32",
+          "description": "Canonical Gloas blocks without a canonical bid or successor to judge them by"
+        }
+      ]
+    },
+    {
+      "name": "fct_slot_payload_outcome_by_entity_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily outcomes of scheduled block proposals per staking organisation and operator organisation, at slot 0, slot 1 and slots 2-31 of the epoch, from fct_slot_payload_outcome. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to fct_slot_payload_outcome_by_slot_in_epoch_daily. A key that no longer has proposals on a day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "slot_count",
+          "type": "UInt32",
+          "description": "Scheduled proposals: block_count + orphaned_block_count + missed_slot_count"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block made the finalized chain"
+        },
+        {
+          "name": "orphaned_block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block was seen but did not make the finalized chain"
+        },
+        {
+          "name": "missed_slot_count",
+          "type": "UInt32",
+          "description": "Proposals where no block was seen"
+        },
+        {
+          "name": "full_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks whose execution payload was delivered. Every canonical block before Gloas is full"
+        },
+        {
+          "name": "empty_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks the next canonical block built on without their payload. Gloas (ePBS) only"
+        },
+        {
+          "name": "unknown_payload_count",
+          "type": "UInt32",
+          "description": "Canonical Gloas blocks without a canonical bid or successor to judge them by"
+        }
+      ]
+    },
+    {
+      "name": "fct_slot_payload_outcome_by_slot_in_epoch_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily outcomes of scheduled block proposals at each of the 32 slot positions of the epoch, from fct_slot_payload_outcome: canonical, orphaned and missed proposals, and for canonical blocks whether the payload was full, empty or unknown. full_payload_count + empty_payload_count + unknown_payload_count = block_count",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch",
+          "type": "UInt8",
+          "description": "Zero-based slot offset within the epoch"
+        },
+        {
+          "name": "slot_count",
+          "type": "UInt32",
+          "description": "Scheduled proposals: block_count + orphaned_block_count + missed_slot_count"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block made the finalized chain"
+        },
+        {
+          "name": "orphaned_block_count",
+          "type": "UInt32",
+          "description": "Proposals whose block was seen but did not make the finalized chain"
+        },
+        {
+          "name": "missed_slot_count",
+          "type": "UInt32",
+          "description": "Proposals where no block was seen"
+        },
+        {
+          "name": "full_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks whose execution payload was delivered. Every canonical block before Gloas is full"
+        },
+        {
+          "name": "empty_payload_count",
+          "type": "UInt32",
+          "description": "Canonical blocks the next canonical block built on without their payload. Gloas (ePBS) only"
+        },
+        {
+          "name": "unknown_payload_count",
+          "type": "UInt32",
+          "description": "Canonical Gloas blocks without a canonical bid or successor to judge them by"
+        }
+      ]
+    },
+    {
       "name": "fct_slot_summary",
       "database": "cbt",
       "cbt_table": true,
@@ -33877,6 +34464,233 @@
           "name": "active_effective_balance",
           "type": "UInt64",
           "description": "Their effective balance in Gwei"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_stake_by_withdrawal_address_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Active, unslashed 0x01 and 0x02 stake by withdrawal address and attribution (organisation, allocator, operator organisation, operator, principal and custodian), for each such group holding at least 64 ETH. Rebuilt hourly from the current validator state, so a day holds the state of its last hourly run, there is no history before the table was created, and a missed day is not filled in later. A group that drops below 64 ETH later in the day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC) of the snapshot"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Epoch of the latest validator snapshot of the day"
+        },
+        {
+          "name": "epoch_start_date_time",
+          "type": "DateTime",
+          "description": "Wall clock time when the snapshot epoch started"
+        },
+        {
+          "name": "withdrawal_address",
+          "type": "String",
+          "description": "Withdrawal address of 0x01 and 0x02 credentials"
+        },
+        {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when the validator has none"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, as organisation"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation behind the operator, as organisation"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The single operator running the keys, as organisation"
+        },
+        {
+          "name": "principal",
+          "type": "LowCardinality(String)",
+          "description": "Whose ETH it is, where Stakalytics establishes that it differs from the allocator, as organisation. Current rows of the attribution only"
+        },
+        {
+          "name": "custodian",
+          "type": "LowCardinality(String)",
+          "description": "Who holds the withdrawal address for another, where Stakalytics establishes it, as organisation. Current rows of the attribution only"
+        },
+        {
+          "name": "validator_count",
+          "type": "UInt32",
+          "description": "Active, unslashed validators with this attribution at the address"
+        },
+        {
+          "name": "effective_balance",
+          "type": "UInt64",
+          "description": "Their effective balance in Gwei"
+        },
+        {
+          "name": "compounding_validator_count",
+          "type": "UInt32",
+          "description": "Those with 0x02 credentials"
+        },
+        {
+          "name": "compounding_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance of those with 0x02 credentials in Gwei"
+        },
+        {
+          "name": "large_effective_balances",
+          "type": "Array(UInt64)",
+          "description": "Effective balance in Gwei of each validator with 512 ETH or more, largest first"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_top_n_by_attribution_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Validators and stake by attribution (organisation, allocator, operator organisation, operator, principal and custodian) among the top N active, unslashed validators by effective balance (N of 6,144, 7,168 and 8,192), one snapshot per day. Read the rows of each day\\'s latest epoch with validator_count > 0: runs that write one day at the same time can leave rows of an earlier snapshot, and an attribution that left the top N keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Epoch of the day\\'s snapshot, the same as fct_validator_stake_by_entity_daily"
+        },
+        {
+          "name": "top_n",
+          "type": "UInt16",
+          "description": "Number of validators ranked: the top N active, unslashed validators by effective balance"
+        },
+        {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the snapshot epoch, unknown when the validator has none"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, as organisation"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation behind the operator, as organisation"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The single operator running the keys, as organisation"
+        },
+        {
+          "name": "principal",
+          "type": "LowCardinality(String)",
+          "description": "Whose ETH it is, where Stakalytics establishes that it differs from the allocator, as organisation. Current rows of the attribution only"
+        },
+        {
+          "name": "custodian",
+          "type": "LowCardinality(String)",
+          "description": "Who holds the withdrawal address for another, where Stakalytics establishes it, as organisation. Current rows of the attribution only"
+        },
+        {
+          "name": "validator_count",
+          "type": "UInt32",
+          "description": "Validators with this attribution in the top N"
+        },
+        {
+          "name": "effective_balance",
+          "type": "UInt64",
+          "description": "Their effective balance in Gwei"
+        },
+        {
+          "name": "group_validator_count",
+          "type": "UInt32",
+          "description": "All active, unslashed validators with this attribution"
+        },
+        {
+          "name": "group_effective_balance",
+          "type": "UInt64",
+          "description": "Their effective balance in Gwei"
+        },
+        {
+          "name": "top_n_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance of the whole top N in Gwei, the same on every row of a day and top_n"
+        },
+        {
+          "name": "network_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance of every active, unslashed validator in Gwei, the same on every row of a day"
+        },
+        {
+          "name": "min_effective_balance",
+          "type": "UInt64",
+          "description": "Smallest effective balance in the top N in Gwei, the same on every row of a day and top_n"
         }
       ]
     },
@@ -44755,6 +45569,67 @@
           "name": "log_index",
           "type": "UInt32",
           "description": "Log index of the event within the block"
+        }
+      ]
+    },
+    {
+      "name": "int_slot_proposer_client",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Approximate consensus client of every scheduled proposal in fct_slot_payload_outcome, from graffiti only. A canonical or orphaned block that names its client in its graffiti uses it. Otherwise, including every missed slot, the proposer\\'s latest earlier canonical block within 365 days that names a client stands in. Graffiti is optional and set by the operator, so many slots have no client and an inferred one can be out of date",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "Slot number"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the slot"
+        },
+        {
+          "name": "proposer_validator_index",
+          "type": "UInt32",
+          "description": "Validator scheduled to propose the slot"
+        },
+        {
+          "name": "consensus_client",
+          "type": "LowCardinality(String)",
+          "description": "Consensus client parsed from graffiti, unknown when client_source is none"
+        },
+        {
+          "name": "client_source",
+          "type": "LowCardinality(String)",
+          "description": "Where consensus_client comes from: graffiti (the slot\\'s own block names it), inferred (the latest earlier canonical block of the same proposer within 365 days names it) or none"
         }
       ]
     },

@@ -110,6 +110,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_first_seen_by_node_daily`](#fct_block_first_seen_by_node_daily)
 - [`fct_block_first_seen_by_node_hourly`](#fct_block_first_seen_by_node_hourly)
 - [`fct_block_first_seen_by_node_weekly`](#fct_block_first_seen_by_node_weekly)
+- [`fct_block_first_seen_by_slot_in_epoch_daily`](#fct_block_first_seen_by_slot_in_epoch_daily)
 - [`fct_block_graffiti`](#fct_block_graffiti)
 - [`fct_block_graffiti_client_by_entity_daily`](#fct_block_graffiti_client_by_entity_daily)
 - [`fct_block_graffiti_client_by_entity_hourly`](#fct_block_graffiti_client_by_entity_hourly)
@@ -123,6 +124,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_graffiti_client_version_pair_daily`](#fct_block_graffiti_client_version_pair_daily)
 - [`fct_block_graffiti_head`](#fct_block_graffiti_head)
 - [`fct_block_head`](#fct_block_head)
+- [`fct_block_import_by_slot_in_epoch_daily`](#fct_block_import_by_slot_in_epoch_daily)
 - [`fct_block_mev`](#fct_block_mev)
 - [`fct_block_mev_head`](#fct_block_mev_head)
 - [`fct_block_orphaned_fork_choice_by_node`](#fct_block_orphaned_fork_choice_by_node)
@@ -131,6 +133,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_payload_available_by_node`](#fct_block_payload_available_by_node)
 - [`fct_block_payload_bid`](#fct_block_payload_bid)
 - [`fct_block_payload_first_seen_by_node`](#fct_block_payload_first_seen_by_node)
+- [`fct_block_payload_first_seen_by_slot_in_epoch_daily`](#fct_block_payload_first_seen_by_slot_in_epoch_daily)
 - [`fct_block_payload_ptc_vote`](#fct_block_payload_ptc_vote)
 - [`fct_block_payload_ptc_vote_head`](#fct_block_payload_ptc_vote_head)
 - [`fct_block_payload_settlement`](#fct_block_payload_settlement)
@@ -324,6 +327,10 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_reorg_hourly`](#fct_reorg_hourly)
 - [`fct_rocketpool_validator`](#fct_rocketpool_validator)
 - [`fct_slot_payload_outcome`](#fct_slot_payload_outcome)
+- [`fct_slot_payload_outcome_by_client_daily`](#fct_slot_payload_outcome_by_client_daily)
+- [`fct_slot_payload_outcome_by_client_entity_daily`](#fct_slot_payload_outcome_by_client_entity_daily)
+- [`fct_slot_payload_outcome_by_entity_daily`](#fct_slot_payload_outcome_by_entity_daily)
+- [`fct_slot_payload_outcome_by_slot_in_epoch_daily`](#fct_slot_payload_outcome_by_slot_in_epoch_daily)
 - [`fct_slot_summary`](#fct_slot_summary)
 - [`fct_staking_protocol_flow_daily`](#fct_staking_protocol_flow_daily)
 - [`fct_staking_protocol_rate_daily`](#fct_staking_protocol_rate_daily)
@@ -381,6 +388,8 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_reward_total_weekly`](#fct_validator_reward_total_weekly)
 - [`fct_validator_stake_by_entity_daily`](#fct_validator_stake_by_entity_daily)
 - [`fct_validator_stake_by_label_daily`](#fct_validator_stake_by_label_daily)
+- [`fct_validator_stake_by_withdrawal_address_daily`](#fct_validator_stake_by_withdrawal_address_daily)
+- [`fct_validator_top_n_by_attribution_daily`](#fct_validator_top_n_by_attribution_daily)
 - [`fct_verifier_call_daily`](#fct_verifier_call_daily)
 - [`helper_contract_storage_next_touch_latest_state`](#helper_contract_storage_next_touch_latest_state)
 - [`helper_storage_slot_next_touch_latest_state`](#helper_storage_slot_next_touch_latest_state)
@@ -499,6 +508,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_rocketpool_minipool`](#int_rocketpool_minipool)
 - [`int_rocketpool_network_balance`](#int_rocketpool_network_balance)
 - [`int_rocketpool_reth_event`](#int_rocketpool_reth_event)
+- [`int_slot_proposer_client`](#int_slot_proposer_client)
 - [`int_storage_selfdestruct_diffs`](#int_storage_selfdestruct_diffs)
 - [`int_storage_slot_diff`](#int_storage_slot_diff)
 - [`int_storage_slot_diff_by_address_slot`](#int_storage_slot_diff_by_address_slot)
@@ -6455,6 +6465,64 @@ echo """
 | **p95_seen_slot_start_diff** | `UInt32` | *95th percentile block arrival, in milliseconds from slot start* |
 | **max_seen_slot_start_diff** | `UInt32` | *Latest block arrival, in milliseconds from slot start* |
 
+## fct_block_first_seen_by_slot_in_epoch_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_block_first_seen_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_block_first_seen_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
 ## fct_block_graffiti
 
 Canonical beacon block graffiti with the consensus and execution clients it names, parsed from the engine API client version codes or client default graffiti. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
@@ -7276,6 +7344,69 @@ echo """
 | **execution_payload_transactions_total_bytes** | `Nullable(UInt32)` | *The transaction total bytes of the execution payload* |
 | **execution_payload_transactions_total_bytes_compressed** | `Nullable(UInt32)` | *The transaction total bytes of the execution payload when compressed using snappy* |
 
+## fct_block_import_by_slot_in_epoch_daily
+
+Daily import times of canonical blocks on Xatu nodes at slot 0, slot 1 and slots 2-31 of the epoch, per receiving consensus client: block_gossip arrival to head, and where the node records engine_newPayload, its duration and, before Gloas, the time on either side of it. grandine and silver are left out, as their block_gossip fires at or after import, and so are teku and lighthouse for Gloas blocks, whose head events do not mark import. Percentiles cannot be combined across days. A key that no longer has observations on a day keeps a row of zeros
+
+### Availability
+Data is partitioned by **toStartOfMonth(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_block_import_by_slot_in_epoch_daily`
+- **sepolia**: `sepolia.fct_block_import_by_slot_in_epoch_daily`
+- **holesky**: `holesky.fct_block_import_by_slot_in_epoch_daily`
+- **hoodi**: `hoodi.fct_block_import_by_slot_in_epoch_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_block_import_by_slot_in_epoch_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_block_import_by_slot_in_epoch_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *Start of the UTC day* |
+| **slot_in_epoch_group** | `LowCardinality(String)` | *Slot position within the epoch: 0, 1 or 2-31* |
+| **consensus_client** | `LowCardinality(String)` | *Consensus client of the receiving Xatu node, with tysm counted as prysm* |
+| **observation_count** | `UInt32` | *Node observations: one node seeing one canonical block arrive through block_gossip and later as head* |
+| **block_to_head_p50_ms** | `Nullable(Int32)` | *Median over the observations of the node\'s head event minus its block_gossip arrival, in milliseconds. NULL when observation_count is 0* |
+| **new_payload_observation_count** | `UInt32` | *Observations whose node also recorded a VALID engine_newPayload call for the block* |
+| **new_payload_p50_ms** | `Nullable(UInt32)` | *Median engine_newPayload duration over those observations, in milliseconds. NULL when there are none* |
+| **split_observation_count** | `UInt32` | *Observations with a newPayload call for a pre-Gloas block, where the call sits between arrival and head* |
+| **arrival_to_new_payload_p50_ms** | `Nullable(Int32)` | *Median over those of the newPayload request minus the block_gossip arrival, in milliseconds. NULL when there are none* |
+| **new_payload_to_head_p50_ms** | `Nullable(Int32)` | *Median over those of the head event minus the end of the newPayload call, in milliseconds. NULL when there are none* |
+
 ## fct_block_mev
 
 MEV relay proposer payload delivered for a block on the finalized chain including orphaned blocks
@@ -7830,6 +7961,64 @@ echo """
 | **meta_client_geo_autonomous_system_organization** | `Nullable(String)` | *Autonomous system organization of the client* |
 | **meta_consensus_version** | `LowCardinality(String)` | *Ethereum consensus client version* |
 | **meta_consensus_implementation** | `LowCardinality(String)` | *Ethereum consensus client implementation* |
+
+## fct_block_payload_first_seen_by_slot_in_epoch_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_block_payload_first_seen_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_block_payload_first_seen_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## fct_block_payload_ptc_vote
 
@@ -20280,6 +20469,248 @@ echo """
 | **payload_present_votes** | `Nullable(UInt32)` | *Included PTC votes for payload presence* |
 | **blob_data_available_votes** | `Nullable(UInt32)` | *Included PTC votes for blob availability* |
 
+## fct_slot_payload_outcome_by_client_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_slot_payload_outcome_by_client_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_slot_payload_outcome_by_client_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## fct_slot_payload_outcome_by_client_entity_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_slot_payload_outcome_by_client_entity_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_slot_payload_outcome_by_client_entity_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## fct_slot_payload_outcome_by_entity_daily
+
+Daily outcomes of scheduled block proposals per staking organisation and operator organisation, at slot 0, slot 1 and slots 2-31 of the epoch, from fct_slot_payload_outcome. Validators map to their organisation and operator organisation in dim_validator_attribution as of the epoch, and validators it does not name are unknown, so the rows of a day sum to fct_slot_payload_outcome_by_slot_in_epoch_daily. A key that no longer has proposals on a day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfMonth(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_slot_payload_outcome_by_entity_daily`
+- **sepolia**: `sepolia.fct_slot_payload_outcome_by_entity_daily`
+- **holesky**: `holesky.fct_slot_payload_outcome_by_entity_daily`
+- **hoodi**: `hoodi.fct_slot_payload_outcome_by_entity_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_slot_payload_outcome_by_entity_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_slot_payload_outcome_by_entity_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *Start of the UTC day* |
+| **slot_in_epoch_group** | `LowCardinality(String)` | *Slot position within the epoch: 0, 1 or 2-31* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **slot_count** | `UInt32` | *Scheduled proposals: block_count + orphaned_block_count + missed_slot_count* |
+| **block_count** | `UInt32` | *Proposals whose block made the finalized chain* |
+| **orphaned_block_count** | `UInt32` | *Proposals whose block was seen but did not make the finalized chain* |
+| **missed_slot_count** | `UInt32` | *Proposals where no block was seen* |
+| **full_payload_count** | `UInt32` | *Canonical blocks whose execution payload was delivered. Every canonical block before Gloas is full* |
+| **empty_payload_count** | `UInt32` | *Canonical blocks the next canonical block built on without their payload. Gloas (ePBS) only* |
+| **unknown_payload_count** | `UInt32` | *Canonical Gloas blocks without a canonical bid or successor to judge them by* |
+
+## fct_slot_payload_outcome_by_slot_in_epoch_daily
+
+Daily outcomes of scheduled block proposals at each of the 32 slot positions of the epoch, from fct_slot_payload_outcome: canonical, orphaned and missed proposals, and for canonical blocks whether the payload was full, empty or unknown. full_payload_count + empty_payload_count + unknown_payload_count = block_count
+
+### Availability
+Data is partitioned by **toStartOfMonth(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_slot_payload_outcome_by_slot_in_epoch_daily`
+- **sepolia**: `sepolia.fct_slot_payload_outcome_by_slot_in_epoch_daily`
+- **holesky**: `holesky.fct_slot_payload_outcome_by_slot_in_epoch_daily`
+- **hoodi**: `hoodi.fct_slot_payload_outcome_by_slot_in_epoch_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_slot_payload_outcome_by_slot_in_epoch_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_slot_payload_outcome_by_slot_in_epoch_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *Start of the UTC day* |
+| **slot_in_epoch** | `UInt8` | *Zero-based slot offset within the epoch* |
+| **slot_count** | `UInt32` | *Scheduled proposals: block_count + orphaned_block_count + missed_slot_count* |
+| **block_count** | `UInt32` | *Proposals whose block made the finalized chain* |
+| **orphaned_block_count** | `UInt32` | *Proposals whose block was seen but did not make the finalized chain* |
+| **missed_slot_count** | `UInt32` | *Proposals where no block was seen* |
+| **full_payload_count** | `UInt32` | *Canonical blocks whose execution payload was delivered. Every canonical block before Gloas is full* |
+| **empty_payload_count** | `UInt32` | *Canonical blocks the next canonical block built on without their payload. Gloas (ePBS) only* |
+| **unknown_payload_count** | `UInt32` | *Canonical Gloas blocks without a canonical bid or successor to judge them by* |
+
 ## fct_slot_summary
 
 One row per slot from fct_block_proposer: proposed, missed or orphaned, the proposer and entity, the block number, gas, transactions, blobs and the proposer clients from the graffiti. MEV relays, builder and value are in int_block_mev_canonical
@@ -23855,6 +24286,132 @@ echo """
     SELECT
         *
     FROM .fct_validator_stake_by_label_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## fct_validator_stake_by_withdrawal_address_daily
+
+Active, unslashed 0x01 and 0x02 stake by withdrawal address and attribution (organisation, allocator, operator organisation, operator, principal and custodian), for each such group holding at least 64 ETH. Rebuilt hourly from the current validator state, so a day holds the state of its last hourly run, there is no history before the table was created, and a missed day is not filled in later. A group that drops below 64 ETH later in the day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_stake_by_withdrawal_address_daily`
+- **sepolia**: `sepolia.fct_validator_stake_by_withdrawal_address_daily`
+- **holesky**: `holesky.fct_validator_stake_by_withdrawal_address_daily`
+- **hoodi**: `hoodi.fct_validator_stake_by_withdrawal_address_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_stake_by_withdrawal_address_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_stake_by_withdrawal_address_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC) of the snapshot* |
+| **epoch** | `UInt32` | *Epoch of the latest validator snapshot of the day* |
+| **epoch_start_date_time** | `DateTime` | *Wall clock time when the snapshot epoch started* |
+| **withdrawal_address** | `String` | *Withdrawal address of 0x01 and 0x02 credentials* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when the validator has none* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, as organisation* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation behind the operator, as organisation* |
+| **operator** | `String` | *The single operator running the keys, as organisation* |
+| **principal** | `LowCardinality(String)` | *Whose ETH it is, where Stakalytics establishes that it differs from the allocator, as organisation. Current rows of the attribution only* |
+| **custodian** | `LowCardinality(String)` | *Who holds the withdrawal address for another, where Stakalytics establishes it, as organisation. Current rows of the attribution only* |
+| **validator_count** | `UInt32` | *Active, unslashed validators with this attribution at the address* |
+| **effective_balance** | `UInt64` | *Their effective balance in Gwei* |
+| **compounding_validator_count** | `UInt32` | *Those with 0x02 credentials* |
+| **compounding_effective_balance** | `UInt64` | *Effective balance of those with 0x02 credentials in Gwei* |
+| **large_effective_balances** | `Array(UInt64)` | *Effective balance in Gwei of each validator with 512 ETH or more, largest first* |
+
+## fct_validator_top_n_by_attribution_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_validator_top_n_by_attribution_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_validator_top_n_by_attribution_daily
     WHERE
     LIMIT 3
     FORMAT Pretty
@@ -31445,6 +32002,64 @@ echo """
 | **event_date_time** | `DateTime` | *Wall clock time of the block the event was emitted in* |
 | **transaction_hash** | `FixedString(66)` | *Execution transaction hash that emitted the event* |
 | **log_index** | `UInt32` | *Log index of the event within the block* |
+
+## int_slot_proposer_client
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_slot_proposer_client
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_slot_proposer_client
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## int_storage_selfdestruct_diffs
 
