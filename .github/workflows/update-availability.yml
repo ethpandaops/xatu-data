@@ -25,6 +25,7 @@ jobs:
             ./update-availability.sh "Execution Layer P2P"
             ./update-availability.sh "Canonical Beacon"
             ./update-availability.sh "Canonical Execution"
+            ./update-availability.sh "Head Execution"
             ./update-availability.sh "Consensus Layer P2P"
             ./update-availability.sh "MEV Relay"
             ./update-availability.sh "Beacon Synthetic"
