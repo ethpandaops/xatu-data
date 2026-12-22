@@ -1,4 +1,4 @@
-generated_at: "2026-12-21T13:51:53Z"
+generated_at: "2026-12-21T23:58:24Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: glamsterdam-devnet-8
@@ -11,7 +11,7 @@ networks:
     new_tables: []
   - name: hegota-devnet-0
     repository: ethpandaops/hegota-devnets
-    dora: https://dora.hegota-devnet-0.ethpandaops.io
+    dora: null
     fork: heze
     xatu_branch: null
     database: hegota-devnet-0
@@ -122,7 +122,7 @@ forks:
     networks:
       - name: hegota-devnet-0
         repository: ethpandaops/hegota-devnets
-        dora: https://dora.hegota-devnet-0.ethpandaops.io
+        dora: null
         new_table_count: 2
     tables:
       - name: canonical_beacon_block_execution_request_builder_pq_registration

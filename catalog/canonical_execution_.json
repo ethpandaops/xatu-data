@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T13:58:31Z",
+  "generated_at": "2026-12-22T00:03:54Z",
   "dataset": {
     "name": "Canonical Execution",
     "description": "Data extracted from the execution layer. This data is only derived by a single instance, are deduped, and are more complete and reliable than the execution_layer_p2p tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -25,7 +25,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -183,7 +183,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -376,7 +376,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -519,7 +519,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -617,7 +617,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -725,7 +725,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -799,7 +799,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -867,7 +867,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -945,7 +945,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -1019,7 +1019,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -1107,7 +1107,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -1195,7 +1195,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -1278,7 +1278,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -1356,7 +1356,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
@@ -1430,7 +1430,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "26667000"
+          "to": "26674000"
         },
         "holesky": {
           "from": "0",
