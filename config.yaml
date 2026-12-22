@@ -95,13 +95,13 @@ tables:
     networks:
       mainnet:
         from: '2023-09-04'
-        to: '2026-12-20'
+        to: '2026-12-21'
       holesky:
         from: '2023-09-28'
         to: '2025-10-26'
       sepolia:
         from: '2022-06-25'
-        to: '2026-12-20'
+        to: '2026-12-21'
     tags:
       - Consensus layer
     quirks: Sometimes sentries may [publish different committees](https://github.com/ethpandaops/xatu/issues/288) for the same epoch.
@@ -116,13 +116,13 @@ tables:
     networks:
       mainnet:
         from: '2023-06-01'
-        to: '2026-12-20'
+        to: '2026-12-21'
       holesky:
         from: '2023-09-18'
         to: '2025-11-17'
       sepolia:
         from: '2023-08-31'
-        to: '2026-12-20'
+        to: '2026-12-21'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "attestation" data from each sentry client attached to a beacon node.
@@ -830,7 +830,7 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-20'
+        to: '2026-12-21'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
@@ -851,7 +851,7 @@ tables:
     networks:
       mainnet:
         from: '0'
-        to: '2425050'
+        to: '2425500'
       holesky:
         from: '0'
         to: '1923800'
@@ -1033,13 +1033,13 @@ tables:
     networks:
       mainnet:
         from: '2024-05-01'
-        to: '2026-12-20'
+        to: '2026-12-21'
       holesky:
         from: '2024-05-01'
         to: '2025-10-26'
       sepolia:
         from: '2024-05-01'
-        to: '2026-12-20'
+        to: '2026-12-21'
     tags:
       - Consensus layer
       - P2P
@@ -1054,7 +1054,7 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-20'
+        to: '2026-12-21'
       holesky:
         from: '2024-04-26'
         to: '2025-10-26'
@@ -2212,10 +2212,10 @@ tables:
     networks:
       mainnet:
         from: '26650000'
-        to: '26650000'
+        to: '26683000'
       hoodi:
         from: '4231000'
-        to: '4231000'
+        to: '4261000'
     tags:
       - Execution layer
       - Transaction
