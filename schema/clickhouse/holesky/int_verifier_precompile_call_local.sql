@@ -18,4 +18,4 @@ ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tabl
 PARTITION BY intDiv(block_number, 201600)
 ORDER BY (block_number, transaction_hash, call_frame_id)
 SETTINGS index_granularity = 8192
-COMMENT 'Calls into verifiers, contracts that call BN254 (0x06-0x08), KZG point evaluation (0x0a) or EIP-2537 (0x0b-0x11) precompiles, one row per call with every precompile it used, its caller and the call path above it. A verifier called several times in a transaction has several rows. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero'
+COMMENT 'Calls into verifiers, contracts that call BN254 (0x06-0x08), KZG point evaluation (0x0a) or EIP-2537 (0x0b-0x11) precompiles, one row per call with every precompile it used, its caller and the call path above it. A verifier called several times in a transaction has several rows. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero'

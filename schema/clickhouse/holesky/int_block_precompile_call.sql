@@ -11,4 +11,4 @@ CREATE TABLE holesky.int_block_precompile_call
     `gas` UInt64 COMMENT 'Gas used by the precompile in those calls' CODEC(ZSTD(1))
 )
 ENGINE = Distributed('{cluster}', 'holesky', 'int_block_precompile_call_local', cityHash64(block_number))
-COMMENT 'Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero'
+COMMENT 'Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero'

@@ -122,6 +122,12 @@ ORDER BY observations DESC
 **Table Prefix**: `canonical_execution_`
 **Availability**: ethpandaops-clickhouse, public
 
+### Head Execution
+> Execution layer data collected at the chain head by ethpandaops sentries, before finality. Every block seen at the head is kept, keyed by block hash, so a height that was reorged has rows for both the canonical and the orphaned block. Filter on block_hash, or join the canonical_execution_ tables, to keep only the finalized chain.
+
+**Table Prefix**: `head_execution_`
+**Availability**: ethpandaops-clickhouse, public
+
 ### Consensus Layer P2P
 > Events from the consensus layer p2p network. This data is usually useful for 'timing' events, such as when a block was seen by a sentry. Because of this it usually has the same data but from many different instances.
 
@@ -2980,11 +2986,11 @@ See also /etc/clickhouse-server/users.xml on the server where ClickHouse is inst
 - **Networks**: mainnet, hoodi, sepolia
 - **Description**: Contains execution layer state size metrics per block.
 
-### `execution_transaction`
+### `head_execution_transaction`
 - **Database**: `default`
-- **Partitioning**: `block_number` (integer, 5000000)
-- **Networks**: mainnet, hoodi, sepolia
-- **Description**: Contains execution layer transaction data.
+- **Partitioning**: `block_number` (integer, 1000)
+- **Networks**: mainnet, hoodi
+- **Description**: Contains execution layer transactions seen at the chain head, one row per transaction and block hash, including blocks later orphaned.
 
 
 ## Advanced Query Patterns

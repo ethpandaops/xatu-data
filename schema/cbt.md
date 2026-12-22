@@ -103,6 +103,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_data_column_sidecar_first_seen_by_node_daily`](#fct_block_data_column_sidecar_first_seen_by_node_daily)
 - [`fct_block_data_column_sidecar_first_seen_by_node_hourly`](#fct_block_data_column_sidecar_first_seen_by_node_hourly)
 - [`fct_block_data_column_sidecar_first_seen_by_node_weekly`](#fct_block_data_column_sidecar_first_seen_by_node_weekly)
+- [`fct_block_first_seen_at_epoch_start`](#fct_block_first_seen_at_epoch_start)
 - [`fct_block_first_seen_by_network_daily`](#fct_block_first_seen_by_network_daily)
 - [`fct_block_first_seen_by_network_hourly`](#fct_block_first_seen_by_network_hourly)
 - [`fct_block_first_seen_by_network_weekly`](#fct_block_first_seen_by_network_weekly)
@@ -111,6 +112,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_first_seen_by_node_hourly`](#fct_block_first_seen_by_node_hourly)
 - [`fct_block_first_seen_by_node_weekly`](#fct_block_first_seen_by_node_weekly)
 - [`fct_block_first_seen_by_slot_in_epoch_daily`](#fct_block_first_seen_by_slot_in_epoch_daily)
+- [`fct_block_first_seen_histogram_by_slot_in_epoch_daily`](#fct_block_first_seen_histogram_by_slot_in_epoch_daily)
 - [`fct_block_graffiti`](#fct_block_graffiti)
 - [`fct_block_graffiti_client_by_entity_daily`](#fct_block_graffiti_client_by_entity_daily)
 - [`fct_block_graffiti_client_by_entity_hourly`](#fct_block_graffiti_client_by_entity_hourly)
@@ -134,6 +136,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_block_payload_bid`](#fct_block_payload_bid)
 - [`fct_block_payload_first_seen_by_node`](#fct_block_payload_first_seen_by_node)
 - [`fct_block_payload_first_seen_by_slot_in_epoch_daily`](#fct_block_payload_first_seen_by_slot_in_epoch_daily)
+- [`fct_block_payload_first_seen_histogram_by_builder_daily`](#fct_block_payload_first_seen_histogram_by_builder_daily)
 - [`fct_block_payload_ptc_vote`](#fct_block_payload_ptc_vote)
 - [`fct_block_payload_ptc_vote_head`](#fct_block_payload_ptc_vote_head)
 - [`fct_block_payload_settlement`](#fct_block_payload_settlement)
@@ -6005,6 +6008,69 @@ echo """
 | **p95_last_seen_slot_start_diff** | `UInt32` | *95th percentile arrival of the last column in a slot, in milliseconds from slot start* |
 | **max_last_seen_slot_start_diff** | `UInt32` | *Latest arrival of the last column in a slot, in milliseconds from slot start* |
 
+## fct_block_first_seen_at_epoch_start
+
+When the block at the first slot of each epoch reached beacon nodes, for canonical and orphaned blocks that at least one node first saw through block_gossip, with who proposed it. fct_block_first_seen_histogram_by_slot_in_epoch_daily counts the same times by day. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_block_first_seen_at_epoch_start`
+- **sepolia**: `sepolia.fct_block_first_seen_at_epoch_start`
+- **holesky**: `holesky.fct_block_first_seen_at_epoch_start`
+- **hoodi**: `hoodi.fct_block_first_seen_at_epoch_start`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_block_first_seen_at_epoch_start FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_block_first_seen_at_epoch_start_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot** | `UInt32` | *The first slot of the epoch* |
+| **slot_start_date_time** | `DateTime` | *The wall clock time when the slot started* |
+| **epoch** | `UInt32` | *The epoch number containing the slot* |
+| **epoch_start_date_time** | `DateTime` | *The wall clock time when the epoch started* |
+| **block_root** | `String` | *The beacon block root* |
+| **proposer_validator_index** | `UInt32` | *Validator scheduled to propose the slot* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **proposal_status** | `LowCardinality(String)` | *canonical or orphaned* |
+| **node_count** | `UInt32` | *Beacon nodes whose first event for the block was block_gossip* |
+| **first_seen_p50_ms** | `UInt32` | *Median across those nodes of when they first saw the block, in milliseconds from slot start* |
+
 ## fct_block_first_seen_by_network_daily
 
 Daily block arrival across every Xatu node: the spread of the per-node medians in fct_block_first_seen_by_node_daily, one row per day
@@ -6512,6 +6578,64 @@ echo """
     SELECT
         *
     FROM .fct_block_first_seen_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## fct_block_first_seen_histogram_by_slot_in_epoch_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_block_first_seen_histogram_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_block_first_seen_histogram_by_slot_in_epoch_daily
     WHERE
     LIMIT 3
     FORMAT Pretty
@@ -8009,6 +8133,64 @@ echo """
     SELECT
         *
     FROM .fct_block_payload_first_seen_by_slot_in_epoch_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
+## fct_block_payload_first_seen_histogram_by_builder_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_block_payload_first_seen_histogram_by_builder_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_block_payload_first_seen_histogram_by_builder_daily
     WHERE
     LIMIT 3
     FORMAT Pretty
@@ -24425,7 +24607,7 @@ echo """
 
 ## fct_verifier_call_daily
 
-Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 23,272,871, where int_verifier_precompile_call starts
+Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 21,313,920, where int_verifier_precompile_call starts
 
 ### Availability
 Data is partitioned by **toStartOfYear(day_start_date)**.
@@ -26678,7 +26860,7 @@ echo """
 
 ## int_block_precompile_call
 
-Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero
+Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero
 
 ### Availability
 Data is partitioned by **intDiv(block_number, 201600)**.
@@ -34346,7 +34528,7 @@ echo """
 
 ## int_verifier_precompile_call
 
-Calls into verifiers, contracts that call BN254 (0x06-0x08), KZG point evaluation (0x0a) or EIP-2537 (0x0b-0x11) precompiles, one row per call with every precompile it used, its caller and the call path above it. A verifier called several times in a transaction has several rows. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero
+Calls into verifiers, contracts that call BN254 (0x06-0x08), KZG point evaluation (0x0a) or EIP-2537 (0x0b-0x11) precompiles, one row per call with every precompile it used, its caller and the call path above it. A verifier called several times in a transaction has several rows. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero
 
 ### Availability
 Data is partitioned by **intDiv(block_number, 201600)**.

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T00:03:54Z",
+  "generated_at": "2026-12-22T13:20:49Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -112,6 +112,19 @@
         "canonical_execution_storage_reads",
         "canonical_execution_transaction_structlog",
         "canonical_execution_transaction_structlog_agg"
+      ]
+    },
+    {
+      "name": "Head Execution",
+      "prefix": "head_execution_",
+      "key": "head_execution_",
+      "description": "Execution layer data collected at the chain head by ethpandaops sentries, before finality. Every block seen at the head is kept, keyed by block hash, so a height that was reorged has rows for both the canonical and the orphaned block. Filter on block_hash, or join the canonical_execution_ tables, to keep only the finalized chain.",
+      "availability": [
+        "ethpandaops-clickhouse",
+        "public"
+      ],
+      "tables": [
+        "head_execution_transaction"
       ]
     },
     {
@@ -282,6 +295,7 @@
         "fct_block_data_column_sidecar_first_seen_by_node_daily",
         "fct_block_data_column_sidecar_first_seen_by_node_hourly",
         "fct_block_data_column_sidecar_first_seen_by_node_weekly",
+        "fct_block_first_seen_at_epoch_start",
         "fct_block_first_seen_by_network_daily",
         "fct_block_first_seen_by_network_hourly",
         "fct_block_first_seen_by_network_weekly",
@@ -290,6 +304,7 @@
         "fct_block_first_seen_by_node_hourly",
         "fct_block_first_seen_by_node_weekly",
         "fct_block_first_seen_by_slot_in_epoch_daily",
+        "fct_block_first_seen_histogram_by_slot_in_epoch_daily",
         "fct_block_graffiti",
         "fct_block_graffiti_client_by_entity_daily",
         "fct_block_graffiti_client_by_entity_hourly",
@@ -313,6 +328,7 @@
         "fct_block_payload_bid",
         "fct_block_payload_first_seen_by_node",
         "fct_block_payload_first_seen_by_slot_in_epoch_daily",
+        "fct_block_payload_first_seen_histogram_by_builder_daily",
         "fct_block_payload_ptc_vote",
         "fct_block_payload_ptc_vote_head",
         "fct_block_payload_settlement",

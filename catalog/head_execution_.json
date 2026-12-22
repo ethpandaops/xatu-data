@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-12-22T13:20:49Z",
+  "dataset": {
+    "name": "Head Execution",
+    "description": "Execution layer data collected at the chain head by ethpandaops sentries, before finality. Every block seen at the head is kept, keyed by block hash, so a height that was reorged has rows for both the canonical and the orphaned block. Filter on block_hash, or join the canonical_execution_ tables, to keep only the finalized chain.",
+    "tables": {
+      "prefix": "head_execution_"
+    },
+    "availability": [
+      "ethpandaops-clickhouse",
+      "public"
+    ],
+    "additional_info": ""
+  },
+  "tables": [
+    {
+      "name": "head_execution_transaction",
+      "database": "default",
+      "excluded_columns": [],
+      "partitioning": {
+        "type": "integer",
+        "column": "block_number",
+        "interval": 1000
+      },
+      "networks": {
+        "mainnet": {
+          "from": "26650000",
+          "to": "26650000"
+        },
+        "hoodi": {
+          "from": "4231000",
+          "to": "4231000"
+        }
+      },
+      "tags": [
+        "Execution layer",
+        "Transaction",
+        "Head"
+      ],
+      "description": "Contains the transactions of execution blocks collected at chain head, keyed by block hash. Success and gas used come from head_execution_receipt.",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime64(3)",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_hash",
+          "type": "FixedString(66)",
+          "description": "The hash of the block that holds the transaction"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt64",
+          "description": "The transaction index"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction hash"
+        },
+        {
+          "name": "nonce",
+          "type": "UInt64",
+          "description": "The transaction nonce"
+        },
+        {
+          "name": "from_address",
+          "type": "String",
+          "description": "The transaction from address"
+        },
+        {
+          "name": "to_address",
+          "type": "Nullable(String)",
+          "description": "The transaction to address"
+        },
+        {
+          "name": "value",
+          "type": "UInt256",
+          "description": "The transaction value in wei"
+        },
+        {
+          "name": "input",
+          "type": "Nullable(String)",
+          "description": "The transaction input in hex"
+        },
+        {
+          "name": "gas_limit",
+          "type": "UInt64",
+          "description": "The transaction gas limit"
+        },
+        {
+          "name": "gas_price",
+          "type": "UInt128",
+          "description": "The transaction gas price"
+        },
+        {
+          "name": "transaction_type",
+          "type": "UInt8",
+          "description": "The transaction type"
+        },
+        {
+          "name": "max_priority_fee_per_gas",
+          "type": "UInt64",
+          "description": "The transaction max priority fee per gas"
+        },
+        {
+          "name": "max_fee_per_gas",
+          "type": "UInt64",
+          "description": "The transaction max fee per gas"
+        },
+        {
+          "name": "n_input_bytes",
+          "type": "UInt32",
+          "description": "The transaction input bytes"
+        },
+        {
+          "name": "n_input_zero_bytes",
+          "type": "UInt32",
+          "description": "The transaction input zero bytes"
+        },
+        {
+          "name": "n_input_nonzero_bytes",
+          "type": "UInt32",
+          "description": "The transaction input nonzero bytes"
+        },
+        {
+          "name": "max_priority_fee_per_gas_value",
+          "type": "Nullable(UInt64)",
+          "description": "The transaction max priority fee per gas. Null on a transaction type that signs a gas price instead, which is types 0 and 1"
+        },
+        {
+          "name": "max_fee_per_gas_value",
+          "type": "Nullable(UInt64)",
+          "description": "The transaction max fee per gas. Null on a transaction type that signs a gas price instead, which is types 0 and 1"
+        },
+        {
+          "name": "max_fee_per_blob_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The transaction max fee per blob gas (EIP-4844). Null on a transaction that carries no blobs"
+        },
+        {
+          "name": "blob_versioned_hashes",
+          "type": "Array(FixedString(66))",
+          "description": "The versioned hash of each blob the transaction carries (EIP-4844)"
+        },
+        {
+          "name": "authorization_chain_ids",
+          "type": "Array(UInt256)",
+          "description": "The chain ID of each EIP-7702 authorization in a set code transaction"
+        },
+        {
+          "name": "authorization_addresses",
+          "type": "Array(FixedString(42))",
+          "description": "The address each EIP-7702 authorization delegates its authority\\'s code to"
+        },
+        {
+          "name": "authorization_nonces",
+          "type": "Array(UInt64)",
+          "description": "The authority nonce of each EIP-7702 authorization"
+        },
+        {
+          "name": "authorization_authorities",
+          "type": "Array(String)",
+          "description": "The account that signed each EIP-7702 authorization, recovered from its signature. Empty when the signature does not recover"
+        },
+        {
+          "name": "n_access_list_addresses",
+          "type": "Nullable(UInt32)",
+          "description": "The number of addresses in the transaction\\'s EIP-2930 access list. Null on a transaction type that signs no access list, which is type 0"
+        },
+        {
+          "name": "access_list_addresses",
+          "type": "Array(FixedString(42))",
+          "description": "The addresses of the transaction\\'s EIP-2930 access list, in order"
+        },
+        {
+          "name": "access_list_storage_key_counts",
+          "type": "Array(UInt32)",
+          "description": "How many storage keys each address of the access list claims, in the same order as access_list_addresses"
+        },
+        {
+          "name": "access_list_storage_keys",
+          "type": "Array(FixedString(66))",
+          "description": "The storage keys of the transaction\\'s EIP-2930 access list, belonging to the addresses in order"
+        },
+        {
+          "name": "meta_client_name",
+          "type": "LowCardinality(String)",
+          "description": "Name of the collector that wrote the row. Not part of the key: copies from several collectors collapse into one row"
+        },
+        {
+          "name": "meta_network_name",
+          "type": "LowCardinality(String)",
+          "description": "Ethereum network name"
+        }
+      ]
+    }
+  ]
+}

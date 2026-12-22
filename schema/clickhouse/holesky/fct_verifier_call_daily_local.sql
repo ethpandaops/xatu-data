@@ -15,4 +15,4 @@ ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tabl
 PARTITION BY toStartOfYear(day_start_date)
 ORDER BY (day_start_date, verifier_address, chain, label)
 SETTINGS index_granularity = 8192
-COMMENT 'Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 23,272,871, where int_verifier_precompile_call starts'
+COMMENT 'Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 21,313,920, where int_verifier_precompile_call starts'

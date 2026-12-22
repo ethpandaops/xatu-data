@@ -12,4 +12,4 @@ CREATE TABLE holesky.fct_verifier_call_daily
     `precompile_gas` Array(UInt64) COMMENT 'Gas used by each precompile in precompile_addresses' CODEC(ZSTD(1))
 )
 ENGINE = Distributed('{cluster}', 'holesky', 'fct_verifier_call_daily_local', cityHash64(day_start_date, verifier_address, chain, label))
-COMMENT 'Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 23,272,871, where int_verifier_precompile_call starts'
+COMMENT 'Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 21,313,920, where int_verifier_precompile_call starts'

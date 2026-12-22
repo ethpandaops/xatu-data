@@ -14,4 +14,4 @@ ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tabl
 PARTITION BY intDiv(block_number, 201600)
 ORDER BY (precompile_address, caller_address, code_address, block_number)
 SETTINGS index_granularity = 8192
-COMMENT 'Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero'
+COMMENT 'Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero'

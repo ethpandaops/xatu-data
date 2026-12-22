@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T00:03:54Z",
+  "generated_at": "2026-12-22T13:20:49Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -7818,6 +7818,92 @@
       ]
     },
     {
+      "name": "fct_block_first_seen_at_epoch_start",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "When the block at the first slot of each epoch reached beacon nodes, for canonical and orphaned blocks that at least one node first saw through block_gossip, with who proposed it. fct_block_first_seen_histogram_by_slot_in_epoch_daily counts the same times by day. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "The first slot of the epoch"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "The wall clock time when the slot started"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "The epoch number containing the slot"
+        },
+        {
+          "name": "epoch_start_date_time",
+          "type": "DateTime",
+          "description": "The wall clock time when the epoch started"
+        },
+        {
+          "name": "block_root",
+          "type": "String",
+          "description": "The beacon block root"
+        },
+        {
+          "name": "proposer_validator_index",
+          "type": "UInt32",
+          "description": "Validator scheduled to propose the slot"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed"
+        },
+        {
+          "name": "proposal_status",
+          "type": "LowCardinality(String)",
+          "description": "canonical or orphaned"
+        },
+        {
+          "name": "node_count",
+          "type": "UInt32",
+          "description": "Beacon nodes whose first event for the block was block_gossip"
+        },
+        {
+          "name": "first_seen_p50_ms",
+          "type": "UInt32",
+          "description": "Median across those nodes of when they first saw the block, in milliseconds from slot start"
+        }
+      ]
+    },
+    {
       "name": "fct_block_first_seen_by_network_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -8587,6 +8673,67 @@
           "name": "after_4s_block_count",
           "type": "UInt32",
           "description": "Blocks whose median first-seen time was after 4 s, the attestation deadline before Gloas"
+        }
+      ]
+    },
+    {
+      "name": "fct_block_first_seen_histogram_by_slot_in_epoch_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Daily counts of canonical and orphaned blocks by when they reached beacon nodes, in 100 ms buckets, at slot 0, slot 1 and slots 2-31 of the epoch. A block\\'s time is its median across the nodes whose first event for it was block_gossip. Counts add up over any range of days, unlike the percentiles in fct_block_first_seen_by_slot_in_epoch_daily. A key that no longer has blocks on a day keeps a row of zeros",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "proposal_status",
+          "type": "LowCardinality(String)",
+          "description": "canonical or orphaned"
+        },
+        {
+          "name": "bucket_lower_ms",
+          "type": "UInt16",
+          "description": "Lower edge of a 100 ms bucket of the block\\'s median first-seen time across beacon nodes, in milliseconds from slot start. 12000 holds every later time"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Blocks in the bucket"
         }
       ]
     },
@@ -10890,6 +11037,82 @@
           "name": "empty_seen_count",
           "type": "UInt32",
           "description": "Those empty payloads that a beacon node still saw through execution_payload_gossip"
+        }
+      ]
+    },
+    {
+      "name": "fct_block_payload_first_seen_histogram_by_builder_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Gloas (ePBS): daily counts of canonical blocks by winning builder and by when their payload envelope reached beacon nodes, in 100 ms buckets, at slot 0, slot 1 and slots 2-31 of the epoch. A payload\\'s time is its median across the nodes that reported it. Summing every bucket gives a builder\\'s canonical blocks. Empty before Gloas. A key that no longer has blocks on a day keeps a row of zeros",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "Start of the UTC day"
+        },
+        {
+          "name": "slot_in_epoch_group",
+          "type": "LowCardinality(String)",
+          "description": "Slot position within the epoch: 0, 1 or 2-31"
+        },
+        {
+          "name": "is_self_build",
+          "type": "Bool",
+          "description": "The proposer built the payload itself"
+        },
+        {
+          "name": "builder_index",
+          "type": "UInt64",
+          "description": "The winning builder\\'s index, 0 for self-builds (see is_self_build)"
+        },
+        {
+          "name": "payload_outcome",
+          "type": "LowCardinality(String)",
+          "description": "full, empty (the next canonical block left the payload out) or unknown"
+        },
+        {
+          "name": "is_seen",
+          "type": "Bool",
+          "description": "At least one beacon node saw the payload envelope through execution_payload_gossip"
+        },
+        {
+          "name": "bucket_lower_ms",
+          "type": "UInt16",
+          "description": "Lower edge of a 100 ms bucket of the payload\\'s median first-seen time across those nodes, in milliseconds from slot start. 12000 holds every later time. 0 when is_seen is false"
+        },
+        {
+          "name": "block_count",
+          "type": "UInt32",
+          "description": "Canonical blocks in the bucket"
         }
       ]
     },
@@ -34719,7 +34942,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 23,272,871, where int_verifier_precompile_call starts",
+      "description": "Calls into verifiers per day, with the bridge they serve and the precompiles they used. On mainnet from block 21,313,920, where int_verifier_precompile_call starts",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -37969,7 +38192,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero",
+      "description": "Calls to precompiles per block, precompile, execution context and calling code, including calls made inside a transaction. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -48650,7 +48873,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Calls into verifiers, contracts that call BN254 (0x06-0x08), KZG point evaluation (0x0a) or EIP-2537 (0x0b-0x11) precompiles, one row per call with every precompile it used, its caller and the call path above it. A verifier called several times in a transaction has several rows. On mainnet from block 23,272,871 only: earlier blocks are missing, not zero",
+      "description": "Calls into verifiers, contracts that call BN254 (0x06-0x08), KZG point evaluation (0x0a) or EIP-2537 (0x0b-0x11) precompiles, one row per call with every precompile it used, its caller and the call path above it. A verifier called several times in a transaction has several rows. On mainnet from block 21,313,920 only: earlier blocks are missing, not zero",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
