@@ -39,6 +39,13 @@ datasets:
     availability:
       - ethpandaops-clickhouse
       - public
+  - name: Head Execution
+    description: Execution layer data collected at the chain head by ethpandaops sentries, before finality. Every block seen at the head is kept, keyed by block hash, so a height that was reorged has rows for both the canonical and the orphaned block. Filter on block_hash, or join the canonical_execution_ tables, to keep only the finalized chain.
+    tables:
+      prefix: head_execution_
+    availability:
+      - ethpandaops-clickhouse
+      - public
   - name: Consensus Layer P2P
     description: Events from the consensus layer p2p network. This data is usually useful for 'timing' events, such as when a block was seen by a sentry. Because of this it usually has the same data but from many different instances.
     additional_info: "The libp2p dataset captures peer-to-peer network events from the consensus layer, however due to the large volume of network traffic, data is sampled using a sharding strategy. This ensures manageable data sizes while maintaining significance. Not all events are captured - the sampling rate varies by event type and topic, with high-volume topics being more aggressively sampled.\n\n## Event Categorization\n\nEvents are categorized into four groups based on their available sharding keys:\n\n### Group A: Topic + MsgID Events\nEvents with both topic and message ID, enabling full sharding flexibility:\n- `PUBLISH_MESSAGE`, `DELIVER_MESSAGE`, `DUPLICATE_MESSAGE`, `REJECT_MESSAGE`\n- `GOSSIPSUB_BEACON_BLOCK`, `GOSSIPSUB_BEACON_ATTESTATION`, `GOSSIPSUB_BLOB_SIDECAR`\n- `RPC_META_MESSAGE`, `RPC_META_CONTROL_IHAVE`\n\n**Sharding**: Uses message ID for sharding, with topic-based configuration\n\n### Group B: Topic-Only Events\nEvents with only topic information:\n- `JOIN`, `LEAVE`, `GRAFT`, `PRUNE`\n- `RPC_META_CONTROL_GRAFT`, `RPC_META_CONTROL_PRUNE`, `RPC_META_SUBSCRIPTION`\n\n**Sharding**: Uses topic hash for sharding decisions\n\n### Group C: MsgID-Only Events\nEvents with only message ID:\n- `RPC_META_CONTROL_IWANT`, `RPC_META_CONTROL_IDONTWANT`\n\n**Sharding**: Uses message ID with default configuration\n\n### Group D: No Sharding Key Events\nEvents without sharding keys:\n- `ADD_PEER`, `REMOVE_PEER`, `CONNECTED`, `DISCONNECTED`\n- `RECV_RPC`, `SEND_RPC`, `DROP_RPC` (parent events only)\n- `HANDLE_METADATA`, `HANDLE_STATUS`\n\n**Sharding**: All-or-nothing based on configuration\n\n### Sharding Decision Flow\n```\n┌─────────────┐\n│Event Arrives│\n└──────┬──────┘\n       │\n       ▼\n┌──────────────┐     ┌─────────────────┐\n│Get Event Info├────►│ Event Category? │\n└──────────────┘     └────────┬────────┘\n                              │\n        ┌─────────────────────┼─────────────────────┬─────────────────────┐\n        ▼                     ▼                     ▼                     ▼\n   ┌─────────┐         ┌─────────┐           ┌─────────┐           ┌─────────┐\n   │ Group A │         │ Group B │           │ Group C │           │ Group D │\n   │Topic+Msg│         │Topic Only│          │Msg Only │           │ No Keys │\n   └────┬────┘         └────┬────┘           └────┬────┘           └────┬────┘\n        │                   │                     │                     │\n        ▼                   ▼                     ▼                     ▼\n   Topic Config?       Topic Config?         Default Shard         Enabled?\n        │                   │                     │                     │\n     Yes/No              Yes/No                   │                  Yes/No\n        │                   │                     │                     │\n        ▼                   ▼                     ▼                     ▼\n   Shard by Msg       Shard by Topic        Shard by Msg         Process/Drop\n```\n"
@@ -2195,24 +2202,22 @@ tables:
     tags:
       - Execution layer
     description: Contains execution layer state size metrics per block.
-  - name: execution_transaction
+  - name: head_execution_transaction
     database: default
     excluded_columns: []
     partitioning:
       type: integer
       column: block_number
-      interval: 5000000
+      interval: 1000
     networks:
       mainnet:
-        from: '23194617'
-        to: '24185815'
+        from: '26650000'
+        to: '26650000'
       hoodi:
-        from: '1736843'
-        to: '1831171'
-      sepolia:
-        from: '9009762'
-        to: '9800850'
+        from: '4231000'
+        to: '4231000'
     tags:
       - Execution layer
       - Transaction
-    description: Contains execution layer transaction data.
+      - Head
+    description: Contains execution layer transactions seen at the chain head, one row per transaction and block hash, including blocks later orphaned.
