@@ -1,4 +1,4 @@
-generated_at: "2026-12-22T13:14:23Z"
+generated_at: "2026-12-22T22:41:55Z"
 clickhouse_endpoint: https://clickhouse.xatu.ethpandaops.io
 networks:
   - name: glamsterdam-devnet-8
@@ -67,14 +67,6 @@ networks:
       - otel_pq_operation_completed
       - otel_pq_validation_batch
       - otel_pq_wap_service
-  - name: pilot-devnet-3
-    repository: ethpandaops/ethereum-devnets
-    dora: https://dora.pilot-devnet-3.ethpandaops.io
-    fork: gloas
-    xatu_branch: master
-    database: pilot-devnet-3
-    tables_total: 168
-    new_tables: []
 forks:
   - name: gloas
     display_name: Glamsterdam
@@ -84,10 +76,6 @@ forks:
       - name: glamsterdam-devnet-8
         repository: ethpandaops/glamsterdam-devnets
         dora: https://dora.glamsterdam-devnet-8.ethpandaops.io
-        new_table_count: 0
-      - name: pilot-devnet-3
-        repository: ethpandaops/ethereum-devnets
-        dora: https://dora.pilot-devnet-3.ethpandaops.io
         new_table_count: 0
     tables: []
     merged_tables:

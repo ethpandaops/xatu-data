@@ -15,7 +15,7 @@ CREATE TABLE sepolia.fct_block
     `eth1_data_block_hash` FixedString(66) COMMENT 'The block hash of the associated execution block',
     `eth1_data_deposit_root` FixedString(66) COMMENT 'The root of the deposit tree in the associated execution block',
     `execution_payload_block_hash` FixedString(66) COMMENT 'The block hash of the execution payload',
-    `execution_payload_block_number` UInt32 COMMENT 'The block number of the execution payload',
+    `execution_payload_block_number` Nullable(UInt32) COMMENT 'The block number of the execution payload, NULL for a block without one',
     `execution_payload_fee_recipient` String COMMENT 'The recipient of the fee for this execution payload',
     `execution_payload_base_fee_per_gas` Nullable(UInt128) COMMENT 'Base fee per gas for execution payload' CODEC(ZSTD(1)),
     `execution_payload_blob_gas_used` Nullable(UInt64) COMMENT 'Gas used for blobs in execution payload' CODEC(ZSTD(1)),

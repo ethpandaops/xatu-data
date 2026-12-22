@@ -16,7 +16,8 @@ CREATE TABLE mainnet.int_transaction_call_frame_opcode_gas_local
     `memory_expansion_gas` UInt64 DEFAULT 0 COMMENT 'SUM(memory_expansion_gas). Exact per-opcode memory expansion cost.' CODEC(ZSTD(1)),
     `cold_access_count` UInt64 DEFAULT 0 COMMENT 'Number of cold storage/account accesses (EIP-2929).' CODEC(ZSTD(1)),
     `error_count` UInt64 COMMENT 'Number of times this opcode resulted in an error in this frame' CODEC(ZSTD(1)),
-    `meta_network_name` LowCardinality(String) COMMENT 'The name of the network'
+    `meta_network_name` LowCardinality(String) COMMENT 'The name of the network',
+    `state_gas` Nullable(UInt64) COMMENT 'The state gas (EIP-8037) in gas. NULL before Glamsterdam' CODEC(ZSTD(1))
 )
 ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tables/{shard}/mainnet/int_transaction_call_frame_opcode_gas_local', '{replica}', updated_date_time)
 PARTITION BY intDiv(block_number, 201600)

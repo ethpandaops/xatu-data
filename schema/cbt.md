@@ -382,9 +382,11 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_count_by_credential_type_weekly`](#fct_validator_count_by_credential_type_weekly)
 - [`fct_validator_effective_balance_by_credential_type_daily`](#fct_validator_effective_balance_by_credential_type_daily)
 - [`fct_validator_event`](#fct_validator_event)
+- [`fct_validator_exit_by_entity_daily`](#fct_validator_exit_by_entity_daily)
 - [`fct_validator_operation_daily`](#fct_validator_operation_daily)
 - [`fct_validator_operation_weekly`](#fct_validator_operation_weekly)
 - [`fct_validator_performance_by_entity_rolling`](#fct_validator_performance_by_entity_rolling)
+- [`fct_validator_queue_by_withdrawal_address_daily`](#fct_validator_queue_by_withdrawal_address_daily)
 - [`fct_validator_queue_daily`](#fct_validator_queue_daily)
 - [`fct_validator_queue_weekly`](#fct_validator_queue_weekly)
 - [`fct_validator_reward_total_daily`](#fct_validator_reward_total_daily)
@@ -5078,7 +5080,7 @@ echo """
 | **eth1_data_block_hash** | `FixedString(66)` | *The block hash of the associated execution block* |
 | **eth1_data_deposit_root** | `FixedString(66)` | *The root of the deposit tree in the associated execution block* |
 | **execution_payload_block_hash** | `FixedString(66)` | *The block hash of the execution payload* |
-| **execution_payload_block_number** | `UInt32` | *The block number of the execution payload* |
+| **execution_payload_block_number** | `Nullable(UInt32)` | *The block number of the execution payload, NULL for a block without one* |
 | **execution_payload_fee_recipient** | `String` | *The recipient of the fee for this execution payload* |
 | **execution_payload_base_fee_per_gas** | `Nullable(UInt128)` | *Base fee per gas for execution payload* |
 | **execution_payload_blob_gas_used** | `Nullable(UInt64)` | *Gas used for blobs in execution payload* |
@@ -7455,7 +7457,7 @@ echo """
 | **eth1_data_block_hash** | `FixedString(66)` | *The block hash of the associated execution block* |
 | **eth1_data_deposit_root** | `FixedString(66)` | *The root of the deposit tree in the associated execution block* |
 | **execution_payload_block_hash** | `FixedString(66)` | *The block hash of the execution payload* |
-| **execution_payload_block_number** | `UInt32` | *The block number of the execution payload* |
+| **execution_payload_block_number** | `Nullable(UInt32)` | *The block number of the execution payload, NULL for a block without one* |
 | **execution_payload_fee_recipient** | `String` | *The recipient of the fee for this execution payload* |
 | **execution_payload_base_fee_per_gas** | `Nullable(UInt128)` | *Base fee per gas for execution payload* |
 | **execution_payload_blob_gas_used** | `Nullable(UInt64)` | *Gas used for blobs in execution payload* |
@@ -7591,15 +7593,15 @@ echo """
 | **earliest_bid_date_time** | `Nullable(DateTime64(3))` | *The earliest timestamp of the accepted bid in milliseconds* |
 | **relay_names** | `Array(String)` | *The relay names that delivered the proposer payload* |
 | **parent_hash** | `FixedString(66)` | *The parent hash of the proposer payload* |
-| **block_number** | `UInt64` | *The block number of the proposer payload* |
+| **block_number** | `Nullable(UInt64)` | *The block number of the proposer payload, NULL for a block without one* |
 | **block_hash** | `FixedString(66)` | *The block hash of the proposer payload* |
 | **builder_pubkey** | `String` | *The builder pubkey of the proposer payload* |
 | **proposer_pubkey** | `String` | *The proposer pubkey of the proposer payload* |
 | **proposer_fee_recipient** | `FixedString(42)` | *The proposer fee recipient of the proposer payload* |
 | **gas_limit** | `UInt64` | *The gas limit of the proposer payload* |
-| **gas_used** | `UInt64` | *The gas used of the proposer payload* |
+| **gas_used** | `Nullable(UInt64)` | *The gas used of the proposer payload, NULL for a block without one* |
 | **value** | `Nullable(UInt128)` | *The transaction value in wei* |
-| **transaction_count** | `UInt32` | *The number of transactions in the proposer payload* |
+| **transaction_count** | `Nullable(UInt32)` | *The number of transactions in the proposer payload, NULL for a block without one* |
 | **status** | `LowCardinality(String)` | *Can be "canonical" or "orphaned"* |
 
 ## fct_block_mev_head
@@ -7662,15 +7664,15 @@ echo """
 | **earliest_bid_date_time** | `Nullable(DateTime64(3))` | *The earliest timestamp of the accepted bid in milliseconds* |
 | **relay_names** | `Array(String)` | *The relay names that delivered the proposer payload* |
 | **parent_hash** | `FixedString(66)` | *The parent hash of the proposer payload* |
-| **block_number** | `UInt64` | *The block number of the proposer payload* |
+| **block_number** | `Nullable(UInt64)` | *The block number of the proposer payload, NULL for a block without one* |
 | **block_hash** | `FixedString(66)` | *The block hash of the proposer payload* |
 | **builder_pubkey** | `String` | *The builder pubkey of the proposer payload* |
 | **proposer_pubkey** | `String` | *The proposer pubkey of the proposer payload* |
 | **proposer_fee_recipient** | `FixedString(42)` | *The proposer fee recipient of the proposer payload* |
 | **gas_limit** | `UInt64` | *The gas limit of the proposer payload* |
-| **gas_used** | `UInt64` | *The gas used of the proposer payload* |
+| **gas_used** | `Nullable(UInt64)` | *The gas used of the proposer payload, NULL for a block without one* |
 | **value** | `Nullable(UInt128)` | *The transaction value in wei* |
-| **transaction_count** | `UInt32` | *The number of transactions in the proposer payload* |
+| **transaction_count** | `Nullable(UInt32)` | *The number of transactions in the proposer payload, NULL for a block without one* |
 
 ## fct_block_orphaned_fork_choice_by_node
 
@@ -22373,7 +22375,7 @@ echo """
 | **p50_storage_key_count** | `UInt32` | *Median storage keys per non-empty access list* |
 | **p95_storage_key_count** | `UInt32` | *95th percentile storage keys per non-empty access list* |
 | **max_storage_key_count** | `UInt32` | *Most storage keys in one access list* |
-| **eip2930_gas** | `UInt64` | *2,400 per address plus 1,900 per key, the EIP-2930 warming charge* |
+| **eip2930_gas** | `UInt64` | *The warming charge: 2,400 per address plus 1,900 per key (EIP-2930), and from Glamsterdam 2,900 plus 2,000 (EIP-8038)* |
 | **eip7981_data_gas** | `UInt64` | *1,280 per address plus 2,048 per key, the EIP-7981 data charge* |
 | **access_list_transaction_gas_used** | `UInt64` | *Gas the transactions with an access list used* |
 
@@ -23897,6 +23899,66 @@ echo """
 | **counterparty_validator_index** | `Nullable(UInt32)` | *Other validator: consolidation target (for the source) or source (for the target), or the proposer that included a slashing* |
 | **address** | `Nullable(String)` | *Deposit withdrawal credentials, new execution address of a BLS change, withdrawal recipient address, or source address of an execution request* |
 
+## fct_validator_exit_by_entity_daily
+
+Validators that started to exit each day and their stake, by organisation and operator organisation, split by how the exit was started. Consolidation sources and slashed validators are not counted. An entity a recount drops keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_exit_by_entity_daily`
+- **sepolia**: `sepolia.fct_validator_exit_by_entity_daily`
+- **holesky**: `holesky.fct_validator_exit_by_entity_daily`
+- **hoodi**: `hoodi.fct_validator_exit_by_entity_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_exit_by_entity_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_exit_by_entity_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC) of the blocks that included the exits* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, unknown when not attributed* |
+| **voluntary_exit_count** | `UInt32` | *Validators whose exit a signed voluntary exit started* |
+| **voluntary_exit_effective_balance** | `UInt64` | *Their effective balance in Gwei in the epoch of the block* |
+| **exit_request_count** | `UInt32` | *Validators whose exit a request from their withdrawal address started* |
+| **exit_request_effective_balance** | `UInt64` | *Their effective balance in Gwei in the epoch of the block* |
+
 ## fct_validator_operation_daily
 
 Daily counts and amounts of validator operations that took effect
@@ -24083,6 +24145,80 @@ echo """
 | **avg_mev_value_eth** | `Nullable(Float64)` | *Mean value of the externally built blocks in ETH: the relay-reported value before Gloas, the winning bid plus its trusted execution payment from Gloas on. NULL when there were none* |
 | **orphaned_block_count** | `UInt32` | *Blocks proposed that did not make the finalized chain* |
 | **missed_slot_count** | `UInt32` | *Slots the entity was scheduled to propose where no block was seen* |
+
+## fct_validator_queue_by_withdrawal_address_daily
+
+Stake waiting in the validator queues by withdrawal address and attribution (organisation, allocator, operator organisation, operator, principal and custodian): validators waiting to exit, queued consolidations by source and by target, and pending deposits. A pending deposit for a pubkey with no validator yet takes each role that every active validator at its withdrawal address shares. Rebuilt hourly from the current validator state, so a day holds the state of its last hourly run, there is no history before the table was created, and a missed day is not filled in later. A group that leaves the queues later in the day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_queue_by_withdrawal_address_daily`
+- **sepolia**: `sepolia.fct_validator_queue_by_withdrawal_address_daily`
+- **holesky**: `holesky.fct_validator_queue_by_withdrawal_address_daily`
+- **hoodi**: `hoodi.fct_validator_queue_by_withdrawal_address_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_queue_by_withdrawal_address_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_queue_by_withdrawal_address_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC) of the snapshot* |
+| **epoch** | `UInt32` | *Epoch of the latest validator snapshot of the day* |
+| **epoch_start_date_time** | `DateTime` | *Wall clock time when the snapshot epoch started* |
+| **withdrawal_address** | `String` | *Withdrawal address of 0x01 and 0x02 credentials, empty for 0x00* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when the validator has none* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, as organisation* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation behind the operator, as organisation* |
+| **operator** | `String` | *The single operator running the keys, as organisation* |
+| **principal** | `LowCardinality(String)` | *Whose ETH it is, where Stakalytics establishes that it differs from the allocator, as organisation. Current rows of the attribution only* |
+| **custodian** | `LowCardinality(String)` | *Who holds the withdrawal address for another, where Stakalytics establishes it, as organisation. Current rows of the attribution only* |
+| **exit_count** | `UInt32` | *Active, unslashed validators waiting to exit, without the sources of queued consolidations* |
+| **exit_effective_balance** | `UInt64` | *Their effective balance in Gwei* |
+| **exit_large_effective_balances** | `Array(UInt64)` | *Effective balance in Gwei of each of them with 512 ETH or more, largest first* |
+| **consolidation_source_count** | `UInt32` | *Queued consolidations whose source has this attribution at the address* |
+| **consolidation_source_effective_balance** | `UInt64` | *Effective balance of those sources in Gwei* |
+| **active_consolidation_source_count** | `UInt32` | *Those sources that are still active and unslashed. The others have exited and wait to be withdrawable* |
+| **active_consolidation_source_effective_balance** | `UInt64` | *Effective balance of the sources that are still active and unslashed in Gwei* |
+| **consolidation_target_count** | `UInt32` | *Queued consolidations whose target has this attribution at the address* |
+| **consolidation_target_effective_balance** | `UInt64` | *Effective balance of their unslashed sources in Gwei, the stake those targets are due to receive* |
+| **deposit_count** | `UInt32` | *Pending deposits, for new validators and top-ups* |
+| **deposit_amount** | `UInt64` | *Their amount in Gwei* |
 
 ## fct_validator_queue_daily
 
@@ -26385,7 +26521,7 @@ echo """
 | **eth1_data_block_hash** | `FixedString(66)` | *The block hash of the associated execution block* |
 | **eth1_data_deposit_root** | `FixedString(66)` | *The root of the deposit tree in the associated execution block* |
 | **execution_payload_block_hash** | `FixedString(66)` | *The block hash of the execution payload* |
-| **execution_payload_block_number** | `UInt32` | *The block number of the execution payload* |
+| **execution_payload_block_number** | `Nullable(UInt32)` | *The block number of the execution payload, NULL for a block without one* |
 | **execution_payload_fee_recipient** | `String` | *The recipient of the fee for this execution payload* |
 | **execution_payload_base_fee_per_gas** | `Nullable(UInt128)` | *Base fee per gas for execution payload* |
 | **execution_payload_blob_gas_used** | `Nullable(UInt64)` | *Gas used for blobs in execution payload* |
@@ -26660,15 +26796,15 @@ echo """
 | **earliest_bid_date_time** | `Nullable(DateTime64(3))` | *The earliest timestamp of the accepted bid in milliseconds* |
 | **relay_names** | `Array(String)` | *The relay names that delivered the proposer payload* |
 | **parent_hash** | `FixedString(66)` | *The parent hash of the proposer payload* |
-| **block_number** | `UInt64` | *The block number of the proposer payload* |
+| **block_number** | `Nullable(UInt64)` | *The block number of the proposer payload, NULL for a block without one* |
 | **block_hash** | `FixedString(66)` | *The block hash of the proposer payload* |
 | **builder_pubkey** | `String` | *The builder pubkey of the proposer payload* |
 | **proposer_pubkey** | `String` | *The proposer pubkey of the proposer payload* |
 | **proposer_fee_recipient** | `FixedString(42)` | *The proposer fee recipient of the proposer payload* |
 | **gas_limit** | `UInt64` | *The gas limit of the proposer payload* |
-| **gas_used** | `UInt64` | *The gas used of the proposer payload* |
+| **gas_used** | `Nullable(UInt64)` | *The gas used of the proposer payload, NULL for a block without one* |
 | **value** | `Nullable(UInt128)` | *The transaction value in wei* |
-| **transaction_count** | `UInt32` | *The number of transactions in the proposer payload* |
+| **transaction_count** | `Nullable(UInt32)` | *The number of transactions in the proposer payload, NULL for a block without one* |
 
 ## int_block_opcode_gas
 
@@ -33912,9 +34048,10 @@ echo """
 | **gas** | `UInt64` | *Gas consumed by this frame only, excludes child frames. sum(gas) = EVM execution gas. This is "self" gas in flame graphs.* |
 | **gas_cumulative** | `UInt64` | *Gas consumed by this frame + all descendants. Root frame value = total EVM execution gas.* |
 | **gas_refund** | `Nullable(UInt64)` | *Total accumulated refund. Only populated for root frame, only for successful txs (refund not applied on failure).* |
-| **intrinsic_gas** | `Nullable(UInt64)` | *Intrinsic tx cost from the transaction: 21000 (53000 for a creation) + calldata + initcode words + access list + EIP-7702 authorizations. Excludes refunds and the calldata floor. Only populated for root frame (call_frame_id=0).* |
+| **intrinsic_gas** | `Nullable(UInt64)` | *Intrinsic tx cost from the transaction, at the prices of its block\'s fork: base cost + calldata + initcode words + access list + EIP-7702 authorizations. The base is 21000 (53000 for a creation), and from Glamsterdam 12000 to 24000 by what the transaction does (EIP-2780). Excludes refunds and the calldata floor. Only populated for root frame (call_frame_id=0).* |
 | **receipt_gas_used** | `Nullable(UInt64)` | *Actual gas used from transaction receipt. Only populated for root frame (call_frame_id=0). Source of truth for total gas display.* |
-| **calldata_floor_gas** | `Nullable(UInt64)` | *EIP-7623 calldata floor, 21000 + 10 * (zero input bytes + 4 * non-zero input bytes). The receipt is max(intrinsic_gas + gas_cumulative - min(gas_refund, (intrinsic_gas + gas_cumulative) / 5), calldata_floor_gas). Only populated for root frame (call_frame_id=0) from Prague, NULL before* |
+| **calldata_floor_gas** | `Nullable(UInt64)` | *Calldata floor. Before Glamsterdam 21000 + 10 * (zero input bytes + 4 * non-zero input bytes) (EIP-7623). From Glamsterdam 12000 for a transaction to its sender, 15000 to another account, 21000 with value or 24000 for a creation, + 64 * input bytes + 1280 * access list addresses + 2048 * storage keys (EIP-2780, EIP-7976, EIP-7981). The receipt is max(intrinsic_gas + gas_cumulative - min(gas_refund, (intrinsic_gas + gas_cumulative) / 5), calldata_floor_gas). Only populated for root frame (call_frame_id=0) from Prague, NULL before* |
+| **state_gas** | `Nullable(UInt64)` | *The state gas (EIP-8037) in gas. From Glamsterdam the root frame also holds what the transaction pays outside its opcodes: its authorizations, the account it creates, loading a delegated recipient\'s code, its code deposit, and a precompile it calls directly. NULL before Glamsterdam* |
 
 ## int_transaction_call_frame_opcode_gas
 
@@ -33984,6 +34121,7 @@ echo """
 | **cold_access_count** | `UInt64` | *Number of cold storage/account accesses (EIP-2929).* |
 | **error_count** | `UInt64` | *Number of times this opcode resulted in an error in this frame* |
 | **meta_network_name** | `LowCardinality(String)` | *The name of the network* |
+| **state_gas** | `Nullable(UInt64)` | *The state gas (EIP-8037) in gas. NULL before Glamsterdam* |
 
 ## int_transaction_call_frame_opcode_resource_gas
 

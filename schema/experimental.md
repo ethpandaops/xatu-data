@@ -20,7 +20,7 @@ Each upgrade has a dedicated page with the full table schemas and query examples
 
 | Upgrade | CL fork | Xatu branch | Devnet-only tables | In main catalog | Active devnets |
 |---------|---------|-------------|--------------------|-----------------|----------------|
-| **[Glamsterdam](/data/xatu/forks/glamsterdam)** | `gloas` | [`master`](https://github.com/ethpandaops/xatu/tree/master) | 0 | 24 | `glamsterdam-devnet-8`, `pilot-devnet-3` |
+| **[Glamsterdam](/data/xatu/forks/glamsterdam)** | `gloas` | [`master`](https://github.com/ethpandaops/xatu/tree/master) | 0 | 24 | `glamsterdam-devnet-8` |
 | **[heze](/data/xatu/forks/heze)** | `heze` | - | 2 | 0 | `hegota-devnet-0` |
 | **[pq](/data/xatu/forks/pq)** | `pq` | - | 40 | 0 | `orb-devnet-0` |
 
@@ -31,5 +31,4 @@ Each upgrade has a dedicated page with the full table schemas and query examples
 | `glamsterdam-devnet-8` | [Glamsterdam](/data/xatu/forks/glamsterdam) (`gloas`) | 0 | [ethpandaops/glamsterdam-devnets](https://github.com/ethpandaops/glamsterdam-devnets) |
 | `hegota-devnet-0` | [heze](/data/xatu/forks/heze) (`heze`) | 2 | [ethpandaops/hegota-devnets](https://github.com/ethpandaops/hegota-devnets) |
 | `orb-devnet-0` | [pq](/data/xatu/forks/pq) (`pq`) | 40 | [ethpandaops/ethereum-devnets](https://github.com/ethpandaops/ethereum-devnets) |
-| `pilot-devnet-3` | [Glamsterdam](/data/xatu/forks/glamsterdam) (`gloas`) | 0 | [ethpandaops/ethereum-devnets](https://github.com/ethpandaops/ethereum-devnets) |
 

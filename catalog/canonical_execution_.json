@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T13:20:49Z",
+  "generated_at": "2026-12-22T22:47:51Z",
   "dataset": {
     "name": "Canonical Execution",
     "description": "Data extracted from the execution layer. This data is only derived by a single instance, are deduped, and are more complete and reliable than the execution_layer_p2p tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -1879,6 +1879,11 @@
           "name": "precompile_input",
           "type": "Nullable(String)",
           "description": "The bytes a call into modexp (0x05) reads, as 0x-prefixed hex: its input cut after the 96 bytes of base, exponent and modulus lengths and the base, exponent and modulus they declare, each counted as at most 1024 bytes (3168 bytes at most). An input shorter than that is stored whole and unpadded, so pad it with zeros past its end, including inside the 96-byte header, before reading the modulus. An empty input is stored as 0x. A length above 1024 fails from Osaka (EIP-7823), and before Osaka such a call keeps only part of what follows. NULL for other precompiles, on rows that are not a precompile call, on rows written by an execution-processor before v0.7.1 (erigone before v0.1.3) and on rows from a processor tracing over RPC"
+        },
+        {
+          "name": "state_gas",
+          "type": "Nullable(UInt64)",
+          "description": "The state gas (EIP-8037) in gas, so execution gas is gas less state_gas. The root summary row\\'s gas, gas_cumulative and state_gas also include what a transaction pays outside its opcodes from Glamsterdam: its EIP-7702 authorizations, the account it creates, loading a delegated recipient\\'s code, its code deposit, and a precompile it calls directly. NULL before Glamsterdam, on rows written by an execution-processor before v0.7.6, and on rows from a processor tracing over RPC"
         }
       ]
     }
