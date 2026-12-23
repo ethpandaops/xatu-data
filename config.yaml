@@ -156,13 +156,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2020-12-02'
         to: '2026-06-02'
       sepolia:
         from: '2023-12-24'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "block" data from each sentry client attached to a beacon node.
@@ -176,13 +176,13 @@ tables:
     networks:
       mainnet:
         from: '2025-05-14'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2025-05-14'
         to: '2025-11-22'
       sepolia:
         from: '2025-05-14'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "block_gossip" data from each sentry client attached to a beacon node.
@@ -196,13 +196,13 @@ tables:
     networks:
       mainnet:
         from: '2023-03-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2024-02-05'
         to: '2026-06-02'
       sepolia:
         from: '2023-12-30'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "chain reorg" data from each sentry client attached to a beacon node.
@@ -216,13 +216,13 @@ tables:
     networks:
       mainnet:
         from: '2023-08-31'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-12-24'
         to: '2025-10-26'
       sepolia:
         from: '2023-12-24'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "contribution and proof" data from each sentry client attached to a beacon node.
@@ -237,16 +237,16 @@ tables:
     networks:
       mainnet:
         from: '2025-12-03'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2025-10-01'
         to: '2025-11-09'
       hoodi:
         from: '2025-10-28'
-        to: '2026-12-21'
+        to: '2026-12-22'
       sepolia:
         from: '2025-10-14'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "data_column_sidecar" data from each sentry client attached to a beacon node.
@@ -266,7 +266,7 @@ tables:
         to: '2026-06-02'
       sepolia:
         from: '2023-03-26'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "finalized checkpoint" data from each sentry client attached to a beacon node.
@@ -280,13 +280,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-12-05'
         to: '2026-06-02'
       sepolia:
         from: '2023-12-05'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "head" data from each sentry client attached to a beacon node.
@@ -321,7 +321,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "execution_payload" data from each sentry client attached to a beacon node. The event fires when an execution payload envelope is imported into fork choice.
@@ -336,7 +336,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "execution_payload_available" data from each sentry client attached to a beacon node. The event fires when the payload and its blobs are verified locally, ahead of the payload timeliness committee vote.
@@ -351,7 +351,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "execution_payload_bid" data (builder bids) from each sentry client attached to a beacon node.
@@ -366,7 +366,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "execution_payload_gossip" data from each sentry client attached to a beacon node. The event fires when an execution payload envelope is first seen on gossip, before import.
@@ -381,13 +381,13 @@ tables:
     networks:
       mainnet:
         from: '2026-09-30'
-        to: '2026-12-21'
+        to: '2026-12-22'
       hoodi:
         from: '2026-09-30'
-        to: '2026-12-21'
+        to: '2026-12-22'
       sepolia:
         from: '2026-09-29'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "head_v2" data from each sentry client attached to a beacon node. The event fires again when a head's payload status changes from empty to full, so a head can appear twice per client.
@@ -402,7 +402,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "payload_attestation_message" data (individual payload timeliness committee votes) from each sentry client attached to a beacon node.
@@ -417,7 +417,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API eventstream "proposer_preferences" data from each sentry client attached to a beacon node.
@@ -476,13 +476,13 @@ tables:
     networks:
       mainnet:
         from: '2023-08-31'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-12-24'
         to: '2025-10-26'
       sepolia:
         from: '2023-12-24'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API validator attestation data from each sentry client attached to a beacon node.
@@ -502,7 +502,7 @@ tables:
         to: '2025-10-26'
       sepolia:
         from: '2022-06-20'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains beacon API /eth/v2/beacon/blocks/{block_id} data from each sentry client attached to a beacon node.
@@ -516,13 +516,13 @@ tables:
     networks:
       mainnet:
         from: '2023-03-03'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2024-01-08'
         to: '2025-10-26'
       sepolia:
         from: '2024-01-08'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Execution layer
       - Transaction
@@ -538,13 +538,13 @@ tables:
     networks:
       mainnet:
         from: '2024-04-03'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2024-04-03'
         to: '2025-10-26'
       sepolia:
         from: '2024-04-03'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
     description: Contains a proposer duty from a beacon block.
@@ -578,13 +578,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
       sepolia:
         from: '2022-06-20'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -599,13 +599,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
       sepolia:
         from: '2022-06-20'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -641,7 +641,7 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-09-23'
         to: '2025-04-27'
@@ -662,7 +662,7 @@ tables:
     networks:
       mainnet:
         from: '2023-04-12'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-09-28'
         to: '2025-05-09'
@@ -752,7 +752,7 @@ tables:
         to: '2025-10-26'
       sepolia:
         from: '2023-02-28'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -767,13 +767,13 @@ tables:
     networks:
       mainnet:
         from: '2024-03-13'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2024-02-07'
         to: '2025-10-15'
       sepolia:
         from: '2024-01-30'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -788,7 +788,7 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
@@ -809,13 +809,13 @@ tables:
     networks:
       mainnet:
         from: '2020-12-01'
-        to: '2026-12-21'
+        to: '2026-12-22'
       holesky:
         from: '2023-09-23'
         to: '2025-10-26'
       sepolia:
         from: '2022-06-20'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -874,7 +874,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -890,7 +890,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -906,7 +906,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -922,7 +922,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -938,7 +938,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -954,7 +954,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -970,7 +970,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -986,7 +986,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -1002,7 +1002,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -1018,7 +1018,7 @@ tables:
     networks:
       sepolia:
         from: '2026-10-06'
-        to: '2026-12-21'
+        to: '2026-12-22'
     tags:
       - Consensus layer
       - Finalized
@@ -2212,10 +2212,10 @@ tables:
     networks:
       mainnet:
         from: '26650000'
-        to: '26683000'
+        to: '26689000'
       hoodi:
         from: '4231000'
-        to: '4261000'
+        to: '4267000'
     tags:
       - Execution layer
       - Transaction
