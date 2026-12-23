@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T22:47:51Z",
+  "generated_at": "2026-12-23T13:01:39Z",
   "dataset": {
     "name": "Head Execution",
     "description": "Execution layer data collected at the chain head by ethpandaops sentries, before finality. Every block seen at the head is kept, keyed by block hash, so a height that was reorged has rows for both the canonical and the orphaned block. Filter on block_hash, or join the canonical_execution_ tables, to keep only the finalized chain.",
@@ -25,11 +25,11 @@
       "networks": {
         "mainnet": {
           "from": "26650000",
-          "to": "26683000"
+          "to": "26689000"
         },
         "hoodi": {
           "from": "4231000",
-          "to": "4261000"
+          "to": "4267000"
         }
       },
       "tags": [
