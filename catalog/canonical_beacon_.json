@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T22:30:15Z",
+  "generated_at": "2026-12-25T13:00:37Z",
   "dataset": {
     "name": "Canonical Beacon",
     "description": "Events derived from the finalized beacon chain. This data is only derived by a single instance, are deduped, and are more complete and reliable than the beacon_api_ tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -1245,6 +1245,11 @@
           "name": "blob_empty_size",
           "type": "Nullable(UInt32)",
           "description": "The total empty size of the blob in bytes"
+        },
+        {
+          "name": "blob_sha256",
+          "type": "String",
+          "description": "SHA-256 of the blob. Empty on rows written before cannon recorded it"
         },
         {
           "name": "meta_network_name",

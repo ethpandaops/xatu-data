@@ -7,6 +7,7 @@ CREATE TABLE default.mev_relay_validator_registration_local
     `validator_index` UInt32 COMMENT 'The validator index of the validator registration' CODEC(ZSTD(1)),
     `gas_limit` UInt64 COMMENT 'The gas limit of the validator registration' CODEC(DoubleDelta, ZSTD(1)),
     `fee_recipient` String COMMENT 'The fee recipient of the validator registration' CODEC(ZSTD(1)),
+    `signature` String COMMENT 'Signature over the validator registration made with the validator key. Empty on rows written before the relay monitor recorded it' CODEC(ZSTD(1)),
     `slot` UInt32 COMMENT 'Slot number derived from the validator registration `timestamp` field' CODEC(DoubleDelta, ZSTD(1)),
     `slot_start_date_time` DateTime COMMENT 'The slot start time derived from the validator registration `timestamp` field' CODEC(DoubleDelta, ZSTD(1)),
     `epoch` UInt32 COMMENT 'Epoch number derived from the validator registration `timestamp` field' CODEC(DoubleDelta, ZSTD(1)),

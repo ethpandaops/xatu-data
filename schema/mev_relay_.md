@@ -300,6 +300,7 @@ echo """
 | **validator_index** | `UInt32` | *The validator index of the validator registration* |
 | **gas_limit** | `UInt64` | *The gas limit of the validator registration* |
 | **fee_recipient** | `String` | *The fee recipient of the validator registration* |
+| **signature** | `String` | *Signature over the validator registration made with the validator key. Empty on rows written before the relay monitor recorded it* |
 | **slot** | `UInt32` | *Slot number derived from the validator registration `timestamp` field* |
 | **slot_start_date_time** | `DateTime` | *The slot start time derived from the validator registration `timestamp` field* |
 | **epoch** | `UInt32` | *Epoch number derived from the validator registration `timestamp` field* |

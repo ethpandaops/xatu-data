@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T22:30:15Z",
+  "generated_at": "2026-12-25T13:00:37Z",
   "dataset": {
     "name": "MEV Relay",
     "description": "Events derived from MEV relays. Data is scraped from multiple MEV Relays by multiple instances.",
@@ -522,6 +522,11 @@
           "name": "fee_recipient",
           "type": "String",
           "description": "The fee recipient of the validator registration"
+        },
+        {
+          "name": "signature",
+          "type": "String",
+          "description": "Signature over the validator registration made with the validator key. Empty on rows written before the relay monitor recorded it"
         },
         {
           "name": "slot",

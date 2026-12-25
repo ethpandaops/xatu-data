@@ -14,6 +14,7 @@ CREATE TABLE default.canonical_beacon_blob_sidecar_local
     `blob_index` UInt64 COMMENT 'The index of blob sidecar in the blob sidecar payload' CODEC(ZSTD(1)),
     `blob_size` UInt32 COMMENT 'The total bytes of the blob' CODEC(ZSTD(1)),
     `blob_empty_size` Nullable(UInt32) COMMENT 'The total empty size of the blob in bytes' CODEC(ZSTD(1)),
+    `blob_sha256` String COMMENT 'SHA-256 of the blob. Empty on rows written before cannon recorded it' CODEC(ZSTD(1)),
     `meta_network_name` LowCardinality(String) COMMENT 'Ethereum network name'
 )
 ENGINE = ReplicatedReplacingMergeTree('/clickhouse/{installation}/{cluster}/tables/{shard}/default/canonical_beacon_blob_sidecar_local', '{replica}', updated_date_time)
