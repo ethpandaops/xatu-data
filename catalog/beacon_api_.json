@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T22:27:59Z",
+  "generated_at": "2026-12-26T12:15:33Z",
   "dataset": {
     "name": "Beacon API Event Stream",
     "description": "Events derived from the Beacon API event stream. This data is usually useful for 'timing' events, such as when a block was seen by a sentry. Because of this it usually has the same data but from many different instances. These tables are usually fairly slim and contain only a few columns. These tables can be joined with the canonical tables to get a more complete view of the data. For example, you can join the beacon_api_eth_v1_events_block table on block_root or slot with the canonical_beacon_block table to get the block data for each block.",
@@ -607,7 +607,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "holesky": {
           "from": "2020-12-02",
@@ -615,7 +615,7 @@
         },
         "sepolia": {
           "from": "2023-12-24",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -794,7 +794,7 @@
       "networks": {
         "mainnet": {
           "from": "2025-05-14",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "holesky": {
           "from": "2025-05-14",
@@ -802,7 +802,7 @@
         },
         "sepolia": {
           "from": "2025-05-14",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -1163,7 +1163,7 @@
       "networks": {
         "mainnet": {
           "from": "2023-08-31",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "holesky": {
           "from": "2023-12-24",
@@ -1171,7 +1171,7 @@
         },
         "sepolia": {
           "from": "2023-12-24",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -1378,7 +1378,7 @@
         },
         "sepolia": {
           "from": "2025-10-14",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -1720,7 +1720,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "holesky": {
           "from": "2023-12-05",
@@ -1728,7 +1728,7 @@
         },
         "sepolia": {
           "from": "2023-12-05",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -2095,7 +2095,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -2291,7 +2291,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -2472,7 +2472,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -2693,7 +2693,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -2884,15 +2884,15 @@
       "networks": {
         "mainnet": {
           "from": "2026-09-30",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "hoodi": {
           "from": "2026-09-30",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "sepolia": {
           "from": "2026-09-29",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -3083,7 +3083,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -3279,7 +3279,7 @@
       "networks": {
         "sepolia": {
           "from": "2026-10-06",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -3469,7 +3469,7 @@
       "networks": {
         "mainnet": {
           "from": "2023-08-31",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         },
         "holesky": {
           "from": "2023-12-24",
@@ -3477,7 +3477,7 @@
         },
         "sepolia": {
           "from": "2023-12-24",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [
@@ -3694,7 +3694,7 @@
         },
         "sepolia": {
           "from": "2022-06-20",
-          "to": "2026-12-24"
+          "to": "2026-12-25"
         }
       },
       "tags": [

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T22:27:59Z",
+  "generated_at": "2026-12-26T12:15:33Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -9618,7 +9618,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "Graffiti of every block of the unfinalized chain with the consensus and execution clients it names, parsed as fct_block_graffiti does. Forks may put several block roots at one slot",
+      "description": "Graffiti of every block of the unfinalized chain with the consensus and execution clients it names, parsed as fct_block_graffiti does. Forks may put several block roots at one slot. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -9693,9 +9693,29 @@
           "description": "Execution client commit prefix carried by the graffiti, empty when the graffiti carries none"
         },
         {
+          "name": "organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "allocator",
+          "type": "LowCardinality(String)",
+          "description": "Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "LowCardinality(String)",
+          "description": "Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
+          "name": "operator",
+          "type": "String",
+          "description": "The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, empty when not attributed"
+        },
+        {
           "name": "entity",
           "type": "LowCardinality(String)",
-          "description": "Staking entity of the proposer from dim_node, empty when the validator has none"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         }
       ]
     },
@@ -29728,7 +29748,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "One row per slot from fct_block_proposer: proposed, missed or orphaned, the proposer and entity, the block number, gas, transactions, blobs and the proposer clients from the graffiti. MEV relays, builder and value are in int_block_mev_canonical",
+      "description": "One row per slot from fct_block_proposer: proposed, missed or orphaned, the proposer with its organisation and operator, the block number, gas, transactions, blobs and the proposer clients from the graffiti. MEV relays, builder and value are in int_block_mev_canonical. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -29773,9 +29793,29 @@
           "description": "The validator index of the proposer"
         },
         {
+          "name": "organisation",
+          "type": "Nullable(String)",
+          "description": "Organisation whose staking product holds the proposer\\'s stake, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
+          "name": "allocator",
+          "type": "Nullable(String)",
+          "description": "Staking product or protocol module that chose the proposer\\'s operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "Nullable(String)",
+          "description": "Organisation that runs the proposer\\'s keys, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
+          "name": "operator",
+          "type": "Nullable(String)",
+          "description": "The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, NULL when not attributed"
+        },
+        {
           "name": "entity",
           "type": "Nullable(String)",
-          "description": "The staking entity of the proposer, from its current dim_node mapping, NULL when unknown"
+          "description": "The organisation, under the column name readers used before the attribution roles"
         },
         {
           "name": "block_number",

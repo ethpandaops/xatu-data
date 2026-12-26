@@ -7326,7 +7326,7 @@ echo """
 
 ## fct_block_graffiti_head
 
-Graffiti of every block of the unfinalized chain with the consensus and execution clients it names, parsed as fct_block_graffiti does. Forks may put several block roots at one slot
+Graffiti of every block of the unfinalized chain with the consensus and execution clients it names, parsed as fct_block_graffiti does. Forks may put several block roots at one slot. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -7389,7 +7389,11 @@ echo """
 | **consensus_client_commit** | `LowCardinality(String)` | *Consensus client commit prefix carried by the graffiti, empty when the graffiti carries none* |
 | **execution_client** | `LowCardinality(String)` | *Execution client named by the graffiti, e.g. geth, or unknown* |
 | **execution_client_commit** | `LowCardinality(String)` | *Execution client commit prefix carried by the graffiti, empty when the graffiti carries none* |
-| **entity** | `LowCardinality(String)` | *Staking entity of the proposer from dim_node, empty when the validator has none* |
+| **organisation** | `LowCardinality(String)` | *Organisation whose staking product holds the stake, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **allocator** | `LowCardinality(String)` | *Staking product or protocol module that chose the operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **operator_organisation** | `LowCardinality(String)` | *Organisation that runs the validator keys, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **operator** | `String` | *The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, empty when not attributed* |
+| **entity** | `LowCardinality(String)` | *The organisation, under the column name readers used before the attribution roles* |
 
 ## fct_block_head
 
@@ -20897,7 +20901,7 @@ echo """
 
 ## fct_slot_summary
 
-One row per slot from fct_block_proposer: proposed, missed or orphaned, the proposer and entity, the block number, gas, transactions, blobs and the proposer clients from the graffiti. MEV relays, builder and value are in int_block_mev_canonical
+One row per slot from fct_block_proposer: proposed, missed or orphaned, the proposer with its organisation and operator, the block number, gas, transactions, blobs and the proposer clients from the graffiti. MEV relays, builder and value are in int_block_mev_canonical. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
 
 ### Availability
 Data is partitioned by **toStartOfMonth(slot_start_date_time)**.
@@ -20954,7 +20958,11 @@ echo """
 | **status** | `LowCardinality(String)` | *canonical when the block is on the finalized chain, missed when no block was proposed, orphaned when the head saw a block the chain did not keep (before the head data starts an orphaned slot shows as missed)* |
 | **block_root** | `Nullable(String)` | *The beacon block root, NULL for a missed slot* |
 | **proposer_validator_index** | `UInt32` | *The validator index of the proposer* |
-| **entity** | `Nullable(String)` | *The staking entity of the proposer, from its current dim_node mapping, NULL when unknown* |
+| **organisation** | `Nullable(String)` | *Organisation whose staking product holds the proposer\'s stake, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **allocator** | `Nullable(String)` | *Staking product or protocol module that chose the proposer\'s operator, such as coinbase/prime or lido/1, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **operator_organisation** | `Nullable(String)` | *Organisation that runs the proposer\'s keys, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **operator** | `Nullable(String)` | *The specific operator, such as a Lido node operator or rocket-pool/node/<address>, from dim_validator_attribution as of the epoch, NULL when not attributed* |
+| **entity** | `Nullable(String)` | *The organisation, under the column name readers used before the attribution roles* |
 | **block_number** | `Nullable(UInt32)` | *The execution block number, NULL for a missed slot or a block without an execution payload* |
 | **gas_used** | `Nullable(UInt64)` | *Execution gas used by the block, NULL for a missed slot* |
 | **gas_limit** | `Nullable(UInt64)` | *Execution gas limit of the block, NULL for a missed slot* |
