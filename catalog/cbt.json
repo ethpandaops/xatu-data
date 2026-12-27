@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T21:22:06Z",
+  "generated_at": "2026-12-27T12:49:34Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -33533,6 +33533,72 @@
       ]
     },
     {
+      "name": "fct_validator_consolidation_uptake_by_entity_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Stake each organisation and operator organisation could still consolidate at the end of a day, and how much of it was asked to be consolidated over the 28 days after. Written once those 28 days are over. An entity a recount drops keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC) whose end the stake is from"
+        },
+        {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when not attributed"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Organisation that runs the validator keys, as organisation"
+        },
+        {
+          "name": "consolidatable_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance in Gwei of validators under 512 ETH that had yet to be consolidated: active, not leaving, without 0x00 credentials, and sharing a withdrawal address and attribution with another. Zero for a group whose validators under 512 ETH average 64 ETH or more"
+        },
+        {
+          "name": "queued_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance in Gwei of sources under 64 ETH in consolidations that were queued"
+        },
+        {
+          "name": "requested_effective_balance_next_28d",
+          "type": "UInt64",
+          "description": "Effective balance in Gwei of sources under 64 ETH in consolidations asked for over the 28 days after the day"
+        }
+      ]
+    },
+    {
       "name": "fct_validator_count_by_credential_type_daily",
       "database": "cbt",
       "cbt_table": true,
@@ -35050,6 +35116,82 @@
           "name": "large_effective_balances",
           "type": "Array(UInt64)",
           "description": "Effective balance in Gwei of each validator with 512 ETH or more, largest first"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_stake_movement_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Active stake at the end of each day, stake deposited, starting to exit and, in validators under 64 ETH, asked to be consolidated that day, and how large the validators activated over the last two weeks have grown. The latest day is still filling",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "active_validator_count",
+          "type": "UInt32",
+          "description": "Active validators at the end of the day, exiting and slashed ones included"
+        },
+        {
+          "name": "active_effective_balance",
+          "type": "UInt64",
+          "description": "Their effective balance in Gwei"
+        },
+        {
+          "name": "deposit_amount",
+          "type": "UInt64",
+          "description": "Gwei deposited that day, for new validators and top-ups, from fct_validator_operation_daily"
+        },
+        {
+          "name": "exit_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance in Gwei of validators that started to exit that day, without consolidation sources and slashed validators"
+        },
+        {
+          "name": "requested_consolidation_effective_balance",
+          "type": "UInt64",
+          "description": "Effective balance in Gwei of sources under 64 ETH in consolidations asked for that day"
+        },
+        {
+          "name": "activated_effective_balances",
+          "type": "Array(UInt64)",
+          "description": "Effective balance in Gwei at the end of the day of the validators activated that day, then of those activated each of the 14 days before it"
+        },
+        {
+          "name": "activated_large_effective_balances",
+          "type": "Array(UInt64)",
+          "description": "The part of it in validators holding 1,024 ETH or more, in the same order"
         }
       ]
     },

@@ -378,6 +378,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_balance_weekly`](#fct_validator_balance_weekly)
 - [`fct_validator_consolidation_by_entity_daily`](#fct_validator_consolidation_by_entity_daily)
 - [`fct_validator_consolidation_daily`](#fct_validator_consolidation_daily)
+- [`fct_validator_consolidation_uptake_by_entity_daily`](#fct_validator_consolidation_uptake_by_entity_daily)
 - [`fct_validator_count_by_credential_type_daily`](#fct_validator_count_by_credential_type_daily)
 - [`fct_validator_count_by_credential_type_weekly`](#fct_validator_count_by_credential_type_weekly)
 - [`fct_validator_effective_balance_by_credential_type_daily`](#fct_validator_effective_balance_by_credential_type_daily)
@@ -394,6 +395,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_stake_by_entity_daily`](#fct_validator_stake_by_entity_daily)
 - [`fct_validator_stake_by_label_daily`](#fct_validator_stake_by_label_daily)
 - [`fct_validator_stake_by_withdrawal_address_daily`](#fct_validator_stake_by_withdrawal_address_daily)
+- [`fct_validator_stake_movement_daily`](#fct_validator_stake_movement_daily)
 - [`fct_validator_top_n_by_attribution_daily`](#fct_validator_top_n_by_attribution_daily)
 - [`fct_verifier_call_daily`](#fct_verifier_call_daily)
 - [`helper_contract_storage_next_touch_latest_state`](#helper_contract_storage_next_touch_latest_state)
@@ -23656,6 +23658,65 @@ echo """
 | **churn_wait_epochs_p50** | `Nullable(UInt32)` | *Median epochs from joining the queue to the source\'s exit epoch, over consolidations queued during the day. Their balance moves 256 epochs after that. NULL when none were queued* |
 | **churn_wait_epochs_max** | `Nullable(UInt32)` | *Longest wait, in epochs, from joining the queue to the source\'s exit epoch, over consolidations queued during the day. NULL when none were queued* |
 
+## fct_validator_consolidation_uptake_by_entity_daily
+
+Stake each organisation and operator organisation could still consolidate at the end of a day, and how much of it was asked to be consolidated over the 28 days after. Written once those 28 days are over. An entity a recount drops keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_consolidation_uptake_by_entity_daily`
+- **sepolia**: `sepolia.fct_validator_consolidation_uptake_by_entity_daily`
+- **holesky**: `holesky.fct_validator_consolidation_uptake_by_entity_daily`
+- **hoodi**: `hoodi.fct_validator_consolidation_uptake_by_entity_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_consolidation_uptake_by_entity_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_consolidation_uptake_by_entity_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC) whose end the stake is from* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when not attributed* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, as organisation* |
+| **consolidatable_effective_balance** | `UInt64` | *Effective balance in Gwei of validators under 512 ETH that had yet to be consolidated: active, not leaving, without 0x00 credentials, and sharing a withdrawal address and attribution with another. Zero for a group whose validators under 512 ETH average 64 ETH or more* |
+| **queued_effective_balance** | `UInt64` | *Effective balance in Gwei of sources under 64 ETH in consolidations that were queued* |
+| **requested_effective_balance_next_28d** | `UInt64` | *Effective balance in Gwei of sources under 64 ETH in consolidations asked for over the 28 days after the day* |
+
 ## fct_validator_count_by_credential_type_daily
 
 Validators and stake by withdrawal credential type, one snapshot per day
@@ -24690,6 +24751,67 @@ echo """
 | **compounding_validator_count** | `UInt32` | *Those with 0x02 credentials* |
 | **compounding_effective_balance** | `UInt64` | *Effective balance of those with 0x02 credentials in Gwei* |
 | **large_effective_balances** | `Array(UInt64)` | *Effective balance in Gwei of each validator with 512 ETH or more, largest first* |
+
+## fct_validator_stake_movement_daily
+
+Active stake at the end of each day, stake deposited, starting to exit and, in validators under 64 ETH, asked to be consolidated that day, and how large the validators activated over the last two weeks have grown. The latest day is still filling
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_stake_movement_daily`
+- **sepolia**: `sepolia.fct_validator_stake_movement_daily`
+- **holesky**: `holesky.fct_validator_stake_movement_daily`
+- **hoodi**: `hoodi.fct_validator_stake_movement_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_stake_movement_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_stake_movement_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **active_validator_count** | `UInt32` | *Active validators at the end of the day, exiting and slashed ones included* |
+| **active_effective_balance** | `UInt64` | *Their effective balance in Gwei* |
+| **deposit_amount** | `UInt64` | *Gwei deposited that day, for new validators and top-ups, from fct_validator_operation_daily* |
+| **exit_effective_balance** | `UInt64` | *Effective balance in Gwei of validators that started to exit that day, without consolidation sources and slashed validators* |
+| **requested_consolidation_effective_balance** | `UInt64` | *Effective balance in Gwei of sources under 64 ETH in consolidations asked for that day* |
+| **activated_effective_balances** | `Array(UInt64)` | *Effective balance in Gwei at the end of the day of the validators activated that day, then of those activated each of the 14 days before it* |
+| **activated_large_effective_balances** | `Array(UInt64)` | *The part of it in validators holding 1,024 ETH or more, in the same order* |
 
 ## fct_validator_top_n_by_attribution_daily
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T21:22:06Z",
+  "generated_at": "2026-12-27T12:49:34Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -570,6 +570,7 @@
         "fct_validator_balance_weekly",
         "fct_validator_consolidation_by_entity_daily",
         "fct_validator_consolidation_daily",
+        "fct_validator_consolidation_uptake_by_entity_daily",
         "fct_validator_count_by_credential_type_daily",
         "fct_validator_count_by_credential_type_weekly",
         "fct_validator_effective_balance_by_credential_type_daily",
@@ -586,6 +587,7 @@
         "fct_validator_stake_by_entity_daily",
         "fct_validator_stake_by_label_daily",
         "fct_validator_stake_by_withdrawal_address_daily",
+        "fct_validator_stake_movement_daily",
         "fct_validator_top_n_by_attribution_daily",
         "fct_verifier_call_daily",
         "helper_contract_storage_next_touch_latest_state",
