@@ -10,7 +10,7 @@ CREATE TABLE hoodi.int_bridge_contract_change_local
     `role` LowCardinality(String) COMMENT 'Role of the contract, from dim_bridge_contract' CODEC(ZSTD(1)),
     `address` String COMMENT 'Contract that emitted the event, lowercase 0x-prefixed' CODEC(ZSTD(1)),
     `event_name` LowCardinality(String) COMMENT 'Event name in snake case, such as ownership_transferred, role_granted, paused or config_update' CODEC(ZSTD(1)),
-    `change_type` LowCardinality(String) COMMENT 'upgrade, admin, role, pause, initialize, config or custody' CODEC(ZSTD(1)),
+    `change_type` LowCardinality(String) COMMENT 'upgrade, admin, role, pause, initialize, config, custody, verifier or safeguard' CODEC(ZSTD(1)),
     `new_address` String COMMENT 'Address the event sets or names, such as the new owner, account, Safe module, implementation or lockbox, or empty' CODEC(ZSTD(1)),
     `previous_address` String COMMENT 'Address the event replaces or removes, or empty' CODEC(ZSTD(1)),
     `topic0` String COMMENT 'Event signature hash' CODEC(ZSTD(1)),

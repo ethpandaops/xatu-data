@@ -515,6 +515,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_rocketpool_minipool`](#int_rocketpool_minipool)
 - [`int_rocketpool_network_balance`](#int_rocketpool_network_balance)
 - [`int_rocketpool_reth_event`](#int_rocketpool_reth_event)
+- [`int_scroll_message_relay`](#int_scroll_message_relay)
 - [`int_slot_proposer_client`](#int_slot_proposer_client)
 - [`int_storage_selfdestruct_diffs`](#int_storage_selfdestruct_diffs)
 - [`int_storage_slot_diff`](#int_storage_slot_diff)
@@ -9377,9 +9378,9 @@ echo """
 | **label** | `String` | *Human-readable contract name from dim_bridge_contract* |
 | **shared_with** | `Array(LowCardinality(String))` | *Other chains the contract serves, from dim_bridge_contract at the block of the change* |
 | **role** | `LowCardinality(String)` | *Role of the contract in dim_bridge_contract at the block of the change* |
-| **change_type** | `LowCardinality(String)` | *upgrade (new code), admin (proxy admin, Safe signers, guards and modules, governance), owner, pause, unpause, permission (roles, allowlists, validators, sequencers, delegates), initialize, custody (moving bridged funds, or authorising the contracts that can move them), verifier, game_type, dvn_config (LayerZero DVNs and confirmations) or config* |
+| **change_type** | `LowCardinality(String)` | *upgrade (new code), admin (proxy admin, Safe signers, guards and modules, governance), owner, pause, unpause, permission (roles, allowlists, validators, provers, sequencers, delegates), initialize, custody (moving bridged funds, or authorising the contracts that can move them), verifier, safeguard (a proof check, delay or limit that stands between a claim and its payout), game_type, dvn_config (LayerZero DVNs and confirmations) or config* |
 | **event_name** | `LowCardinality(String)` | *The change as its source model names it, such as implementation_slot_set, ownership_transferred, validators_set or uln_config_set* |
-| **subject** | `String` | *What the change applies to when it is not the contract itself: the role hash, validator, game type, or LayerZero app and remote endpoint as app@eid. Empty otherwise* |
+| **subject** | `String` | *What the change applies to when it is not the contract itself: the role hash, validator, prover, game type, proof type or pause type, or LayerZero app and remote endpoint as app@eid. Empty otherwise* |
 | **previous_value** | `String` | *Value before the change when the source records it, such as the previous implementation, owner or guardian, otherwise empty* |
 | **new_value** | `String` | *Value after the change: an address, a number or a flag as text, or for LayerZero DVN settings the confirmations, required and optional DVNs and threshold, where default means the app inherits the default and none means it has none* |
 | **source** | `LowCardinality(String)` | *Model the change comes from* |
@@ -27557,7 +27558,7 @@ echo """
 | **role** | `LowCardinality(String)` | *Role of the contract, from dim_bridge_contract* |
 | **address** | `String` | *Contract that emitted the event, lowercase 0x-prefixed* |
 | **event_name** | `LowCardinality(String)` | *Event name in snake case, such as ownership_transferred, role_granted, paused or config_update* |
-| **change_type** | `LowCardinality(String)` | *upgrade, admin, role, pause, initialize, config or custody* |
+| **change_type** | `LowCardinality(String)` | *upgrade, admin, role, pause, initialize, config, custody, verifier or safeguard* |
 | **new_address** | `String` | *Address the event sets or names, such as the new owner, account, Safe module, implementation or lockbox, or empty* |
 | **previous_address** | `String` | *Address the event replaces or removes, or empty* |
 | **topic0** | `String` | *Event signature hash* |
@@ -31789,7 +31790,7 @@ echo """
 
 ## int_op_withdrawal_check
 
-One row per read of OP Stack L2ToL1MessagePasser.sentMessages for a withdrawal proven on L1. A true answer is final, false and NULL answers are read again on later runs.
+One row per read of whether an L2 sent a withdrawal proven, or on Scroll paid, on L1. A true answer is final, false and NULL answers are read again on later runs.
 
 ### Availability
 This table has no partitioning.
@@ -31839,12 +31840,12 @@ echo """
 | Name | Type | Description |
 |--------|------|-------------|
 | **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
-| **chain** | `LowCardinality(String)` | *OP Stack chain whose L2ToL1MessagePasser was read, such as op_mainnet* |
-| **withdrawal_hash** | `FixedString(66)` | *Withdrawal hash proven on L1, lowercase 0x-prefixed* |
+| **chain** | `LowCardinality(String)` | *Chain that was asked: an OP Stack chain such as op_mainnet, or scroll* |
+| **withdrawal_hash** | `FixedString(66)` | *Withdrawal hash proven on L1, or the hash of a Scroll message relayed on L1, lowercase 0x-prefixed* |
 | **checked_date_time** | `DateTime` | *When the read ran* |
-| **sent** | `Nullable(Bool)` | *L2ToL1MessagePasser.sentMessages(withdrawal_hash) at the L2 finalized block: true when sent, false when two endpoints on different hosts both returned false, NULL when no answer was confirmed* |
+| **sent** | `Nullable(Bool)` | *Whether the L2 sent it, at the L2 finalized block: L2ToL1MessagePasser.sentMessages, or on Scroll a non-zero L2ScrollMessenger.messageSendTimestamp. True when sent, false when two endpoints on different hosts both said no, NULL when no answer was confirmed* |
 | **rpc_endpoint** | `String` | *Host of each endpoint whose answer is recorded, comma separated, empty when sent is NULL* |
-| **l2_block_number** | `Nullable(UInt64)` | *L2 finalized block the answering endpoint reported before its reads, the lower of the two when two agreed on false. Reads use the finalized tag, not this number* |
+| **l2_block_number** | `Nullable(UInt64)` | *L2 finalized block that answered, the lower of the two when two agreed on false* |
 | **error** | `String` | *Why no answer was confirmed, empty when sent is not NULL* |
 
 ## int_op_withdrawal_finalization
@@ -32450,6 +32451,64 @@ echo """
 | **event_date_time** | `DateTime` | *Wall clock time of the block the event was emitted in* |
 | **transaction_hash** | `FixedString(66)` | *Execution transaction hash that emitted the event* |
 | **log_index** | `UInt32` | *Log index of the event within the block* |
+
+## int_scroll_message_relay
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_scroll_message_relay
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_scroll_message_relay
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## int_slot_proposer_client
 

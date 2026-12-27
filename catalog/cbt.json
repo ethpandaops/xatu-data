@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T12:49:34Z",
+  "generated_at": "2026-12-27T21:50:57Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -12656,7 +12656,7 @@
         {
           "name": "change_type",
           "type": "LowCardinality(String)",
-          "description": "upgrade (new code), admin (proxy admin, Safe signers, guards and modules, governance), owner, pause, unpause, permission (roles, allowlists, validators, sequencers, delegates), initialize, custody (moving bridged funds, or authorising the contracts that can move them), verifier, game_type, dvn_config (LayerZero DVNs and confirmations) or config"
+          "description": "upgrade (new code), admin (proxy admin, Safe signers, guards and modules, governance), owner, pause, unpause, permission (roles, allowlists, validators, provers, sequencers, delegates), initialize, custody (moving bridged funds, or authorising the contracts that can move them), verifier, safeguard (a proof check, delay or limit that stands between a claim and its payout), game_type, dvn_config (LayerZero DVNs and confirmations) or config"
         },
         {
           "name": "event_name",
@@ -12666,7 +12666,7 @@
         {
           "name": "subject",
           "type": "String",
-          "description": "What the change applies to when it is not the contract itself: the role hash, validator, game type, or LayerZero app and remote endpoint as app@eid. Empty otherwise"
+          "description": "What the change applies to when it is not the contract itself: the role hash, validator, prover, game type, proof type or pause type, or LayerZero app and remote endpoint as app@eid. Empty otherwise"
         },
         {
           "name": "previous_value",
@@ -39129,7 +39129,7 @@
         {
           "name": "change_type",
           "type": "LowCardinality(String)",
-          "description": "upgrade, admin, role, pause, initialize, config or custody"
+          "description": "upgrade, admin, role, pause, initialize, config, custody, verifier or safeguard"
         },
         {
           "name": "new_address",
@@ -45184,7 +45184,7 @@
       },
       "tags": [],
       "excluded_columns": [],
-      "description": "One row per read of OP Stack L2ToL1MessagePasser.sentMessages for a withdrawal proven on L1. A true answer is final, false and NULL answers are read again on later runs.",
+      "description": "One row per read of whether an L2 sent a withdrawal proven, or on Scroll paid, on L1. A true answer is final, false and NULL answers are read again on later runs.",
       "engine": "ReplicatedReplacingMergeTree",
       "should_use_final": true,
       "columns": [
@@ -45196,12 +45196,12 @@
         {
           "name": "chain",
           "type": "LowCardinality(String)",
-          "description": "OP Stack chain whose L2ToL1MessagePasser was read, such as op_mainnet"
+          "description": "Chain that was asked: an OP Stack chain such as op_mainnet, or scroll"
         },
         {
           "name": "withdrawal_hash",
           "type": "FixedString(66)",
-          "description": "Withdrawal hash proven on L1, lowercase 0x-prefixed"
+          "description": "Withdrawal hash proven on L1, or the hash of a Scroll message relayed on L1, lowercase 0x-prefixed"
         },
         {
           "name": "checked_date_time",
@@ -45211,7 +45211,7 @@
         {
           "name": "sent",
           "type": "Nullable(Bool)",
-          "description": "L2ToL1MessagePasser.sentMessages(withdrawal_hash) at the L2 finalized block: true when sent, false when two endpoints on different hosts both returned false, NULL when no answer was confirmed"
+          "description": "Whether the L2 sent it, at the L2 finalized block: L2ToL1MessagePasser.sentMessages, or on Scroll a non-zero L2ScrollMessenger.messageSendTimestamp. True when sent, false when two endpoints on different hosts both said no, NULL when no answer was confirmed"
         },
         {
           "name": "rpc_endpoint",
@@ -45221,7 +45221,7 @@
         {
           "name": "l2_block_number",
           "type": "Nullable(UInt64)",
-          "description": "L2 finalized block the answering endpoint reported before its reads, the lower of the two when two agreed on false. Reads use the finalized tag, not this number"
+          "description": "L2 finalized block that answered, the lower of the two when two agreed on false"
         },
         {
           "name": "error",
@@ -46186,6 +46186,97 @@
           "name": "log_index",
           "type": "UInt32",
           "description": "Log index of the event within the block"
+        }
+      ]
+    },
+    {
+      "name": "int_scroll_message_relay",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "One row per message from Scroll that Scroll\\'s L1ScrollMessenger relayed on L1, with the ETH it moved",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt32",
+          "description": "Block of the RelayedMessage event"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of the block"
+        },
+        {
+          "name": "transaction_index",
+          "type": "UInt32",
+          "description": "Position of its transaction in the block"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "Transaction that emitted the event"
+        },
+        {
+          "name": "log_index",
+          "type": "UInt32",
+          "description": "Position of the event in the block"
+        },
+        {
+          "name": "message_hash",
+          "type": "FixedString(66)",
+          "description": "Hash of the message, as L2ScrollMessenger records it when the message is sent"
+        },
+        {
+          "name": "message_sender",
+          "type": "Nullable(String)",
+          "description": "Account on Scroll that sent the message, lowercase 0x-prefixed. NULL when no call in the transaction re-hashes to message_hash"
+        },
+        {
+          "name": "message_target",
+          "type": "Nullable(String)",
+          "description": "Account on L1 the message paid or called, lowercase 0x-prefixed. For ETH and token withdrawals through the Scroll bridge it is the gateway, which pays the recipient"
+        },
+        {
+          "name": "message_value",
+          "type": "Nullable(UInt256)",
+          "description": "ETH the message moved, in wei"
+        },
+        {
+          "name": "message_data_size",
+          "type": "Nullable(UInt32)",
+          "description": "Bytes of calldata the message called its target with"
+        },
+        {
+          "name": "caller",
+          "type": "Nullable(String)",
+          "description": "Account that called relayMessageWithProof"
         }
       ]
     },
