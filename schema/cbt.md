@@ -324,6 +324,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_peer_sync_status_by_cl_client_daily`](#fct_peer_sync_status_by_cl_client_daily)
 - [`fct_prepared_block`](#fct_prepared_block)
 - [`fct_prepared_block_by_node_daily`](#fct_prepared_block_by_node_daily)
+- [`fct_privacy_pool_token_balance_daily`](#fct_privacy_pool_token_balance_daily)
 - [`fct_proposer_reward_daily`](#fct_proposer_reward_daily)
 - [`fct_proposer_reward_hourly`](#fct_proposer_reward_hourly)
 - [`fct_reorg_daily`](#fct_reorg_daily)
@@ -511,6 +512,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_peer_daily`](#int_peer_daily)
 - [`int_peer_daily_order_by_peer_id`](#int_peer_daily_order_by_peer_id)
 - [`int_peer_subnet_daily`](#int_peer_subnet_daily)
+- [`int_privacy_pool_token_flow`](#int_privacy_pool_token_flow)
 - [`int_rocketpool_megapool`](#int_rocketpool_megapool)
 - [`int_rocketpool_minipool`](#int_rocketpool_minipool)
 - [`int_rocketpool_network_balance`](#int_rocketpool_network_balance)
@@ -20290,6 +20292,64 @@ echo """
 | **meta_consensus_version** | `LowCardinality(String)` | *Consensus client version of the node* |
 | **block_count** | `UInt32` | *Locally built blocks (rows in fct_prepared_block) from the node with this consensus client version in the day* |
 
+## fct_privacy_pool_token_balance_daily
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .fct_privacy_pool_token_balance_daily
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .fct_privacy_pool_token_balance_daily
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+
 ## fct_proposer_reward_daily
 
 Daily aggregated MEV proposer reward statistics with percentiles, Bollinger bands, and moving averages
@@ -32210,6 +32270,64 @@ echo """
 | **attnets** | `UInt64` | *Attestation subnets the peer last advertised in the day: bit i is subnet i* |
 | **syncnets** | `UInt8` | *Sync committee subnets the peer last advertised in the day: bit i is subnet i* |
 | **response_count** | `UInt32` | *Metadata responses the peer sent our sentries in the day. 0 means the peer was dropped from the day on a recount* |
+
+## int_privacy_pool_token_flow
+
+
+
+### Availability
+
+
+### Examples
+
+<details>
+<summary>Parquet file</summary>
+
+> 
+```bash
+docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
+    SELECT
+        *
+    FROM url('', 'Parquet')
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM .int_privacy_pool_token_flow
+    WHERE
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM .int_privacy_pool_token_flow
+    WHERE
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
 
 ## int_rocketpool_megapool
 

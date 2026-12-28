@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T21:50:57Z",
+  "generated_at": "2026-12-28T15:15:21Z",
   "dataset": {
     "name": "Beacon Synthetic",
     "description": "Events synthesized from the internals of instrumented beacon nodes, such as fork choice payload status changes and builder payment settlement. Each instance records its own view, so the same event usually appears once per instance.",
