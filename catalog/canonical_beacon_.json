@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T14:22:30Z",
+  "generated_at": "2026-12-29T23:07:47Z",
   "dataset": {
     "name": "Canonical Beacon",
     "description": "Events derived from the finalized beacon chain. This data is only derived by a single instance, are deduped, and are more complete and reliable than the beacon_api_ tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -1486,7 +1486,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-27"
+          "to": "2026-12-28"
         },
         "holesky": {
           "from": "2023-09-23",
@@ -1494,7 +1494,7 @@
         },
         "sepolia": {
           "from": "2022-06-20",
-          "to": "2026-12-27"
+          "to": "2026-12-28"
         }
       },
       "tags": [
@@ -1584,7 +1584,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "2427650"
+          "to": "2427900"
         },
         "holesky": {
           "from": "0",
