@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T13:35:10Z",
+  "generated_at": "2026-12-30T23:15:49Z",
   "dataset": {
     "name": "Canonical Beacon",
     "description": "Events derived from the finalized beacon chain. This data is only derived by a single instance, are deduped, and are more complete and reliable than the beacon_api_ tables. These tables can be reliably JOINed on to hydrate other tables with information",
@@ -690,7 +690,7 @@
       "networks": {
         "mainnet": {
           "from": "2022-09-06",
-          "to": "2026-12-28"
+          "to": "2026-12-29"
         },
         "holesky": {
           "from": "2023-09-23",
@@ -698,7 +698,7 @@
         },
         "sepolia": {
           "from": "2022-06-22",
-          "to": "2026-12-28"
+          "to": "2026-12-29"
         }
       },
       "tags": [
@@ -881,7 +881,7 @@
         },
         "sepolia": {
           "from": "2022-06-22",
-          "to": "2025-10-22"
+          "to": "2026-12-29"
         }
       },
       "tags": [
@@ -1270,7 +1270,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-28"
+          "to": "2026-12-29"
         },
         "holesky": {
           "from": "2023-09-23",
@@ -1486,7 +1486,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-28"
+          "to": "2026-12-29"
         },
         "holesky": {
           "from": "2023-09-23",
@@ -1494,7 +1494,7 @@
         },
         "sepolia": {
           "from": "2022-06-20",
-          "to": "2026-12-28"
+          "to": "2026-12-29"
         }
       },
       "tags": [
@@ -1584,7 +1584,7 @@
       "networks": {
         "mainnet": {
           "from": "0",
-          "to": "2427900"
+          "to": "2428350"
         },
         "holesky": {
           "from": "0",
