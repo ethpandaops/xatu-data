@@ -36,7 +36,7 @@ Contains canonical execution block data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26732000`
+- **mainnet**: `0` to `26734000`
 - **holesky**: `0` to `4710000`
 - **sepolia**: `0` to `12433000`
 
@@ -721,7 +721,7 @@ Contains canonical execution balance diff data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26732000`
+- **mainnet**: `0` to `26735000`
 - **holesky**: `0` to `4710000`
 - **sepolia**: `0` to `12433000`
 
@@ -992,7 +992,7 @@ Contains canonical execution erc721 transfer data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26732000`
+- **mainnet**: `0` to `26733000`
 - **holesky**: `0` to `4710000`
 - **sepolia**: `0` to `12433000`
 
@@ -1353,7 +1353,7 @@ Contains canonical execution storage diffs data.
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `0` to `26732000`
+- **mainnet**: `0` to `26736000`
 - **holesky**: `0` to `4710000`
 - **sepolia**: `0` to `12433000`
 
