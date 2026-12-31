@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T13:50:38Z",
+  "generated_at": "2026-12-31T23:07:08Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -434,6 +434,7 @@
         "fct_execution_reorg_hourly",
         "fct_execution_request_outcome",
         "fct_execution_request_outcome_daily",
+        "fct_execution_request_queue_head",
         "fct_execution_state_size_daily",
         "fct_execution_state_size_hourly",
         "fct_execution_tps_daily",
@@ -674,6 +675,7 @@
         "int_etherfi_withdrawal_event",
         "int_execution_block_by_date",
         "int_execution_block_slot",
+        "int_execution_request_by_block",
         "int_execution_state_size_by_block",
         "int_finalized_checkpoint_by_node",
         "int_layerzero_config_change",

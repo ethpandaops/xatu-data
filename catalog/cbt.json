@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T13:50:38Z",
+  "generated_at": "2026-12-31T23:07:08Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -21163,6 +21163,67 @@
           "name": "applied_amount",
           "type": "UInt64",
           "description": "Gwei applied: deposits and the partial withdrawals queued. 0 for other types and rejected requests"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_request_queue_head",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "contract",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "What the withdrawal and consolidation request contracts hold after the newest block seen at head, one row per contract",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "contract",
+          "type": "LowCardinality(String)",
+          "description": "withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The newest block counted. The other columns are the contract\\'s state after it"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "Timestamp of the newest block counted"
+        },
+        {
+          "name": "excess",
+          "type": "UInt64",
+          "description": "The contract\\'s excess, which sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)"
+        },
+        {
+          "name": "queue_length",
+          "type": "UInt64",
+          "description": "Requests in the contract the beacon chain has not taken yet"
         }
       ]
     },
@@ -42853,6 +42914,62 @@
           "name": "slot",
           "type": "UInt64",
           "description": "The beacon slot from the block header"
+        }
+      ]
+    },
+    {
+      "name": "int_execution_request_by_block",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "block_number",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Requests the withdrawal and consolidation request contracts accepted in each finalized block, with a row for every block",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "withdrawal_request_count",
+          "type": "UInt32",
+          "description": "Exit and partial withdrawal requests the EIP-7002 contract accepted in the block"
+        },
+        {
+          "name": "consolidation_request_count",
+          "type": "UInt32",
+          "description": "Consolidation requests the EIP-7251 contract accepted in the block"
         }
       ]
     },

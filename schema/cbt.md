@@ -242,6 +242,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_execution_reorg_hourly`](#fct_execution_reorg_hourly)
 - [`fct_execution_request_outcome`](#fct_execution_request_outcome)
 - [`fct_execution_request_outcome_daily`](#fct_execution_request_outcome_daily)
+- [`fct_execution_request_queue_head`](#fct_execution_request_queue_head)
 - [`fct_execution_state_size_daily`](#fct_execution_state_size_daily)
 - [`fct_execution_state_size_hourly`](#fct_execution_state_size_hourly)
 - [`fct_execution_tps_daily`](#fct_execution_tps_daily)
@@ -482,6 +483,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_etherfi_withdrawal_event`](#int_etherfi_withdrawal_event)
 - [`int_execution_block_by_date`](#int_execution_block_by_date)
 - [`int_execution_block_slot`](#int_execution_block_slot)
+- [`int_execution_request_by_block`](#int_execution_request_by_block)
 - [`int_execution_state_size_by_block`](#int_execution_state_size_by_block)
 - [`int_finalized_checkpoint_by_node`](#int_finalized_checkpoint_by_node)
 - [`int_layerzero_config_change`](#int_layerzero_config_change)
@@ -15021,6 +15023,64 @@ echo """
 | **validator_count** | `UInt32` | *Distinct pubkeys the requests named (consolidation sources)* |
 | **source_address_count** | `UInt32` | *Distinct source addresses of withdrawal and consolidation requests. 0 for deposits* |
 | **applied_amount** | `UInt64` | *Gwei applied: deposits and the partial withdrawals queued. 0 for other types and rejected requests* |
+
+## fct_execution_request_queue_head
+
+What the withdrawal and consolidation request contracts hold after the newest block seen at head, one row per contract
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_request_queue_head`
+- **sepolia**: `sepolia.fct_execution_request_queue_head`
+- **holesky**: `holesky.fct_execution_request_queue_head`
+- **hoodi**: `hoodi.fct_execution_request_queue_head`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_request_queue_head FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_request_queue_head_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **contract** | `LowCardinality(String)` | *withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one* |
+| **block_number** | `UInt64` | *The newest block counted. The other columns are the contract\'s state after it* |
+| **block_date_time** | `DateTime` | *Timestamp of the newest block counted* |
+| **excess** | `UInt64` | *The contract\'s excess, which sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)* |
+| **queue_length** | `UInt64` | *Requests in the contract the beacon chain has not taken yet* |
 
 ## fct_execution_state_size_daily
 
@@ -30270,6 +30330,63 @@ echo """
 | **block_hash** | `FixedString(66)` | *The execution block hash* |
 | **block_date_time** | `DateTime64(3)` | *The block timestamp* |
 | **slot** | `UInt64` | *The beacon slot from the block header* |
+
+## int_execution_request_by_block
+
+Requests the withdrawal and consolidation request contracts accepted in each finalized block, with a row for every block
+
+### Availability
+Data is partitioned by **intDiv(block_number, 5000000)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.int_execution_request_by_block`
+- **sepolia**: `sepolia.int_execution_request_by_block`
+- **holesky**: `holesky.int_execution_request_by_block`
+- **hoodi**: `hoodi.int_execution_request_by_block`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.int_execution_request_by_block FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.int_execution_request_by_block_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_date_time** | `DateTime` | *The block timestamp* |
+| **withdrawal_request_count** | `UInt32` | *Exit and partial withdrawal requests the EIP-7002 contract accepted in the block* |
+| **consolidation_request_count** | `UInt32` | *Consolidation requests the EIP-7251 contract accepted in the block* |
 
 ## int_execution_state_size_by_block
 
