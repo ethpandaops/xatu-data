@@ -20,6 +20,13 @@ jobs:
         with:
           repository: "ethpandaops/xatu-cbt"
           path: "xatu-cbt"
+          ssh-key: ${{ secrets.XATU_CBT_DEPLOY_KEY }}
+          persist-credentials: false
+          sparse-checkout: |
+            cmd
+            internal
+            local-config
+            migrations
       - name: Setup Go
         uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
         with:
