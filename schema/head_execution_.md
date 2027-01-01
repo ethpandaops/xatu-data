@@ -19,8 +19,8 @@ Contains the transactions of execution blocks collected at chain head, keyed by 
 ### Availability
 Data is partitioned in chunks of **1000** on **block_number** for the following networks:
 
-- **mainnet**: `26650000` to `26746000`
-- **hoodi**: `4231000` to `4320000`
+- **mainnet**: `26650000` to `26753000`
+- **hoodi**: `4231000` to `4327000`
 
 ### Examples
 

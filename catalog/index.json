@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T23:07:08Z",
+  "generated_at": "2027-01-01T14:18:41Z",
   "datasets": [
     {
       "name": "Beacon API Event Stream",
@@ -434,7 +434,12 @@
         "fct_execution_reorg_hourly",
         "fct_execution_request_outcome",
         "fct_execution_request_outcome_daily",
+        "fct_execution_request_outcome_hourly",
+        "fct_execution_request_queue_by_block",
+        "fct_execution_request_queue_daily",
         "fct_execution_request_queue_head",
+        "fct_execution_request_queue_hourly",
+        "fct_execution_request_rejected_transaction",
         "fct_execution_state_size_daily",
         "fct_execution_state_size_hourly",
         "fct_execution_tps_daily",
@@ -570,6 +575,8 @@
         "fct_validator_balance_daily",
         "fct_validator_balance_hourly",
         "fct_validator_balance_weekly",
+        "fct_validator_bls_credential_by_entity_daily",
+        "fct_validator_bls_credential_deposit",
         "fct_validator_consolidation_by_entity_daily",
         "fct_validator_consolidation_daily",
         "fct_validator_consolidation_uptake_by_entity_daily",
@@ -751,7 +758,8 @@
         "int_transaction_resource_gas",
         "int_validator_attribution_stakalytics",
         "int_verifier_precompile_call",
-        "int_watchlist_eth_outflow"
+        "int_watchlist_eth_outflow",
+        "schema_migrations_private"
       ]
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T23:07:08Z",
+  "generated_at": "2027-01-01T14:18:41Z",
   "dataset": {
     "name": "CBT (ClickHouse Build Tools)",
     "description": "Pre-aggregated analytical tables for common blockchain queries. These tables are transformation tables similar to DBT, powered by [xatu-cbt](https://github.com/ethpandaops/xatu-cbt) using [ClickHouse Build Tools (CBT)](https://github.com/ethpandaops/cbt).",
@@ -21167,6 +21167,189 @@
       ]
     },
     {
+      "name": "fct_execution_request_outcome_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "hour_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Hourly execution layer requests by type, outcome and rejection reason, by the hour the outcome was decided (for deposits, the hour they left the pending deposit queue)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "The hour (UTC) the outcome was decided: the hour of the first snapshot after the block for withdrawal and consolidation requests, the hour a deposit left the pending deposit queue"
+        },
+        {
+          "name": "request_type",
+          "type": "LowCardinality(String)",
+          "description": "deposit, exit_request, withdrawal_request, switch_to_compounding or consolidation"
+        },
+        {
+          "name": "status",
+          "type": "LowCardinality(String)",
+          "description": "applied, rejected or unknown"
+        },
+        {
+          "name": "rejection_reason",
+          "type": "LowCardinality(String)",
+          "description": "Rejection reason as in fct_execution_request_outcome, empty unless rejected"
+        },
+        {
+          "name": "request_count",
+          "type": "UInt32",
+          "description": "Requests with this outcome"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_request_queue_by_block",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "contract",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "What the withdrawal and consolidation request contracts held after each block, up to the newest one seen at head",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "contract",
+          "type": "LowCardinality(String)",
+          "description": "withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "The block number"
+        },
+        {
+          "name": "block_date_time",
+          "type": "DateTime",
+          "description": "The block timestamp"
+        },
+        {
+          "name": "request_count",
+          "type": "UInt32",
+          "description": "Requests the contract accepted in the block"
+        },
+        {
+          "name": "excess",
+          "type": "UInt64",
+          "description": "The contract\\'s excess after the block, which sets the fee in wei for each request in the next one: fake_exponential(1, excess, 17)"
+        },
+        {
+          "name": "queue_length",
+          "type": "UInt64",
+          "description": "Requests in the contract the beacon chain had not taken after the block"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_request_queue_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "contract",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "The highest excess of the withdrawal and consolidation request contracts on each day, and how long it kept their fee over 0.001 ETH",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "contract",
+          "type": "LowCardinality(String)",
+          "description": "withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC)"
+        },
+        {
+          "name": "max_excess",
+          "type": "UInt64",
+          "description": "The contract\\'s highest excess after a block of the day. It sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)"
+        },
+        {
+          "name": "expensive_seconds",
+          "type": "UInt32",
+          "description": "Seconds of the day the fee was over 0.001 ETH"
+        }
+      ]
+    },
+    {
       "name": "fct_execution_request_queue_head",
       "database": "cbt",
       "cbt_table": true,
@@ -21224,6 +21407,128 @@
           "name": "queue_length",
           "type": "UInt64",
           "description": "Requests in the contract the beacon chain has not taken yet"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_request_queue_hourly",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "contract",
+        "type": "none",
+        "interval": ""
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "The highest excess of the withdrawal and consolidation request contracts in each hour, and how long it kept their fee over 0.001 ETH",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "contract",
+          "type": "LowCardinality(String)",
+          "description": "withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one"
+        },
+        {
+          "name": "hour_start_date_time",
+          "type": "DateTime",
+          "description": "Start of the hour (UTC)"
+        },
+        {
+          "name": "max_excess",
+          "type": "UInt64",
+          "description": "The contract\\'s highest excess after a block of the hour. It sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)"
+        },
+        {
+          "name": "expensive_seconds",
+          "type": "UInt32",
+          "description": "Seconds of the hour the fee was over 0.001 ETH"
+        }
+      ]
+    },
+    {
+      "name": "fct_execution_request_rejected_transaction",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "The transaction behind each withdrawal (EIP-7002) and consolidation (EIP-7251) request the beacon chain rejected",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "Wall clock time when the slot of the beacon block with the request started"
+        },
+        {
+          "name": "request_type",
+          "type": "LowCardinality(String)",
+          "description": "exit_request, withdrawal_request, switch_to_compounding or consolidation, as in fct_execution_request_outcome"
+        },
+        {
+          "name": "position_in_block",
+          "type": "UInt32",
+          "description": "Position of the request among the block\\'s requests of its kind, as in fct_execution_request_outcome"
+        },
+        {
+          "name": "block_number",
+          "type": "UInt64",
+          "description": "Execution block of the transaction. The request waits in the contract\\'s queue, so the block that passes it to the beacon chain can come later"
+        },
+        {
+          "name": "transaction_hash",
+          "type": "FixedString(66)",
+          "description": "The transaction that sent the request"
+        },
+        {
+          "name": "from_address",
+          "type": "String",
+          "description": "The account that signed the transaction, lowercase. It differs from the request\\'s source address when that is a contract the account called"
         }
       ]
     },
@@ -33514,6 +33819,173 @@
           "name": "slashed",
           "type": "Bool",
           "description": "Whether the validator was slashed (as of end of week)"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_bls_credential_by_entity_daily",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "day_start_date",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Validators that still have 0x00 (BLS) withdrawal credentials and their balance, by organisation, operator organisation and whether they still attest. Rebuilt hourly from the current validator state, so a day holds the state of its last hourly run, there is no history before the table was created, and a missed day is not filled in later. A group that empties later in the day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "day_start_date",
+          "type": "Date",
+          "description": "The day (UTC) of the snapshot"
+        },
+        {
+          "name": "epoch",
+          "type": "UInt32",
+          "description": "Epoch of the latest validator snapshot of the day"
+        },
+        {
+          "name": "epoch_start_date_time",
+          "type": "DateTime",
+          "description": "Wall clock time when the snapshot epoch started"
+        },
+        {
+          "name": "organisation",
+          "type": "String",
+          "description": "Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when the validator has none"
+        },
+        {
+          "name": "operator_organisation",
+          "type": "String",
+          "description": "Organisation that runs the validator keys, as organisation"
+        },
+        {
+          "name": "state",
+          "type": "LowCardinality(String)",
+          "description": "pending: not active yet. active: active, and attested since the Monday 26 weeks before the week of the snapshot, or activated since then. silent: active since before then, without an attestation. exited: exited, so its balance stays until the credentials change"
+        },
+        {
+          "name": "validator_count",
+          "type": "UInt32",
+          "description": "Validators with 0x00 withdrawal credentials"
+        },
+        {
+          "name": "balance",
+          "type": "UInt64",
+          "description": "Their balance in Gwei"
+        }
+      ]
+    },
+    {
+      "name": "fct_validator_bls_credential_deposit",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "slot_start_date_time",
+        "type": "datetime",
+        "interval": "daily"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "Deposit requests with 0x00 (BLS) withdrawal credentials for public keys without a validator, and what became of each. Top-ups of existing validators are left out, whatever credentials they carry. Starts with Electra, when deposits became execution requests",
+      "engine": "ReplicatedReplacingMergeTree",
+      "should_use_final": true,
+      "columns": [
+        {
+          "name": "updated_date_time",
+          "type": "DateTime",
+          "description": "Timestamp when the record was last updated"
+        },
+        {
+          "name": "slot",
+          "type": "UInt32",
+          "description": "Slot of the block with the deposit request"
+        },
+        {
+          "name": "slot_start_date_time",
+          "type": "DateTime",
+          "description": "Wall clock time when the slot started"
+        },
+        {
+          "name": "block_root",
+          "type": "String",
+          "description": "Root of the block"
+        },
+        {
+          "name": "position_in_block",
+          "type": "UInt32",
+          "description": "Position of the deposit request in the block"
+        },
+        {
+          "name": "pubkey",
+          "type": "String",
+          "description": "Validator public key the deposit is for"
+        },
+        {
+          "name": "withdrawal_credentials",
+          "type": "String",
+          "description": "0x00 withdrawal credentials of the deposit"
+        },
+        {
+          "name": "amount",
+          "type": "UInt64",
+          "description": "Amount in Gwei"
+        },
+        {
+          "name": "status",
+          "type": "LowCardinality(String)",
+          "description": "pending: not processed yet. created: it created the validator. skipped: it was processed and created no validator, so its ETH is lost. top_up: a row stored earlier whose public key turned out to have a validator, or an earlier deposit that creates one"
+        },
+        {
+          "name": "validator_index",
+          "type": "Nullable(UInt32)",
+          "description": "Index of the validator it created, NULL otherwise"
+        },
+        {
+          "name": "validator_created_date_time",
+          "type": "Nullable(DateTime)",
+          "description": "Start of the first epoch that validator was seen in, NULL otherwise"
+        },
+        {
+          "name": "validator_credential_type",
+          "type": "LowCardinality(String)",
+          "description": "Type of that validator\\'s withdrawal credentials now: 0x00, 0x01 or 0x02. Empty otherwise"
         }
       ]
     },
@@ -49806,6 +50278,52 @@
           "name": "value",
           "type": "UInt256",
           "description": "ETH sent in wei"
+        }
+      ]
+    },
+    {
+      "name": "schema_migrations_private",
+      "database": "cbt",
+      "cbt_table": true,
+      "partitioning": {
+        "column": "sequence",
+        "type": "integer",
+        "interval": "1000"
+      },
+      "networks": {
+        "mainnet": {
+          "available": true
+        },
+        "sepolia": {
+          "available": true
+        },
+        "holesky": {
+          "available": true
+        },
+        "hoodi": {
+          "available": true
+        }
+      },
+      "tags": [],
+      "excluded_columns": [],
+      "description": "",
+      "engine": "ReplicatedMergeTree",
+      "should_use_final": false,
+      "columns": [
+        {
+          "name": "version",
+          "type": "Int64",
+          "description": ""
+        },
+        {
+          "name": "dirty",
+          "type": "UInt8",
+          "description": ""
+        },
+        {
+          "name": "sequence",
+          "type": "UInt64",
+          "description": ""
         }
       ]
     }

@@ -242,7 +242,12 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_execution_reorg_hourly`](#fct_execution_reorg_hourly)
 - [`fct_execution_request_outcome`](#fct_execution_request_outcome)
 - [`fct_execution_request_outcome_daily`](#fct_execution_request_outcome_daily)
+- [`fct_execution_request_outcome_hourly`](#fct_execution_request_outcome_hourly)
+- [`fct_execution_request_queue_by_block`](#fct_execution_request_queue_by_block)
+- [`fct_execution_request_queue_daily`](#fct_execution_request_queue_daily)
 - [`fct_execution_request_queue_head`](#fct_execution_request_queue_head)
+- [`fct_execution_request_queue_hourly`](#fct_execution_request_queue_hourly)
+- [`fct_execution_request_rejected_transaction`](#fct_execution_request_rejected_transaction)
 - [`fct_execution_state_size_daily`](#fct_execution_state_size_daily)
 - [`fct_execution_state_size_hourly`](#fct_execution_state_size_hourly)
 - [`fct_execution_tps_daily`](#fct_execution_tps_daily)
@@ -378,6 +383,8 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`fct_validator_balance_daily`](#fct_validator_balance_daily)
 - [`fct_validator_balance_hourly`](#fct_validator_balance_hourly)
 - [`fct_validator_balance_weekly`](#fct_validator_balance_weekly)
+- [`fct_validator_bls_credential_by_entity_daily`](#fct_validator_bls_credential_by_entity_daily)
+- [`fct_validator_bls_credential_deposit`](#fct_validator_bls_credential_deposit)
 - [`fct_validator_consolidation_by_entity_daily`](#fct_validator_consolidation_by_entity_daily)
 - [`fct_validator_consolidation_daily`](#fct_validator_consolidation_daily)
 - [`fct_validator_consolidation_uptake_by_entity_daily`](#fct_validator_consolidation_uptake_by_entity_daily)
@@ -560,6 +567,7 @@ CBT tables include dimension tables (prefixed with `dim_`), fact tables (prefixe
 - [`int_validator_attribution_stakalytics`](#int_validator_attribution_stakalytics)
 - [`int_verifier_precompile_call`](#int_verifier_precompile_call)
 - [`int_watchlist_eth_outflow`](#int_watchlist_eth_outflow)
+- [`schema_migrations_private`](#schema_migrations_private)
 <!-- schema_toc_end -->
 
 <!-- schema_start -->
@@ -15024,6 +15032,180 @@ echo """
 | **source_address_count** | `UInt32` | *Distinct source addresses of withdrawal and consolidation requests. 0 for deposits* |
 | **applied_amount** | `UInt64` | *Gwei applied: deposits and the partial withdrawals queued. 0 for other types and rejected requests* |
 
+## fct_execution_request_outcome_hourly
+
+Hourly execution layer requests by type, outcome and rejection reason, by the hour the outcome was decided (for deposits, the hour they left the pending deposit queue)
+
+### Availability
+Data is partitioned by **toStartOfYear(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_request_outcome_hourly`
+- **sepolia**: `sepolia.fct_execution_request_outcome_hourly`
+- **holesky**: `holesky.fct_execution_request_outcome_hourly`
+- **hoodi**: `hoodi.fct_execution_request_outcome_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_request_outcome_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_request_outcome_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **hour_start_date_time** | `DateTime` | *The hour (UTC) the outcome was decided: the hour of the first snapshot after the block for withdrawal and consolidation requests, the hour a deposit left the pending deposit queue* |
+| **request_type** | `LowCardinality(String)` | *deposit, exit_request, withdrawal_request, switch_to_compounding or consolidation* |
+| **status** | `LowCardinality(String)` | *applied, rejected or unknown* |
+| **rejection_reason** | `LowCardinality(String)` | *Rejection reason as in fct_execution_request_outcome, empty unless rejected* |
+| **request_count** | `UInt32` | *Requests with this outcome* |
+
+## fct_execution_request_queue_by_block
+
+What the withdrawal and consolidation request contracts held after each block, up to the newest one seen at head
+
+### Availability
+Data is partitioned by **intDiv(block_number, 5000000)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_request_queue_by_block`
+- **sepolia**: `sepolia.fct_execution_request_queue_by_block`
+- **holesky**: `holesky.fct_execution_request_queue_by_block`
+- **hoodi**: `hoodi.fct_execution_request_queue_by_block`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_request_queue_by_block FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_request_queue_by_block_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **contract** | `LowCardinality(String)` | *withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one* |
+| **block_number** | `UInt64` | *The block number* |
+| **block_date_time** | `DateTime` | *The block timestamp* |
+| **request_count** | `UInt32` | *Requests the contract accepted in the block* |
+| **excess** | `UInt64` | *The contract\'s excess after the block, which sets the fee in wei for each request in the next one: fake_exponential(1, excess, 17)* |
+| **queue_length** | `UInt64` | *Requests in the contract the beacon chain had not taken after the block* |
+
+## fct_execution_request_queue_daily
+
+The highest excess of the withdrawal and consolidation request contracts on each day, and how long it kept their fee over 0.001 ETH
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_request_queue_daily`
+- **sepolia**: `sepolia.fct_execution_request_queue_daily`
+- **holesky**: `holesky.fct_execution_request_queue_daily`
+- **hoodi**: `hoodi.fct_execution_request_queue_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_request_queue_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_request_queue_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **contract** | `LowCardinality(String)` | *withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one* |
+| **day_start_date** | `Date` | *The day (UTC)* |
+| **max_excess** | `UInt64` | *The contract\'s highest excess after a block of the day. It sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)* |
+| **expensive_seconds** | `UInt32` | *Seconds of the day the fee was over 0.001 ETH* |
+
 ## fct_execution_request_queue_head
 
 What the withdrawal and consolidation request contracts hold after the newest block seen at head, one row per contract
@@ -15081,6 +15263,122 @@ echo """
 | **block_date_time** | `DateTime` | *Timestamp of the newest block counted* |
 | **excess** | `UInt64` | *The contract\'s excess, which sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)* |
 | **queue_length** | `UInt64` | *Requests in the contract the beacon chain has not taken yet* |
+
+## fct_execution_request_queue_hourly
+
+The highest excess of the withdrawal and consolidation request contracts in each hour, and how long it kept their fee over 0.001 ETH
+
+### Availability
+Data is partitioned by **toStartOfYear(hour_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_request_queue_hourly`
+- **sepolia**: `sepolia.fct_execution_request_queue_hourly`
+- **holesky**: `holesky.fct_execution_request_queue_hourly`
+- **hoodi**: `hoodi.fct_execution_request_queue_hourly`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_request_queue_hourly FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_request_queue_hourly_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **contract** | `LowCardinality(String)` | *withdrawal for the EIP-7002 contract, which takes exits and partial withdrawals, or consolidation for the EIP-7251 one* |
+| **hour_start_date_time** | `DateTime` | *Start of the hour (UTC)* |
+| **max_excess** | `UInt64` | *The contract\'s highest excess after a block of the hour. It sets the fee in wei for each request in the next block: fake_exponential(1, excess, 17)* |
+| **expensive_seconds** | `UInt32` | *Seconds of the hour the fee was over 0.001 ETH* |
+
+## fct_execution_request_rejected_transaction
+
+The transaction behind each withdrawal (EIP-7002) and consolidation (EIP-7251) request the beacon chain rejected
+
+### Availability
+Data is partitioned by **toStartOfYear(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_execution_request_rejected_transaction`
+- **sepolia**: `sepolia.fct_execution_request_rejected_transaction`
+- **holesky**: `holesky.fct_execution_request_rejected_transaction`
+- **hoodi**: `hoodi.fct_execution_request_rejected_transaction`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_execution_request_rejected_transaction FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_execution_request_rejected_transaction_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot_start_date_time** | `DateTime` | *Wall clock time when the slot of the beacon block with the request started* |
+| **request_type** | `LowCardinality(String)` | *exit_request, withdrawal_request, switch_to_compounding or consolidation, as in fct_execution_request_outcome* |
+| **position_in_block** | `UInt32` | *Position of the request among the block\'s requests of its kind, as in fct_execution_request_outcome* |
+| **block_number** | `UInt64` | *Execution block of the transaction. The request waits in the contract\'s queue, so the block that passes it to the beacon chain can come later* |
+| **transaction_hash** | `FixedString(66)` | *The transaction that sent the request* |
+| **from_address** | `String` | *The account that signed the transaction, lowercase. It differs from the request\'s source address when that is a contract the account called* |
 
 ## fct_execution_state_size_daily
 
@@ -23654,6 +23952,131 @@ echo """
 | **effective_balance** | `Nullable(UInt64)` | *Effective balance at end of week in Gwei* |
 | **status** | `LowCardinality(String)` | *Validator status at end of week* |
 | **slashed** | `Bool` | *Whether the validator was slashed (as of end of week)* |
+
+## fct_validator_bls_credential_by_entity_daily
+
+Validators that still have 0x00 (BLS) withdrawal credentials and their balance, by organisation, operator organisation and whether they still attest. Rebuilt hourly from the current validator state, so a day holds the state of its last hourly run, there is no history before the table was created, and a missed day is not filled in later. A group that empties later in the day keeps a row of zeros. Attribution includes Stakalytics data (pintail.xyz/staking, CC BY 4.0)
+
+### Availability
+Data is partitioned by **toStartOfYear(day_start_date)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_bls_credential_by_entity_daily`
+- **sepolia**: `sepolia.fct_validator_bls_credential_by_entity_daily`
+- **holesky**: `holesky.fct_validator_bls_credential_by_entity_daily`
+- **hoodi**: `hoodi.fct_validator_bls_credential_by_entity_daily`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_bls_credential_by_entity_daily FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_bls_credential_by_entity_daily_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **day_start_date** | `Date` | *The day (UTC) of the snapshot* |
+| **epoch** | `UInt32` | *Epoch of the latest validator snapshot of the day* |
+| **epoch_start_date_time** | `DateTime` | *Wall clock time when the snapshot epoch started* |
+| **organisation** | `String` | *Organisation whose staking product holds the stake, from the current row of dim_validator_attribution, unknown when the validator has none* |
+| **operator_organisation** | `String` | *Organisation that runs the validator keys, as organisation* |
+| **state** | `LowCardinality(String)` | *pending: not active yet. active: active, and attested since the Monday 26 weeks before the week of the snapshot, or activated since then. silent: active since before then, without an attestation. exited: exited, so its balance stays until the credentials change* |
+| **validator_count** | `UInt32` | *Validators with 0x00 withdrawal credentials* |
+| **balance** | `UInt64` | *Their balance in Gwei* |
+
+## fct_validator_bls_credential_deposit
+
+Deposit requests with 0x00 (BLS) withdrawal credentials for public keys without a validator, and what became of each. Top-ups of existing validators are left out, whatever credentials they carry. Starts with Electra, when deposits became execution requests
+
+### Availability
+Data is partitioned by **toStartOfYear(slot_start_date_time)**.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.fct_validator_bls_credential_deposit`
+- **sepolia**: `sepolia.fct_validator_bls_credential_deposit`
+- **holesky**: `holesky.fct_validator_bls_credential_deposit`
+- **hoodi**: `hoodi.fct_validator_bls_credential_deposit`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.fct_validator_bls_credential_deposit FINAL
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+> **Note:** [`FINAL`](https://clickhouse.com/docs/en/sql-reference/statements/select/from#final-modifier) should be used when querying this table
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.fct_validator_bls_credential_deposit_local) FINAL
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **updated_date_time** | `DateTime` | *Timestamp when the record was last updated* |
+| **slot** | `UInt32` | *Slot of the block with the deposit request* |
+| **slot_start_date_time** | `DateTime` | *Wall clock time when the slot started* |
+| **block_root** | `String` | *Root of the block* |
+| **position_in_block** | `UInt32` | *Position of the deposit request in the block* |
+| **pubkey** | `String` | *Validator public key the deposit is for* |
+| **withdrawal_credentials** | `String` | *0x00 withdrawal credentials of the deposit* |
+| **amount** | `UInt64` | *Amount in Gwei* |
+| **status** | `LowCardinality(String)` | *pending: not processed yet. created: it created the validator. skipped: it was processed and created no validator, so its ETH is lost. top_up: a row stored earlier whose public key turned out to have a validator, or an earlier deposit that creates one* |
+| **validator_index** | `Nullable(UInt32)` | *Index of the validator it created, NULL otherwise* |
+| **validator_created_date_time** | `Nullable(DateTime)` | *Start of the first epoch that validator was seen in, NULL otherwise* |
+| **validator_credential_type** | `LowCardinality(String)` | *Type of that validator\'s withdrawal credentials now: 0x00, 0x01 or 0x02. Empty otherwise* |
 
 ## fct_validator_consolidation_by_entity_daily
 
@@ -35213,5 +35636,56 @@ echo """
 | **from_address** | `LowCardinality(String)` | *Watched address that sent the ETH, lowercase 0x-prefixed* |
 | **to_address** | `String` | *Address that received the ETH, lowercase 0x-prefixed* |
 | **value** | `UInt256` | *ETH sent in wei* |
+
+## schema_migrations_private
+
+
+
+### Availability
+This table has no partitioning.
+
+Available in the following network-specific databases:
+
+- **mainnet**: `mainnet.schema_migrations_private`
+- **sepolia**: `sepolia.schema_migrations_private`
+- **holesky**: `holesky.schema_migrations_private`
+- **hoodi**: `hoodi.schema_migrations_private`
+
+### Examples
+
+<details>
+<summary>Your Clickhouse</summary>
+
+```bash
+docker run --rm -it --net host clickhouse/clickhouse-server clickhouse client --query="""
+    SELECT
+        *
+    FROM mainnet.schema_migrations_private
+    LIMIT 10
+    FORMAT Pretty
+"""
+```
+</details>
+
+<details>
+<summary>EthPandaOps Clickhouse</summary>
+
+```bash
+echo """
+    SELECT
+        *
+    FROM cluster('{refined}', mainnet.schema_migrations_private_local)
+    LIMIT 3
+    FORMAT Pretty
+""" | curl "https://clickhouse-raw.xatu.ethpandaops.io" -u "$CLICKHOUSE_USER:$CLICKHOUSE_PASSWORD" --data-binary @-
+```
+</details>
+
+### Columns
+| Name | Type | Description |
+|--------|------|-------------|
+| **version** | `Int64` | ** |
+| **dirty** | `UInt8` | ** |
+| **sequence** | `UInt64` | ** |
 
 <!-- schema_end -->
