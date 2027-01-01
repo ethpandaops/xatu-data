@@ -113,9 +113,9 @@ Table for libp2p gossipsub beacon attestation data.
 ### Availability
 Data is partitioned **hourly** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2024-05-01` to `2026-12-30`
+- **mainnet**: `2024-05-01` to `2026-12-31`
 - **holesky**: `2024-05-01` to `2025-10-26`
-- **sepolia**: `2024-05-01` to `2026-12-30`
+- **sepolia**: `2024-05-01` to `2026-12-31`
 
 ### Examples
 
@@ -127,7 +127,7 @@ Data is partitioned **hourly** on **slot_start_date_time** for the following net
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_gossipsub_beacon_attestation/2026/12/30/0.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_gossipsub_beacon_attestation/2026/12/31/0.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -225,9 +225,9 @@ Table for libp2p gossipsub beacon block data.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-30`
+- **mainnet**: `2020-12-01` to `2026-12-31`
 - **holesky**: `2024-04-26` to `2025-10-26`
-- **sepolia**: `2024-04-26` to `2026-12-30`
+- **sepolia**: `2024-04-26` to `2026-12-31`
 
 ### Examples
 
@@ -239,7 +239,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_gossipsub_beacon_block/2026/12/30.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_gossipsub_beacon_block/2026/12/31.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1573,7 +1573,7 @@ Contains the details of the JOIN events from the libp2p client.
 ### Availability
 Data is partitioned **daily** on **event_date_time** for the following networks:
 
-- **mainnet**: `2024-05-01` to `2026-12-30`
+- **mainnet**: `2024-05-01` to `2026-12-31`
 - **hoodi**: `2025-03-17` to `2026-12-31`
 - **sepolia**: `2024-05-01` to `2026-12-31`
 
@@ -1587,7 +1587,7 @@ Data is partitioned **daily** on **event_date_time** for the following networks:
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_join/2026/12/30.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_join/2026/12/31.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2317,8 +2317,8 @@ Contains the details of the "I have" control messages from the peer.
 ### Availability
 Data is partitioned **daily** on **event_date_time** for the following networks:
 
-- **mainnet**: `2025-05-30` to `2026-12-30`
-- **hoodi**: `2025-05-29` to `2026-12-30`
+- **mainnet**: `2025-05-30` to `2026-12-31`
+- **hoodi**: `2025-05-29` to `2026-12-31`
 - **sepolia**: `2025-05-29` to `2026-12-31`
 
 ### Examples
@@ -2331,7 +2331,7 @@ Data is partitioned **daily** on **event_date_time** for the following networks:
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_rpc_meta_control_ihave/2026/12/30.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/libp2p_rpc_meta_control_ihave/2026/12/31.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """

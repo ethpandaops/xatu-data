@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T14:18:41Z",
+  "generated_at": "2027-01-01T23:10:31Z",
   "dataset": {
     "name": "MEV Relay",
     "description": "Events derived from MEV relays. Data is scraped from multiple MEV Relays by multiple instances.",
@@ -259,7 +259,7 @@
       "networks": {
         "mainnet": {
           "from": "2020-12-01",
-          "to": "2026-12-30"
+          "to": "2026-12-31"
         },
         "holesky": {
           "from": "2024-09-16",
