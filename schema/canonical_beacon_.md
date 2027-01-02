@@ -40,6 +40,7 @@ Events derived from the finalized beacon chain. This data is only derived by a s
 - [`canonical_beacon_block_pq_attestation_summary`](#canonical_beacon_block_pq_attestation_summary) 🧪 *Pre-release (heze)*
 - [`canonical_beacon_state_attesting_set`](#canonical_beacon_state_attesting_set) 🧪 *Pre-release (heze)*
 - [`canonical_beacon_state_attesting_set_member`](#canonical_beacon_state_attesting_set_member) 🧪 *Pre-release (heze)*
+- [`canonical_beacon_state_pq_registration`](#canonical_beacon_state_pq_registration) 🧪 *Pre-release (heze)*
 - [`canonical_beacon_state_preregistration`](#canonical_beacon_state_preregistration) 🧪 *Pre-release (heze)*
 - [`canonical_beacon_validators_pq_keys`](#canonical_beacon_validators_pq_keys) 🧪 *Pre-release (heze)*
 - [`canonical_beacon_block_execution_request_builder_pq_registration`](#canonical_beacon_block_execution_request_builder_pq_registration) 🧪 *Pre-release (izar)*
@@ -62,9 +63,9 @@ Contains beacon block from a beacon node.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-31`
+- **mainnet**: `2020-12-01` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-10-26`
-- **sepolia**: `2022-06-20` to `2026-12-31`
+- **sepolia**: `2022-06-20` to `2027-01-01`
 
 ### Examples
 
@@ -76,7 +77,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -164,9 +165,9 @@ Contains canonical beacon API /eth/v1/beacon/committees data.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-31`
+- **mainnet**: `2020-12-01` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-10-26`
-- **sepolia**: `2022-06-20` to `2026-12-31`
+- **sepolia**: `2022-06-20` to `2027-01-01`
 
 ### Examples
 
@@ -178,7 +179,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_committee/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_committee/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -240,7 +241,7 @@ Contains attester slashing from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-31`
+- **mainnet**: `2020-12-01` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-10-03`
 - **sepolia**: `2022-06-22` to `null`
 
@@ -254,7 +255,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_attester_slashing/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_attester_slashing/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -422,7 +423,7 @@ Contains bls to execution change from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2023-04-12` to `2026-12-31`
+- **mainnet**: `2023-04-12` to `2027-01-01`
 - **holesky**: `2023-09-28` to `2025-05-09`
 - **sepolia**: `2022-06-22` to `2026-12-31`
 
@@ -436,7 +437,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_bls_to_execution_change/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_bls_to_execution_change/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -600,7 +601,7 @@ Contains a voluntary exit from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-31`
+- **mainnet**: `2020-12-01` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-08-06`
 - **sepolia**: `2022-06-22` to `2026-12-31`
 
@@ -614,7 +615,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_voluntary_exit/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_voluntary_exit/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -760,7 +761,7 @@ Contains a withdrawal from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2023-04-12` to `2026-12-31`
+- **mainnet**: `2023-04-12` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-10-26`
 - **sepolia**: `2023-02-28` to `2026-12-31`
 
@@ -774,7 +775,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_withdrawal/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_withdrawal/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -841,9 +842,9 @@ Contains a blob sidecar from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2024-03-13` to `2026-12-31`
+- **mainnet**: `2024-03-13` to `2027-01-01`
 - **holesky**: `2024-02-07` to `2025-10-15`
-- **sepolia**: `2024-01-30` to `2026-12-31`
+- **sepolia**: `2024-01-30` to `2027-01-01`
 
 ### Examples
 
@@ -855,7 +856,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_blob_sidecar/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_blob_sidecar/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -925,7 +926,7 @@ Contains a proposer duty from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-31`
+- **mainnet**: `2020-12-01` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-10-26`
 - **sepolia**: `2022-06-20` to `2026-12-31`
 
@@ -939,7 +940,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_proposer_duty/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_proposer_duty/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1001,9 +1002,9 @@ Contains elaborated attestations from beacon blocks.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **mainnet**: `2020-12-01` to `2026-12-31`
+- **mainnet**: `2020-12-01` to `2027-01-01`
 - **holesky**: `2023-09-23` to `2025-10-26`
-- **sepolia**: `2022-06-20` to `2026-12-31`
+- **sepolia**: `2022-06-20` to `2027-01-01`
 
 ### Examples
 
@@ -1015,7 +1016,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_elaborated_attestation/2026/12/31.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_elaborated_attestation/2027/1/1.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1264,7 +1265,7 @@ echo """
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1276,7 +1277,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1369,7 +1370,7 @@ Contains a per-block summary of the EIP-7928 block access list from a beacon blo
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1381,7 +1382,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list_summary/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_access_list_summary/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1480,7 +1481,7 @@ Winning execution payload bid from canonical beacon blocks (1 per block).
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1492,7 +1493,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_payload_bid/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_payload_bid/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1589,7 +1590,7 @@ Aggregated PTC payload attestations from canonical beacon blocks (max 4 per bloc
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1601,7 +1602,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_payload_attestation/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_payload_attestation/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1694,7 +1695,7 @@ Contains an EIP-8282 execution request builder deposit from a beacon block.
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1706,7 +1707,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_deposit/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_deposit/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1790,7 +1791,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_exit/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_block_execution_request_builder_exit/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1860,7 +1861,7 @@ Contains the Gloas builder registry snapshot for a canonical beacon state epoch.
 ### Availability
 Data is partitioned **daily** on **epoch_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1872,7 +1873,7 @@ Data is partitioned **daily** on **epoch_start_date_time** for the following net
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -1942,7 +1943,7 @@ Contains the non-empty Gloas builder pending payments of a canonical beacon stat
 ### Availability
 Data is partitioned **daily** on **epoch_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -1954,7 +1955,7 @@ Data is partitioned **daily** on **epoch_start_date_time** for the following net
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder_pending_payment/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_builder_pending_payment/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2024,7 +2025,7 @@ Contains the Gloas execution payload availability bit of each slot, as recorded 
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -2036,7 +2037,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_execution_payload_availability/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_execution_payload_availability/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2101,7 +2102,7 @@ Contains the ordered payload timeliness committee of each Gloas slot, one row pe
 ### Availability
 Data is partitioned **daily** on **slot_start_date_time** for the following networks:
 
-- **sepolia**: `2026-10-06` to `2026-12-31`
+- **sepolia**: `2026-10-06` to `2027-01-01`
 
 ### Examples
 
@@ -2113,7 +2114,7 @@ Data is partitioned **daily** on **slot_start_date_time** for the following netw
 docker run --rm -it clickhouse/clickhouse-server clickhouse local --query --query="""
     SELECT
         *
-    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_ptc_member/2026/12/25.parquet', 'Parquet')
+    FROM url('https://data.ethpandaops.io/xatu/mainnet/databases/default/canonical_beacon_state_ptc_member/2026/12/26.parquet', 'Parquet')
     LIMIT 10
     FORMAT Pretty
 """
@@ -2180,6 +2181,7 @@ Available in the following devnet databases:
 
 - **hegota-devnet-0**: `hegota-devnet-0`.`canonical_beacon_block_execution_request_builder_pq_registration`
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_block_execution_request_builder_pq_registration`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_block_execution_request_builder_pq_registration`
 
 ## canonical_beacon_block_execution_request_builder_preregistration
 
@@ -2191,6 +2193,7 @@ Contains an EIP-8205 execution request builder preregistration from the executio
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_block_execution_request_builder_preregistration`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_block_execution_request_builder_preregistration`
 
 ## canonical_beacon_block_execution_request_validator_pq_registration
 
@@ -2203,6 +2206,7 @@ Available in the following devnet databases:
 
 - **hegota-devnet-0**: `hegota-devnet-0`.`canonical_beacon_block_execution_request_validator_pq_registration`
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_block_execution_request_validator_pq_registration`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_block_execution_request_validator_pq_registration`
 
 ## canonical_beacon_block_execution_request_validator_preregistration
 
@@ -2214,6 +2218,7 @@ Contains an EIP-8205 execution request validator preregistration from the execut
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_block_execution_request_validator_preregistration`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_block_execution_request_validator_preregistration`
 
 ## canonical_beacon_block_execution_request_voluntary_exit
 
@@ -2225,6 +2230,7 @@ Contains an EIP-8531 execution request voluntary exit from the execution payload
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_block_execution_request_voluntary_exit`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_block_execution_request_voluntary_exit`
 
 ## canonical_beacon_block_pq_attestation_summary
 
@@ -2236,6 +2242,7 @@ Contains the XMSS signatures carried by the attestations and attester slashings 
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_block_pq_attestation_summary`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_block_pq_attestation_summary`
 
 ## canonical_beacon_state_attesting_set
 
@@ -2247,6 +2254,7 @@ Contains the size, entry budget and changes of the Orbit attesting set (core and
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_state_attesting_set`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_state_attesting_set`
 
 ## canonical_beacon_state_attesting_set_member
 
@@ -2258,6 +2266,18 @@ Contains the validators of the Orbit core and orbit, listed only for epochs wher
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_state_attesting_set_member`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_state_attesting_set_member`
+
+## canonical_beacon_state_pq_registration
+
+Contains the changes to the PQ registrations (EIP-8483) in the Heze beacon state between the starts of consecutive epochs: the registrations the chain accepted, where the execution request tables hold every request.
+
+> 🧪 **Pre-release** — introduced by the **heze** upgrade (`heze`). Not yet merged to xatu master and not available on production networks. See the [heze page](/data/xatu/forks/heze/) for the full schema and query examples.
+
+### Availability
+Available in the following devnet databases:
+
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_state_pq_registration`
 
 ## canonical_beacon_state_preregistration
 
@@ -2269,6 +2289,7 @@ Contains the changes to the PQ validator and builder preregistrations between th
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_state_preregistration`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_state_preregistration`
 
 ## canonical_beacon_validators_pq_keys
 
@@ -2280,6 +2301,7 @@ Contains the XMSS public key and VRF root of each PQ validator, written in the f
 Available in the following devnet databases:
 
 - **hegota-devnet-1**: `hegota-devnet-1`.`canonical_beacon_validators_pq_keys`
+- **hegota-devnet-2**: `hegota-devnet-2`.`canonical_beacon_validators_pq_keys`
 
 ## canonical_beacon_block_execution_request_builder_pq_registration
 
